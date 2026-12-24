@@ -1,0 +1,47 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies and platform output
+node_modules/
+.next/
+.vercel/
+
+# Build and test output
+build/
+dist/
+out/
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+playwright/.cache/
+*.tsbuildinfo
+*.log
+
+# Local credentials and private keys
+credentials/
+credentials.json
+credentials.*.json
+secrets/
+secrets.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa
+id_ed25519
+
+# Temporary files and uploaded content
+tmp/
+temp/
+uploads/
+tmp-uploads/
+*.tmp
+
+# Installed agent skills
+.agents/skills/
