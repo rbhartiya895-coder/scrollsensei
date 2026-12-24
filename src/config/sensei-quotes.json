@@ -1,0 +1,11 @@
+{
+  "home": {
+    "hero": "Your next level is one chapter away.",
+    "mission": "Three minutes to read, listen, and see what stuck.",
+    "readingPrompt": "One chapter beats another hour of scrolling."
+  },
+  "progression": {
+    "streakShieldUsed": "Streak saved. Crisis averted.",
+    "fastChapterBlitz": "Bro really speedran that chapter in {seconds}s."
+  }
+}

@@ -1,0 +1,146 @@
+"use client";
+
+import { useId, useRef, useState, type FormEvent } from "react";
+import { RankCard } from "@/components/gamification/rank-card";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { getRankProgress } from "@/config/rank-progress";
+import { themes } from "@/config/themes";
+import { languages, profilePreferencesSchema, type Profile } from "@/lib/schemas/profile";
+import { OnboardingDialog } from "./onboarding-dialog";
+import { useProfile } from "./profile-provider";
+
+export function PlayerProgress({ detailed = false }: { detailed?: boolean }) {
+  const { state } = useProfile();
+
+  if (state.status === "ready") {
+    const { profile } = state;
+    const { currentRank, nextRank } = getRankProgress(profile.elo);
+    return <RankCard {...{ currentRank, nextRank }} elo={profile.elo} streakDays={profile.streak_days} />;
+  }
+
+  const unavailable = state.status === "unconfigured" || state.status === "unavailable";
+  let description = "Create a guest profile to start saving your progress in this browser.";
+  if (state.status === "pending") description = "Your guest session is active. Choose a nickname to finish setup.";
+  if (state.status === "guest" && state.expired) description = "Your guest session expired. You can start a new profile.";
+  if (state.status === "unconfigured") description = "Guest profiles are unavailable until Supabase is configured.";
+  if (state.status === "unavailable") description = state.message;
+
+  return (
+    <Card as="section" className="rank-card guest-card" aria-labelledby="player-progress-title">
+      <h2 className="section-label" id="player-progress-title" tabIndex={-1}>Player progress</h2>
+      <p className="rank-name">{unavailable ? "Profile unavailable" : "Guest journey"}</p>
+      <p>{description}</p>
+      {!unavailable && <OnboardingDialog />}
+      {state.status === "unavailable" && <Button onClick={() => window.location.reload()}>Retry</Button>}
+      {detailed && !unavailable && <p className="profile-help">Keep this browser’s site data to return to your guest account.</p>}
+    </Card>
+  );
+}
+
+function ProfilePreferences({ profile }: { profile: Profile }) {
+  const { saving, saveProfile } = useProfile();
+  const formId = useId();
+  const submitting = useRef(false);
+  const [feedback, setFeedback] = useState<{ message: string; error: boolean } | null>(null);
+  const [invalidNickname, setInvalidNickname] = useState(false);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (submitting.current) return;
+
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const preferences = profilePreferencesSchema.safeParse({
+      nickname: fields.get("nickname"),
+      preferred_language: fields.get("preferred_language"),
+    });
+    if (!preferences.success) {
+      const nicknameIssue = preferences.error.issues.find((issue) => issue.path[0] === "nickname");
+      setInvalidNickname(Boolean(nicknameIssue));
+      setFeedback({ message: nicknameIssue?.message ?? "Choose a supported language.", error: true });
+      if (nicknameIssue) form.querySelector<HTMLInputElement>("[name=nickname]")?.focus();
+      return;
+    }
+
+    submitting.current = true;
+    setInvalidNickname(false);
+    setFeedback(null);
+    const message = await saveProfile(preferences.data);
+    submitting.current = false;
+    if (message) setFeedback({ message, error: true });
+    else {
+      const nickname = form.querySelector<HTMLInputElement>("[name=nickname]");
+      if (nickname) nickname.value = preferences.data.nickname;
+      setFeedback({ message: "Profile preferences saved.", error: false });
+    }
+  }
+
+  return (
+    <Card as="section" className="profile-panel" aria-labelledby={`${formId}-heading`}>
+      <h2 id={`${formId}-heading`}>Edit profile</h2>
+      <form className="profile-form" onSubmit={submit} noValidate>
+        <label htmlFor={`${formId}-nickname`}>Nickname</label>
+        <input
+          id={`${formId}-nickname`}
+          name="nickname"
+          defaultValue={profile.nickname}
+          autoComplete="nickname"
+          readOnly={saving}
+          required
+          aria-invalid={invalidNickname}
+          aria-describedby={invalidNickname ? `${formId}-feedback` : undefined}
+          onChange={() => {
+            if (invalidNickname) {
+              setInvalidNickname(false);
+              setFeedback(null);
+            }
+          }}
+        />
+        <label htmlFor={`${formId}-language`}>Preferred language</label>
+        <select
+          id={`${formId}-language`}
+          name="preferred_language"
+          defaultValue={profile.preferred_language}
+          disabled={saving}
+          aria-describedby={`${formId}-language-help`}
+        >
+          {Object.entries(languages).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </select>
+        <p className="profile-help" id={`${formId}-language-help`}>This preference is saved for future lessons.</p>
+        <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save preferences"}</Button>
+        {feedback && (
+          <p id={`${formId}-feedback`} className="form-feedback" role={feedback.error ? "alert" : "status"}>
+            {feedback.message}
+          </p>
+        )}
+      </form>
+    </Card>
+  );
+}
+
+export function ProfileCard() {
+  const { state } = useProfile();
+  if (state.status !== "ready") return <PlayerProgress detailed />;
+
+  const { profile } = state;
+  const themeName = themes.find(({ id }) => id === profile.selected_theme)?.name;
+  return (
+    <div className="profile-grid">
+      <div className="profile-overview">
+        <Card as="section" className="profile-panel" aria-labelledby="player-name">
+          <p className="section-label">Guest profile</p>
+          <h2 id="player-name">{profile.nickname}</h2>
+          <dl className="profile-details">
+            <div><dt>Longest streak</dt><dd>{profile.longest_streak} days</dd></div>
+            <div><dt>Streak shields</dt><dd>{profile.streak_shields}</dd></div>
+            <div><dt>Saved theme</dt><dd>{themeName}</dd></div>
+            <div><dt>Preferred language</dt><dd>{languages[profile.preferred_language]}</dd></div>
+          </dl>
+        </Card>
+        <PlayerProgress />
+      </div>
+      <ProfilePreferences profile={profile} />
+    </div>
+  );
+}

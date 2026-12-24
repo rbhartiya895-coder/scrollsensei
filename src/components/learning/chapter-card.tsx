@@ -1,4 +1,5 @@
 import Image, { type StaticImageData } from "next/image";
+import { Card } from "@/components/ui/card";
 
 type ChapterCardProps = {
   title: string;
@@ -7,7 +8,7 @@ type ChapterCardProps = {
 
 export function ChapterCard({ title, illustration }: ChapterCardProps) {
   return (
-    <article className="panel chapter-card">
+    <Card as="article" className="chapter-card">
       <div className="chapter-art">
         <Image src={illustration} alt="" fill sizes="(min-width: 864px) 150px, (min-width: 640px) 30vw, 110px" />
       </div>
@@ -15,6 +16,6 @@ export function ChapterCard({ title, illustration }: ChapterCardProps) {
         <h3>{title}</h3>
         <p>Title preview</p>
       </div>
-    </article>
+    </Card>
   );
 }

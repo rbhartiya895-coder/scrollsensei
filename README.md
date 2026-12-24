@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Day 1, Step 1A
+- **Development status** — Day 1, Step 1C
 
 ## MVP architecture
 
@@ -93,7 +93,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The Day 1 Step 1A home screen runs without API credentials. The chapter cards are title previews, and PDF upload is planned for the next milestone.
+Open [http://localhost:3000](http://localhost:3000). The public home and theme previews are available before Supabase setup. Chapter cards show title previews. PDF upload and lesson generation are planned.
 
 ```bash
 npm run lint
@@ -103,6 +103,26 @@ npm run start
 ```
 
 Run `npm run start` after a successful production build. Stop the development server first if it is using port 3000.
+
+## Supabase guest profiles
+
+1. Create or select a Supabase project. In the project dashboard, enable **Anonymous Sign-Ins** under **Authentication → Sign In / Providers**.
+2. Open **SQL Editor → New query** in that project. Paste the entire [initial profiles migration](supabase/migrations/202612250001_initial_profiles.sql) and click **Run**. The migration expects a project that does not already have ScrollSensei's profiles table.
+3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the local, ignored `.env` using your project URL and the `sb_publishable_…` key from the dashboard. Restart Next.js after changing environment variables. Guest profiles use the publishable key with Row Level Security.
+4. Open the home page or **Profile**, choose **Start as a guest**, and submit a nickname. New profiles begin at E-Rank with zero Elo. The profile page saves nickname and language preferences. English, Hindi, and Hinglish are available for future lessons.
+
+Keep the browser's cookies and site data to return to the same guest account. Clearing site data, changing browsers or devices, or permanently losing the session can make that profile inaccessible. Account linking and guest account recovery are outside Step 1C.
+
+The Themes dialog saves unlocked selections to the guest profile after onboarding. Shonen Flame is the default and the sole unlocked theme at E-Rank. Demo Mode previews all three themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
+
+Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [server-side authentication](https://supabase.com/docs/guides/auth/server-side), and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+### Verify guest profiles after applying the migration
+
+1. In Supabase SQL Editor, paste and run the full [profile permissions test](supabase/tests/initial_profiles_permissions.sql). Check the messages for `ScrollSensei profile permission checks passed`. The tests create two temporary auth users, switch into the API roles, and roll back the fixtures. They verify row isolation, retries, zero defaults, column permissions, and theme constraints.
+2. In a browser, start a guest profile and check that it begins with zero Elo, zero streak and zero shields. Reload, edit the nickname and language, then reload again and check the saved values. Open onboarding in two tabs of the same browser and verify that a retry keeps the original profile.
+3. In a separate browser profile or private browser session, create a second guest. Compare the two anonymous user IDs in **Authentication → Users** and the corresponding rows in **Table Editor → profiles**.
+4. On an E-Rank account, preview Ink Manga and Shadow Hunter in Demo Mode. Check that **Saved theme** stays Shonen Flame on **Profile** and after a reload.
 
 ## Official Sarvam references
 

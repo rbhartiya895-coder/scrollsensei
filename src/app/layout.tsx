@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Header } from "@/components/layout/header";
+import { ProfileProvider } from "@/components/profile/profile-provider";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { defaultTheme } from "@/config/themes";
+import { getSupabaseConfig } from "@/lib/supabase/config";
+import { getProfileState } from "@/lib/supabase/profiles";
 import "@fontsource-variable/outfit";
 import "./globals.css";
 
@@ -8,10 +14,23 @@ export const metadata: Metadata = {
   description: "Build a daily reading habit, one three-minute chapter mission at a time.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const dynamic = "force-dynamic";
+
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const config = getSupabaseConfig();
+  const state = await getProfileState();
+  const theme = state.status === "ready" ? state.profile.selected_theme : defaultTheme;
+
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" data-theme={theme}>
+      <body>
+        <ProfileProvider initialState={state} config={config}>
+          <ThemeProvider initialTheme={theme}>
+            <Header />
+            {children}
+          </ThemeProvider>
+        </ProfileProvider>
+      </body>
     </html>
   );
 }

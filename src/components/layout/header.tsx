@@ -1,11 +1,18 @@
+"use client";
+
 import { BookOpen, Flame } from "lucide-react";
+import { useProfile } from "@/components/profile/profile-provider";
+import { ThemePreviewNotice, ThemeSelector } from "@/components/theme/theme-selector";
+import { Badge } from "@/components/ui/badge";
+import { getRankProgress } from "@/config/rank-progress";
+import { Navigation } from "./navigation";
 
-type HeaderProps = {
-  rank: string;
-  streakDays: number;
-};
+export function Header() {
+  const { state } = useProfile();
+  const profile = state.status === "ready" ? state.profile : null;
+  const status = state.status === "unavailable" || state.status === "unconfigured" ? "Profile unavailable" : "Guest";
+  const rank = profile ? getRankProgress(profile.elo).currentRank.rank : null;
 
-export function Header({ rank, streakDays }: HeaderProps) {
   return (
     <header className="site-header">
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -17,14 +24,25 @@ export function Header({ rank, streakDays }: HeaderProps) {
           <span>Scroll<span className="brand-accent">Sensei</span></span>
         </div>
 
+        <Navigation />
+
         <ul className="header-stats" aria-label="Player status">
-          <li className="status-chip">{rank}-Rank</li>
-          <li className="status-chip">
-            <Flame className="streak-icon" size={17} aria-hidden="true" />
-            <span aria-label={`${streakDays} day streak`}>{streakDays}d streak</span>
-          </li>
+          {profile ? (
+            <>
+              <li><Badge>{rank}-Rank</Badge></li>
+              <li>
+                <Badge>
+                  <Flame className="streak-icon" size={17} aria-hidden="true" />
+                  <span aria-label={`${profile.streak_days} day streak`}>{profile.streak_days}d streak</span>
+                </Badge>
+              </li>
+            </>
+          ) : <li><Badge>{status}</Badge></li>}
         </ul>
+
+        <div className="header-theme"><ThemeSelector /></div>
       </div>
+      <ThemePreviewNotice />
     </header>
   );
 }
