@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Phase 0
+- **Development status** — Day 1, Step 1A
 
 ## MVP architecture
 
@@ -83,6 +83,26 @@ The Giant Slayer award replaces the standard winner award.
 ### Design
 
 Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with 3px black borders and 4px hard shadows, and halftone accents. Build responsive mobile-first layouts with playful microcopy and accessible controls.
+
+## Local development
+
+Use Node.js 24 LTS and npm. Install the locked dependencies and start the development server from the repository root.
+
+```bash
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The Day 1 Step 1A home screen runs without API credentials. The chapter cards are title previews, and PDF upload is planned for the next milestone.
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run start
+```
+
+Run `npm run start` after a successful production build. Stop the development server first if it is using port 3000.
 
 ## Official Sarvam references
 
