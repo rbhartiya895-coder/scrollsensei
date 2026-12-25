@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { LessonQuiz } from "@/components/learning/lesson-quiz";
+import { LessonReading } from "@/components/learning/lesson-reading";
 import { ButtonLink } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { lessonStore, LessonStoreError } from "@/lib/lessons/store";
 import { getProfileAccess } from "@/lib/supabase/profiles";
 
@@ -30,21 +30,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <ButtonLink href="/#lesson-studio-title" variant="quiet">Back to saved lessons</ButtonLink>
-    <Card as="article" className="lesson-reading">
-      <p className="section-label">{lesson.topic}</p>
-      <h1>{lesson.title}</h1>
-      <section aria-labelledby="explanation-title">
-        <h2 id="explanation-title">Bilingual explanation</h2>
-        {lesson.narration.map(({ language, text }, index) => <p lang={language} key={index}>{text}</p>)}
-      </section>
-      <section aria-labelledby="takeaways-title">
-        <h2 id="takeaways-title">Key takeaways</h2>
-        <ul>{lesson.takeaways.map((text) => <li key={text}>{text}</li>)}</ul>
-      </section>
-      <section aria-labelledby="action-title" className="lesson-answer">
-        <h2 id="action-title">Put it into practice</h2><p>{lesson.practicalAction}</p>
-      </section>
-    </Card>
+    <LessonReading lesson={lesson} />
     <LessonQuiz lesson={lesson} answers={answers} />
   </main>;
 }

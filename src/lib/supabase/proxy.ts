@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { secureSessionCookies } from "../deployment";
+import { authFetch } from "./auth-fetch";
 import { getSupabaseConfig } from "./config";
 
 export async function refreshSession(request: NextRequest) {
@@ -7,6 +9,8 @@ export async function refreshSession(request: NextRequest) {
   const config = getSupabaseConfig();
   if (config) {
     const supabase = createServerClient(config.url, config.key, {
+      global: { fetch: authFetch },
+      cookieOptions: { secure: secureSessionCookies() },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookiesToSet, headers) {

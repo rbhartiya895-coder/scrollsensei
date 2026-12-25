@@ -15,7 +15,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   return body;
 }
 
-function LessonStudio({ documentId }: { documentId: string | null }) {
+function LessonStudio({ documentId, liveEnabled }: { documentId: string | null; liveEnabled: boolean }) {
   const [source, setSource] = useState<LessonInput["source"]>("text");
   const [library, setLibrary] = useState<LessonLibrary | null>(null);
   const [revision, setRevision] = useState(0);
@@ -106,7 +106,7 @@ function LessonStudio({ documentId }: { documentId: string | null }) {
 
   return (
     <div className="lesson-studio-body">
-      <form className="lesson-form" onSubmit={submit} aria-busy={busy}>
+      {liveEnabled && <form className="lesson-form" onSubmit={submit} aria-busy={busy}>
         <label>
           <span>Lesson source</span>
           <select value={source} disabled={busy} onChange={(event) => setSource(event.target.value === "pdf" ? "pdf" : "text")}>
@@ -120,7 +120,7 @@ function LessonStudio({ documentId }: { documentId: string | null }) {
             placeholder="Paste a passage with enough detail for five questions." />
         </label>}
         <Button type="submit" disabled={loading || busy || !library || (source === "pdf" && !documentId)}>Generate lesson</Button>
-      </form>
+      </form>}
       {busy && <p role="status">Creating your bilingual lesson and five questions…</p>}
       {error && <div className="lesson-feedback"><p role="alert">{error}</p><Button variant="quiet" onClick={reloadLibrary}>Check saved lessons</Button></div>}
       {readyId && <div className="lesson-feedback"><p role="status">Your lesson is ready.</p><ButtonLink href={`/lessons/${readyId}`}>Open lesson</ButtonLink></div>}
@@ -142,19 +142,22 @@ function LessonStudio({ documentId }: { documentId: string | null }) {
   );
 }
 
-export function LearningWorkspace() {
+export function LearningWorkspace({ liveEnabled }: { liveEnabled: boolean }) {
   const { state } = useProfile();
   const [documentId, setDocumentId] = useState<string | null>(null);
 
   return <>
-    <PdfUpload onDocumentReady={setDocumentId} />
+    <PdfUpload onDocumentReady={setDocumentId} liveEnabled={liveEnabled} />
     <Card as="section" className="lesson-studio" aria-labelledby="lesson-studio-title">
       <div className="lesson-studio-header">
         <span className="upload-icon" aria-hidden="true"><BookOpen size={25} /></span>
-        <div><h2 id="lesson-studio-title">Make a reading lesson</h2><p>Turn a passage into a bilingual explanation and five practice questions.</p></div>
+        <div>
+          <h2 id="lesson-studio-title">Make a reading lesson</h2>
+          <p>{liveEnabled ? "Turn a passage into a bilingual explanation and five practice questions." : "New lesson generation is paused."}</p>
+        </div>
       </div>
-      {state.status === "ready" ? <LessonStudio documentId={documentId} /> :
-        <ButtonLink href="/profile" variant="quiet">Set up a profile to create lessons</ButtonLink>}
+      {state.status === "ready" ? <LessonStudio documentId={documentId} liveEnabled={liveEnabled} /> :
+        liveEnabled && <ButtonLink href="/profile" variant="quiet">Set up a profile to create lessons</ButtonLink>}
     </Card>
   </>;
 }

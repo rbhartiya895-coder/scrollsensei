@@ -9,6 +9,7 @@ import { SenseiMascot } from "@/components/sensei/sensei-mascot";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import quotes from "@/config/sensei-quotes.json";
+import { liveAiEnabled } from "@/lib/deployment";
 
 const chapters = [
   { title: "The Power of Small Habits", illustration: habits },
@@ -26,9 +27,12 @@ export default function HomePage() {
             <span>Start leveling up.</span>
           </h1>
           <p>{quotes.home.hero}</p>
-          <ButtonLink href="#sample-chapters">
-            Explore chapters <ArrowDown size={19} aria-hidden="true" />
-          </ButtonLink>
+          <div className="hero-actions">
+            <ButtonLink href="/demo">Try the free demo</ButtonLink>
+            <ButtonLink href="#sample-chapters" variant="quiet">
+              Explore chapters <ArrowDown size={19} aria-hidden="true" />
+            </ButtonLink>
+          </div>
         </div>
         <SenseiMascot />
       </Card>
@@ -61,7 +65,6 @@ export default function HomePage() {
       <section aria-labelledby="sample-chapters">
         <div className="chapter-intro">
           <h2 id="sample-chapters" tabIndex={-1}>Sample chapter previews</h2>
-          <p>Three planned chapters. Interactive lessons are still in development.</p>
         </div>
         <ul className="chapter-list">
           {chapters.map((chapter) => (
@@ -70,7 +73,7 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <LearningWorkspace />
+      <LearningWorkspace liveEnabled={liveAiEnabled()} />
     </main>
   );
 }

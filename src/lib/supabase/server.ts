@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { secureSessionCookies } from "../deployment";
+import { authFetch } from "./auth-fetch";
 import { getSupabaseConfig } from "./config";
 
 export async function createClient() {
@@ -8,9 +10,8 @@ export async function createClient() {
 
   const cookieStore = await cookies();
   return createServerClient(config.url, config.key, {
-    global: {
-      fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
-    },
+    global: { fetch: authFetch },
+    cookieOptions: { secure: secureSessionCookies() },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {

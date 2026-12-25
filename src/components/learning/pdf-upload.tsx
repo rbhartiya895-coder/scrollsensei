@@ -21,7 +21,7 @@ async function requestJob<T = DocumentJob>(url: string, signal: AbortSignal, ini
   const response = await fetch(url, {
     ...init,
     cache: "no-store",
-    signal: AbortSignal.any([signal, AbortSignal.timeout(45_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(55_000)]),
   });
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
@@ -50,7 +50,10 @@ function waitForPoll(delay: number, signal: AbortSignal) {
   });
 }
 
-function PdfUploadForm({ onDocumentReady }: { onDocumentReady: (documentId: string) => void }) {
+function PdfUploadForm({ onDocumentReady, liveEnabled }: {
+  onDocumentReady: (documentId: string) => void;
+  liveEnabled: boolean;
+}) {
   const [view, setView] = useState<View>({ status: "busy", message: "Checking PDF progress…" });
   const active = useRef<AbortController | null>(null);
 
@@ -76,7 +79,7 @@ function PdfUploadForm({ onDocumentReady }: { onDocumentReady: (documentId: stri
         jobId = job.id;
         if (Date.now() >= deadline) throw new Error("The status check reached its time limit.");
         setView({ status: "busy", message: "Reading your PDF. This may take a few minutes." });
-        await waitForPoll(nextDelay, signal);
+        await waitForPoll(Math.min(nextDelay, deadline - Date.now()), signal);
         try {
           job = await requestJob(`/api/documents/${job.id}`, signal);
           failures = 0;
@@ -139,7 +142,7 @@ function PdfUploadForm({ onDocumentReady }: { onDocumentReady: (documentId: stri
 
   return (
     <div className="upload-body">
-      <form className="upload-form" onSubmit={upload} aria-busy={busy}>
+      {liveEnabled && <form className="upload-form" onSubmit={upload} aria-busy={busy}>
         <label>
           <span>PDF chapter</span>
           <input name="pdf" type="file" accept="application/pdf,.pdf" required disabled={busy} />
@@ -151,7 +154,7 @@ function PdfUploadForm({ onDocumentReady }: { onDocumentReady: (documentId: stri
           </select>
         </label>
         <Button type="submit" disabled={busy}>Extract text</Button>
-      </form>
+      </form>}
       {view.status === "busy" && <p role="status">{view.message}</p>}
       {view.status === "error" && <p role="alert">{view.message}</p>}
       {resumeId && <Button variant="quiet" onClick={() => {
@@ -173,7 +176,10 @@ function PdfUploadForm({ onDocumentReady }: { onDocumentReady: (documentId: stri
   );
 }
 
-export function PdfUpload({ onDocumentReady }: { onDocumentReady: (documentId: string) => void }) {
+export function PdfUpload({ onDocumentReady, liveEnabled }: {
+  onDocumentReady: (documentId: string) => void;
+  liveEnabled: boolean;
+}) {
   const { state } = useProfile();
 
   return (
@@ -181,12 +187,12 @@ export function PdfUpload({ onDocumentReady }: { onDocumentReady: (documentId: s
       <div className="upload-icon" aria-hidden="true"><FileUp size={27} /></div>
       <div>
         <h2 id="upload-title">Bring your own PDF</h2>
-        <p>Extract text from an English or Hindi PDF chapter, up to 4 MiB and 20 pages.</p>
+        <p>{liveEnabled ? "Extract text from an English or Hindi PDF chapter, up to 4 MiB and 20 pages." : "New PDF uploads are paused."}</p>
       </div>
 
       {state.status === "ready" ? (
-        <PdfUploadForm onDocumentReady={onDocumentReady} />
-      ) : (
+        <PdfUploadForm onDocumentReady={onDocumentReady} liveEnabled={liveEnabled} />
+      ) : liveEnabled && (
         <div className="upload-body">
           <ButtonLink href="/profile" variant="quiet">Set up a profile to upload</ButtonLink>
         </div>

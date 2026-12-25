@@ -8,7 +8,8 @@ import type { getSupabaseConfig } from "@/lib/supabase/config";
 type ProfileContextValue = {
   state: ProfileState;
   saving: boolean;
-  startJourney: (nickname: string) => Promise<string | null>;
+  captchaSiteKey: string | null;
+  startJourney: (nickname: string, captchaToken: string | null) => Promise<string | null>;
   saveProfile: (changes: ProfileUpdate) => Promise<string | null>;
 };
 
@@ -18,10 +19,14 @@ export function ProfileProvider({
   children,
   initialState,
   config,
+  captchaSiteKey,
+  captchaRequired,
 }: {
   children: ReactNode;
   initialState: ProfileState;
   config: ReturnType<typeof getSupabaseConfig>;
+  captchaSiteKey: string | null;
+  captchaRequired: boolean;
 }) {
   const [state, setState] = useState(initialState);
   const [saving, setSaving] = useState(false);
@@ -51,7 +56,7 @@ export function ProfileProvider({
     }
   }
 
-  async function startJourney(nickname: string) {
+  async function startJourney(nickname: string, captchaToken: string | null) {
     const parsed = nicknameSchema.safeParse(nickname);
     if (!parsed.success) return parsed.error.issues[0].message;
     if (!config) return "Guest profiles are unavailable until Supabase is configured.";
@@ -61,8 +66,17 @@ export function ProfileProvider({
       const existing = await createGuestProfile(parsed.data);
       if (existing.status !== "session-required") return existing;
 
+      if (captchaRequired && !captchaSiteKey) {
+        return { status: "error", message: "Guest signup is unavailable. You can still try the free demo lesson." };
+      }
+      if (captchaSiteKey && !captchaToken) return { status: "error", message: "Complete the security check to start as a guest." };
       const { createClient } = await import("@/lib/supabase/client");
-      const { error } = await createClient(supabaseConfig).auth.signInAnonymously();
+      const { error } = await createClient(supabaseConfig).auth.signInAnonymously(
+        captchaToken ? { options: { captchaToken } } : undefined,
+      );
+      if (error?.code === "captcha_failed") {
+        return { status: "error", message: "The security check could not be verified. Complete the new check and try again." };
+      }
       if (error?.code === "anonymous_provider_disabled") {
         return { status: "error", message: "Guest sign-ins are disabled. Enable anonymous sign-ins in Supabase, then retry." };
       }
@@ -89,7 +103,7 @@ export function ProfileProvider({
     return run(() => updatePlayerProfile(changes));
   }
 
-  return <ProfileContext value={{ state, saving, startJourney, saveProfile }}>{children}</ProfileContext>;
+  return <ProfileContext value={{ state, saving, captchaSiteKey, startJourney, saveProfile }}>{children}</ProfileContext>;
 }
 
 export function useProfile() {

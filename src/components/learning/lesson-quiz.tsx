@@ -5,8 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { AnswerFeedback, LessonQuestion, LessonView } from "@/lib/lessons/contracts";
 
-function Question({ lessonId, question, number, initialAnswer }: {
-  lessonId: string; question: LessonQuestion; number: number; initialAnswer?: AnswerFeedback;
+function Question({ answerUrl, question, number, initialAnswer }: {
+  answerUrl: string; question: LessonQuestion; number: number; initialAnswer?: AnswerFeedback;
 }) {
   const [answer, setAnswer] = useState(initialAnswer);
   const [pending, setPending] = useState(false);
@@ -19,7 +19,7 @@ function Question({ lessonId, question, number, initialAnswer }: {
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(`/api/lessons/${lessonId}/answer`, {
+      const response = await fetch(answerUrl, {
         method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
         body: JSON.stringify({ questionId: question.id, choiceIndex: Number(selection) }),
         signal: AbortSignal.timeout(12_000),
@@ -53,10 +53,12 @@ function Question({ lessonId, question, number, initialAnswer }: {
   </Card>;
 }
 
-export function LessonQuiz({ lesson, answers }: { lesson: LessonView; answers: Record<string, AnswerFeedback> }) {
+export function LessonQuiz({ lesson, answers, answerUrl = `/api/lessons/${lesson.id}/answer` }: {
+  lesson: LessonView; answers: Record<string, AnswerFeedback>; answerUrl?: string;
+}) {
   return <section className="lesson-quiz" aria-labelledby="practice-title">
     <h2 id="practice-title">Practice questions</h2>
-    {lesson.questions.map((question, index) => <Question key={question.id} lessonId={lesson.id} question={question}
+    {lesson.questions.map((question, index) => <Question key={question.id} answerUrl={answerUrl} question={question}
       number={index + 1} initialAnswer={answers[question.id]} />)}
   </section>;
 }

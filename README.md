@@ -9,6 +9,8 @@ Sarvam Year-End Hackathon 2026
 
 ## MVP architecture
 
+The deployed M2.3 app supports guest profiles, PDF extraction, bilingual lesson generation, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without a guest profile or Sarvam credits. The rest of this section describes the product roadmap.
+
 ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute bilingual summary leads into a 60-second Chapter Blitz.
 
 ### Mandatory Sarvam products
@@ -93,20 +95,58 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The public home and theme previews are available before Supabase setup. Chapter cards show title previews. PDF text extraction is available with the setup below.
+Open [http://localhost:3000](http://localhost:3000). Copy [.env.example](.env.example) to `.env` when you need Supabase or Sarvam. The home page, theme previews and free demo lesson are available before those services are configured.
 
 ```bash
 npm run lint
 npm run typecheck
+npm test
 npm run build
 npm run start
 ```
 
 Run `npm run start` after a successful production build. Stop the development server first if it is using port 3000.
 
+## Deploy on Vercel Hobby
+
+### Environment variables
+
+Set these in the Vercel project's **Production** environment. Use a separate configuration and credentials for any Preview deployment that needs live services.
+
+| Name | Set it to | Visibility |
+| --- | --- | --- |
+| `NEXT_PUBLIC_APP_URL` | The canonical HTTPS origin you will open in the browser, such as `https://your-project.vercel.app` | Public |
+| `NEXT_PUBLIC_SUPABASE_URL` | The Supabase project URL | Public |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | The project's `sb_publishable_…` key | Public |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Cloudflare Turnstile widget site key for the canonical hostname | Public |
+| `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
+| `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
+| `ENABLE_LIVE_AI` | `true` to enable new paid jobs. Leave unset or set to `false` for a demo launch | Server only |
+
+The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the public Supabase values and Turnstile. The two server keys enable live PDF processing and lesson storage and generation. The Turnstile secret belongs in Supabase Auth settings. Keep it out of the Vercel and browser environments.
+
+### First deployment
+
+1. Select a personal Hobby project, import the repository with the **Next.js** preset, and use the repository root and `main` as the production branch. The repository pins Node.js 24 and enables Fluid Compute. Choose a project region near the Supabase database. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Fluid Compute](https://vercel.com/docs/fluid-compute)
+2. For live profiles and lessons, apply the migrations in order to your Supabase project if they are missing. Use the [profile](supabase/migrations/202612250001_initial_profiles.sql), [document-job](supabase/migrations/202612250002_document_jobs.sql), and [learning-lesson](supabase/migrations/202612250003_learning_lessons.sql) migrations. The already-verified hosted project has all three. In Supabase Auth, enable Anonymous Sign-Ins and set **Site URL** to the canonical HTTPS origin. The current guest flow has no OAuth callback.
+3. Create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) widget for the canonical hostname. Enable **Turnstile** under Supabase **Authentication → Bot and Abuse Protection** and enter the widget's secret there. Enter its site key in Vercel. Set an appropriate anonymous signup IP limit in **Authentication → Rate Limits**. Supabase's default is 30 anonymous signups per hour per IP. Verify that a new guest can complete the challenge and that a direct signup without a CAPTCHA token is rejected before enabling paid requests. Share the same origin between the browser, the widget and the app configuration. [Supabase CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha) · [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
+4. Set the environment variables above, then deploy once the reviewed changes are on `main`. If a Preview URL also needs interactive demo grading, set `NEXT_PUBLIC_APP_URL` for that environment to the exact Preview alias you intend to open. The app rejects write requests from other aliases. Rebuild after changing public variables.
+5. Open `/demo` and answer a question in a new browser session. For a public live launch, set a Vercel Firewall per-IP limit on `POST /api/documents` and `POST /api/lessons` in a single rule. For example, use 10 requests per minute for those two routes combined. Then set `ENABLE_LIVE_AI=true` and redeploy. Use one small original PDF and verify that an in-progress job resumes after refresh and that its saved lesson reopens. [Vercel Firewall custom rules](https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules)
+
+### Runtime and quota behavior
+
+- The browser posts a raw PDF capped at **4 MiB**, below Vercel Hobby's default **4.5 MB** request limit. The provider accepts up to 20 pages per parse. Lesson generation accepts at most 12,000 source characters. The extracted text response is bounded to 512 KiB of Markdown before JSON encoding. [Vercel Functions limits](https://vercel.com/docs/functions/limitations) · [Sarvam Document AI limits](https://docs.sarvam.ai/doc-ai/api/document-intelligence/languages-formats-limits)
+- PDF submission and individual status requests have **60-second** function limits. The job itself is asynchronous and expires after five minutes. Each browser poll makes a separate request. Supabase stores the provider job ID and a short polling lease so refreshes and concurrent requests reuse the same submission. No scheduled job or persistent worker is required. Lesson generation has a **120-second** function limit and an **88-second** provider deadline. These fit Hobby's 300-second Fluid Compute limit. [Vercel duration limits](https://vercel.com/docs/functions/configuring-functions/duration)
+- Supabase enforces rolling 24-hour reservation quotas across every app instance. PDF jobs allow **3 per player / 60 globally**. Lessons allow **3 per player / 30 globally**, with at most one recovery call per reservation. Accepted duplicates reuse their job; completed lessons reuse their cached result. A new anonymous account has its own per-player allowance, and still shares the global caps.
+- Set `ENABLE_LIVE_AI=false` and redeploy to pause new PDF and lesson submissions while keeping the demo and saved lessons available. Existing PDF jobs can still be checked while they are within their processing deadline.
+
+## Free demo lesson
+
+Open **Try the free demo** from the home page or visit `/demo`. *A Bookmark for Tomorrow* is an original bundled English–Hindi reading lesson with three takeaways, one practical action and five interactive questions. The answer endpoint grades the choices from bundled data on the server. Demo attempts use zero Sarvam credits and reset on reload.
+
 ## Supabase guest profiles
 
-1. Create or select a Supabase project. In the project dashboard, enable **Anonymous Sign-Ins** under **Authentication → Sign In / Providers**.
+1. Create or select a Supabase project. In the project dashboard, enable **Anonymous Sign-Ins** under **Authentication → Sign In / Providers**. If you use the CAPTCHA-protected production project locally, add your local hostname to the Turnstile widget and configure its site key in your local environment.
 2. Open **SQL Editor → New query** in that project. Paste the entire [initial profiles migration](supabase/migrations/202612250001_initial_profiles.sql) and click **Run**. The migration expects a project that does not already have ScrollSensei's profiles table.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the local, ignored `.env` using your project URL and the `sb_publishable_…` key from the dashboard. Restart Next.js after changing environment variables. Guest profiles use the publishable key with Row Level Security.
 4. Open the home page or **Profile**, choose **Start as a guest**, and submit a nickname. New profiles begin at E-Rank with zero Elo. The profile page saves nickname and language preferences. English, Hindi, and Hinglish are available for future lessons.

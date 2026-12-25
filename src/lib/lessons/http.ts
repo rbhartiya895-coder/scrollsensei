@@ -3,6 +3,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { DocumentStoreError, documentStore } from "../documents/store";
+import { liveAiEnabled } from "../deployment";
+import { JsonRequestError, readJsonInput } from "../http/json";
 import { isSameOriginRequest } from "../http/origin";
 import { getProfileAccess } from "../supabase/profiles";
 import { answerRequestSchema, lessonRequestSchema, maxSourceChars, minSourceChars, type LessonInput } from "./contracts";
@@ -24,56 +26,12 @@ async function asPlayer(action: (ownerId: string) => Promise<Response>) {
     if (access.status !== "authenticated") return json({ message: "Player authentication is unavailable." }, 503);
     return await action(access.userId);
   } catch (error) {
-    if (error instanceof LessonRequestError) return json({ message: error.message }, error.status);
+    if (error instanceof LessonRequestError || error instanceof JsonRequestError) return json({ message: error.message }, error.status);
     if (error instanceof LessonStoreError || error instanceof DocumentStoreError) {
       return json({ message: "Lesson storage is unavailable. Try again later." }, 503);
     }
     return json({ message: "The lesson request could not be completed." }, 500);
   }
-}
-
-async function readInput<T>(request: Request, schema: z.ZodType<T>) {
-  if (!isSameOriginRequest(request)) throw new LessonRequestError("Open this lesson from ScrollSensei.", 403);
-  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
-    throw new LessonRequestError("Send the lesson request as JSON.", 415);
-  }
-  const maxBodyBytes = 48 * 1024;
-  if (Number(request.headers.get("content-length")) > maxBodyBytes) throw new LessonRequestError("The lesson request is too large.", 413);
-  if (!request.body) throw new LessonRequestError("The lesson request is empty.", 400);
-
-  const reader = request.body.getReader();
-  const signal = AbortSignal.timeout(8_000);
-  const stop = () => void reader.cancel().catch(() => {});
-  signal.addEventListener("abort", stop, { once: true });
-  const chunks: Uint8Array[] = [];
-  let size = 0;
-  try {
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (signal.aborted) throw new LessonRequestError("The lesson request timed out.", 408);
-      if (done) break;
-      size += value.byteLength;
-      if (size > maxBodyBytes) throw new LessonRequestError("The lesson request is too large.", 413);
-      chunks.push(value);
-    }
-  } catch (error) {
-    stop();
-    if (error instanceof LessonRequestError) throw error;
-    throw new LessonRequestError("The lesson request could not be read.", 400);
-  } finally {
-    signal.removeEventListener("abort", stop);
-    reader.releaseLock();
-  }
-
-  let input: unknown;
-  try {
-    input = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks, size)));
-  } catch {
-    throw new LessonRequestError("Send a valid JSON lesson request.", 400);
-  }
-  const parsed = schema.safeParse(input);
-  if (!parsed.success) throw new LessonRequestError("Check the lesson request and try again.", 422);
-  return parsed.data;
 }
 
 async function sourceText(ownerId: string, input: LessonInput) {
@@ -86,8 +44,10 @@ async function sourceText(ownerId: string, input: LessonInput) {
 }
 
 export async function createLesson(request: Request) {
+  if (!isSameOriginRequest(request.headers)) return json({ message: "Open this lesson from ScrollSensei." }, 403);
   return asPlayer(async (ownerId) => {
-    const input = await readInput(request, lessonRequestSchema);
+    if (!liveAiEnabled()) return json({ message: "New lesson generation is paused. Try the free demo lesson." }, 503);
+    const input = await readJsonInput(request, lessonRequestSchema, 48 * 1024);
     const source = await sourceText(ownerId, input);
     if (source.length > maxSourceChars) throw new LessonRequestError("Use an excerpt of up to 12,000 characters to generate a lesson.", 422);
     if (!usableSource(source)) throw new LessonRequestError(`Add at least ${minSourceChars} characters of readable source text.`, 422);
@@ -135,9 +95,10 @@ export async function readLessonStatus(id: string) {
 }
 
 export async function answerLesson(request: Request, lessonId: string) {
+  if (!isSameOriginRequest(request.headers)) return json({ message: "Open this lesson from ScrollSensei." }, 403);
   return asPlayer(async (ownerId) => {
     if (!z.uuid().safeParse(lessonId).success) return json({ message: "Lesson not found." }, 404);
-    const { questionId, choiceIndex } = await readInput(request, answerRequestSchema);
+    const { questionId, choiceIndex } = await readJsonInput(request, answerRequestSchema, 1024);
     const answer = await lessonStore(ownerId).answer(lessonId, questionId, choiceIndex);
     return answer ? json(answer) : json({ message: "Lesson question not found." }, 404);
   });

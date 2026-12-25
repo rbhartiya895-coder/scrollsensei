@@ -1,7 +1,9 @@
 "use server";
 
+import { headers } from "next/headers";
 import { getRankProgress } from "@/config/rank-progress";
 import { isThemeUnlocked } from "@/config/themes";
+import { isSameOriginRequest } from "@/lib/http/origin";
 import { nicknameSchema, profileSchema, profileUpdateSchema, type ProfileActionResult } from "@/lib/schemas/profile";
 import { getProfileAccess, profileColumns, profileDatabaseMessage } from "@/lib/supabase/profiles";
 
@@ -9,8 +11,10 @@ const authFailure = "Could not verify your guest session. Check your connection 
 const setupRequired = "Guest profiles are unavailable. Configure Supabase to get started.";
 const createFailure = "Could not create your player profile. Try again to finish setting up this guest session.";
 const updateFailure = "Could not confirm the profile update. Check your connection and try again.";
+const originFailure = { status: "error", message: "Open your profile from ScrollSensei." } as const;
 
 export async function createGuestProfile(nickname: unknown): Promise<ProfileActionResult> {
+  if (!isSameOriginRequest(await headers())) return originFailure;
   const parsed = nicknameSchema.safeParse(nickname);
   if (!parsed.success) return { status: "error", message: parsed.error.issues[0].message };
 
@@ -38,6 +42,7 @@ export async function createGuestProfile(nickname: unknown): Promise<ProfileActi
 }
 
 export async function updatePlayerProfile(input: unknown): Promise<ProfileActionResult> {
+  if (!isSameOriginRequest(await headers())) return originFailure;
   const parsed = profileUpdateSchema.safeParse(input);
   if (!parsed.success) return { status: "error", message: "Check the nickname, language or theme and try again." };
 

@@ -20,7 +20,8 @@ function publicJob(row: DocumentRow): DocumentJob {
   if (row.status === "failed") {
     return { id: row.id, status: "failed", message: documentFailureMessages[row.failure ?? "failed"] };
   }
-  return { id: row.id, status: "processing", retryAfterMs: pollIntervalMs };
+  const nextCheck = Math.min(Date.parse(row.next_poll_at), Date.parse(row.expires_at));
+  return { id: row.id, status: "processing", retryAfterMs: Math.max(pollIntervalMs, nextCheck - Date.now()) };
 }
 
 export async function getLatestPdfJob(ownerId: string): Promise<DocumentJob | null> {
@@ -105,7 +106,7 @@ export async function getPdfJob(ownerId: string, id: string): Promise<DocumentJo
     lease = claimed;
     const remainingMs = expiresAt - Date.now();
     changes = remainingMs > 0
-      ? await pollProvider(row.provider_job_id, AbortSignal.timeout(remainingMs))
+      ? await pollProvider(row.provider_job_id, AbortSignal.timeout(Math.min(remainingMs, 30_000)))
       : failed("timed_out");
     if (Date.now() >= expiresAt) changes = failed("timed_out");
   } else {

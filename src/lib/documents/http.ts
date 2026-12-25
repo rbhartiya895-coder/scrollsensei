@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { liveAiEnabled } from "../deployment";
 import { isSameOriginRequest } from "../http/origin";
 import { getProfileAccess } from "../supabase/profiles";
 import { isDocumentLanguage } from "./config";
@@ -28,11 +29,10 @@ async function asPlayer(action: (ownerId: string) => Promise<Response>) {
 }
 
 export async function uploadPdf(request: Request) {
+  if (!isSameOriginRequest(request.headers)) return json({ message: "Upload the PDF from ScrollSensei." }, 403);
   return asPlayer(async (ownerId) => {
+    if (!liveAiEnabled()) return json({ message: "New PDF uploads are paused. Try the free demo lesson." }, 503);
     const url = new URL(request.url);
-    if (!isSameOriginRequest(request)) {
-      return json({ message: "Upload the PDF from ScrollSensei." }, 403);
-    }
     const language = url.searchParams.get("language");
     if (!isDocumentLanguage(language)) return json({ message: "Choose a supported document language." }, 400);
     const job = await startPdfJob(ownerId, await readPdfUpload(request), language);
@@ -40,7 +40,10 @@ export async function uploadPdf(request: Request) {
   });
 }
 
-export async function pdfJobStatus(id: string) {
+export async function pdfJobStatus(request: Request, id: string) {
+  if (!isSameOriginRequest(request.headers, { polling: true })) {
+    return json({ message: "Check the PDF from ScrollSensei." }, 403);
+  }
   return asPlayer(async (ownerId) => {
     if (!z.uuid().safeParse(id).success) return json({ message: "PDF job not found." }, 404);
     return json(await getPdfJob(ownerId, id));

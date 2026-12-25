@@ -4,6 +4,7 @@ import { Header } from "@/components/layout/header";
 import { ProfileProvider } from "@/components/profile/profile-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { defaultTheme } from "@/config/themes";
+import { guestCaptchaRequired, guestCaptchaSiteKey } from "@/lib/deployment";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getProfileState } from "@/lib/supabase/profiles";
 import "@fontsource-variable/outfit";
@@ -24,7 +25,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en" data-theme={theme}>
       <body>
-        <ProfileProvider initialState={state} config={config}>
+        <ProfileProvider initialState={state} config={config} captchaSiteKey={guestCaptchaSiteKey()} captchaRequired={guestCaptchaRequired()}>
           <ThemeProvider initialTheme={theme}>
             <Header />
             {children}
