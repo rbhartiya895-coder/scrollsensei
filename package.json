@@ -11,7 +11,9 @@
     "start": "next start",
     "check:sarvam": "node --conditions=react-server --env-file-if-exists=.env scripts/check-sarvam.mjs",
     "check:document-ai": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/check-document-ai.ts",
+    "check:learning-content": "node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/check-learning-content.ts",
     "test:documents": "node --conditions=react-server --import tsx --test tests/documents.test.ts",
+    "test:lessons": "node --conditions=react-server --import tsx --test tests/lessons.test.ts",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit"
   },

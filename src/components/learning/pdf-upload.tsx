@@ -50,7 +50,7 @@ function waitForPoll(delay: number, signal: AbortSignal) {
   });
 }
 
-function PdfUploadForm() {
+function PdfUploadForm({ onDocumentReady }: { onDocumentReady: (documentId: string) => void }) {
   const [view, setView] = useState<View>({ status: "busy", message: "Checking PDF progress…" });
   const active = useRef<AbortController | null>(null);
 
@@ -89,8 +89,10 @@ function PdfUploadForm() {
         }
       }
       signal.throwIfAborted();
-      if (job.status === "completed") setView(job);
-      else setView({ status: "error", message: job.message });
+      if (job.status === "completed") {
+        onDocumentReady(job.id);
+        setView(job);
+      } else setView({ status: "error", message: job.message });
     } catch (error) {
       if (signal.aborted) return;
       const message = error instanceof JobResponseError ? error.message : "The connection was interrupted. Check your connection and try again.";
@@ -99,7 +101,7 @@ function PdfUploadForm() {
     } finally {
       if (active.current === controller) active.current = null;
     }
-  }, []);
+  }, [onDocumentReady]);
 
   useEffect(() => {
     let disposed = false;
@@ -171,7 +173,7 @@ function PdfUploadForm() {
   );
 }
 
-export function PdfUpload() {
+export function PdfUpload({ onDocumentReady }: { onDocumentReady: (documentId: string) => void }) {
   const { state } = useProfile();
 
   return (
@@ -183,7 +185,7 @@ export function PdfUpload() {
       </div>
 
       {state.status === "ready" ? (
-        <PdfUploadForm />
+        <PdfUploadForm onDocumentReady={onDocumentReady} />
       ) : (
         <div className="upload-body">
           <ButtonLink href="/profile" variant="quiet">Set up a profile to upload</ButtonLink>

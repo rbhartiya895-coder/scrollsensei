@@ -1,7 +1,6 @@
 import "server-only";
 
-import { createClient } from "@supabase/supabase-js";
-import { getSupabaseConfig } from "../supabase/config";
+import { createServiceClient } from "../supabase/service";
 import type { DocumentFailure, DocumentLanguage } from "./config";
 
 const jobColumns = "id,status,failure,provider_job_id,extracted_text,pages,created_at,expires_at,next_poll_at";
@@ -28,26 +27,9 @@ type Reservation = {
 
 export class DocumentStoreError extends Error {}
 
-function createServiceClient() {
-  const config = getSupabaseConfig();
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!config || !key || key === config.key || key.startsWith("sb_publishable_")) {
-    throw new DocumentStoreError("PDF storage needs server configuration.");
-  }
-  return createClient(config.url, key, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-    global: {
-      fetch: (input, init) => {
-        const timeout = AbortSignal.timeout(5_000);
-        const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-        return fetch(input, { ...init, signal, cache: "no-store", redirect: "error" });
-      },
-    },
-  });
-}
-
 export function documentStore(ownerId: string) {
   const db = createServiceClient();
+  if (!db) throw new DocumentStoreError("PDF storage needs server configuration.");
   return {
     async reserve(hash: string, language: DocumentLanguage) {
       const { data, error } = await db.rpc("reserve_document_job", {

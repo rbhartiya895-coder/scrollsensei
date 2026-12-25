@@ -1,0 +1,62 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import type { AnswerFeedback, LessonQuestion, LessonView } from "@/lib/lessons/contracts";
+
+function Question({ lessonId, question, number, initialAnswer }: {
+  lessonId: string; question: LessonQuestion; number: number; initialAnswer?: AnswerFeedback;
+}) {
+  const [answer, setAnswer] = useState(initialAnswer);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const selection = new FormData(event.currentTarget).get("choice");
+    if (selection === null || pending || answer) return;
+    setPending(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/lessons/${lessonId}/answer`, {
+        method: "POST", cache: "no-store", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ questionId: question.id, choiceIndex: Number(selection) }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.message);
+      setAnswer(body);
+    } catch (reason) {
+      setError(reason instanceof Error && reason.name === "Error" && reason.message ? reason.message : "Could not check your answer. Try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <Card as="article" className="lesson-question">
+    <p className="section-label">Question {number} · {question.difficulty}</p>
+    <form onSubmit={submit} aria-busy={pending}>
+      <fieldset disabled={pending || Boolean(answer)}>
+        <legend>{question.prompt}</legend>
+        {question.choices.map((choice, index) => <label key={choice}>
+          <input type="radio" name="choice" value={index} defaultChecked={initialAnswer?.selectedIndex === index} required /> {choice}
+        </label>)}
+      </fieldset>
+      {!answer && <Button type="submit" variant="quiet" disabled={pending}>{pending ? "Checking…" : "Check answer"}</Button>}
+    </form>
+    {error && <p role="alert">{error}</p>}
+    {answer && <div className="lesson-answer" role="status">
+      <strong>{answer.correctIndex === answer.selectedIndex ? "Correct" : `Correct answer: ${question.choices[answer.correctIndex]}`}</strong>
+      <p>{answer.explanation}</p>
+    </div>}
+  </Card>;
+}
+
+export function LessonQuiz({ lesson, answers }: { lesson: LessonView; answers: Record<string, AnswerFeedback> }) {
+  return <section className="lesson-quiz" aria-labelledby="practice-title">
+    <h2 id="practice-title">Practice questions</h2>
+    {lesson.questions.map((question, index) => <Question key={question.id} lessonId={lesson.id} question={question}
+      number={index + 1} initialAnswer={answers[question.id]} />)}
+  </section>;
+}

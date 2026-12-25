@@ -1,6 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
+import { isSameOriginRequest } from "../http/origin";
 import { getProfileAccess } from "../supabase/profiles";
 import { isDocumentLanguage } from "./config";
 import { DocumentRequestError, getLatestPdfJob, getPdfJob, startPdfJob } from "./jobs";
@@ -29,13 +30,7 @@ async function asPlayer(action: (ownerId: string) => Promise<Response>) {
 export async function uploadPdf(request: Request) {
   return asPlayer(async (ownerId) => {
     const url = new URL(request.url);
-    const origin = request.headers.get("origin");
-    const fetchSite = request.headers.get("sec-fetch-site");
-    // Next can construct the route URL from its listener address. Browser fetch metadata
-    // verifies same-origin calls, and other clients fall back to the original Host header.
-    const expectedOrigin = `${url.protocol}//${request.headers.get("host") ?? url.host}`;
-    if (fetchSite === "cross-site" || fetchSite === "same-site" ||
-        (origin && fetchSite !== "same-origin" && origin !== expectedOrigin)) {
+    if (!isSameOriginRequest(request)) {
       return json({ message: "Upload the PDF from ScrollSensei." }, 403);
     }
     const language = url.searchParams.get("language");

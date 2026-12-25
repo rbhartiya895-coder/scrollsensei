@@ -4,7 +4,7 @@ import focus from "@/assets/chapter-focus.webp";
 import resilience from "@/assets/chapter-resilience.webp";
 import { PlayerProgress } from "@/components/profile/profile-card";
 import { ChapterCard } from "@/components/learning/chapter-card";
-import { PdfUpload } from "@/components/learning/pdf-upload";
+import { LearningWorkspace } from "@/components/learning/lesson-studio";
 import { SenseiMascot } from "@/components/sensei/sensei-mascot";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -70,7 +70,7 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <PdfUpload />
+      <LearningWorkspace />
     </main>
   );
 }

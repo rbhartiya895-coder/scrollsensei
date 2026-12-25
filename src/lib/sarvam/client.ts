@@ -47,8 +47,8 @@ const completionSchema = z.object({
 
 type CompletionRequest = Pick<
   SarvamAI.CreateChatCompletionV2Request,
-  "messages" | "max_tokens" | "temperature" | "reasoning_effort" | "response_format"
->;
+  "messages" | "max_tokens" | "temperature" | "response_format"
+> & { reasoning_effort?: SarvamAI.ReasoningEffort | null };
 
 let client: SarvamAIClient | undefined;
 
@@ -81,19 +81,26 @@ export function normalizeSarvamError(error: unknown, deadline: AbortSignal) {
   return new SarvamError("request_rejected", status);
 }
 
-export async function completeSarvamChat(request: CompletionRequest) {
+type CompletionOptions = { signal: AbortSignal; maxRetries: number; timeoutInSeconds: number };
+
+export async function completeSarvamChat(request: CompletionRequest, options?: CompletionOptions) {
   const sdk = getSarvamClient();
   // The deadline includes SDK backoff and the response body, as well as each attempt.
-  const deadline = AbortSignal.timeout(requestDeadlineMs);
+  const deadline = options?.signal ?? AbortSignal.timeout(requestDeadlineMs);
 
   let response;
   try {
-    response = await sdk.chat.completionsV2({
+    // The API accepts null to turn off Sarvam 105B thinking. The SDK forwards it in JSON,
+    // though its generated TypeScript enum omits null.
+    const body = {
       ...request,
       model: SARVAM_MODEL,
       max_tokens: request.max_tokens ?? 2048,
       stream: false,
-    }, { abortSignal: deadline });
+    } as SarvamAI.CreateChatCompletionV2Request;
+    response = await sdk.chat.completionsV2(body, {
+      abortSignal: deadline, maxRetries: options?.maxRetries, timeoutInSeconds: options?.timeoutInSeconds,
+    });
   } catch (error) {
     // SDK errors can contain raw provider responses. Expose only fixed messages and status codes.
     throw normalizeSarvamError(error, deadline);

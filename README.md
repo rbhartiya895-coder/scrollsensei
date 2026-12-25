@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — M2.2, PDF text extraction
+- **Development status** — M2.3, AI learning lessons
 
 ## MVP architecture
 
@@ -133,6 +133,16 @@ Create a guest profile, then upload an English or Hindi PDF from the home page. 
 `GET /api/documents/{id}` returns `text` and `pages` on a completed job owned by the signed-in player. The `text` field is untrusted Markdown and the app displays it as plain text. Partial and empty results do not produce lesson input. A timed-out or unconfirmed submission keeps its reservation so retrying the same file cannot create a second provider job.
 
 Use `npm run test:documents` for the local tests. On Node 24, `npm run check:document-ai` submits one original one-page PDF to the live Sarvam API and verifies its recovered text. It uses the Sarvam key and can incur one page of usage.
+
+## AI learning lessons
+
+Apply the [learning lessons migration](supabase/migrations/202612250003_learning_lessons.sql) after the document jobs migration. It uses the same Supabase server credential and Sarvam API key as PDF extraction. Run the [lesson permission checks](supabase/tests/learning_lessons_permissions.sql) in the Supabase SQL Editor after applying it. The permission checks roll back their fixtures.
+
+Sign in with a guest profile and choose **Paste source text** or **Use extracted PDF text** in the lesson form. Use 120 to 12,000 characters of readable material with enough facts for five questions. For longer PDFs, paste a suitable excerpt. The selected passage is sent to Sarvam 105B. The app keeps the generated lesson and a source fingerprint. It displays saved lessons under the owning player's profile after a reload.
+
+Each player can generate one lesson at a time. The limits are three new generation requests per player and 30 across the app per rolling 24 hours. Reusing the same normalized source on the same profile returns its completed lesson or current reservation. An invalid AI response can trigger one recovery call. Practice answers are checked on the server. A response reveals the correct choice and explanation after submission, and retries preserve the first choice for that question.
+
+Run `npm run test:lessons` for local validation tests. Run `npm run check:learning-content` for a live Sarvam 105B check with an original passage. The live check reports token usage and validates the generated structure and source references.
 
 ## Official Sarvam references
 
