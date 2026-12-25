@@ -1,13 +1,13 @@
-import { ArrowDown, FileUp, Headphones, Zap } from "lucide-react";
+import { ArrowDown, Headphones, Zap } from "lucide-react";
 import habits from "@/assets/chapter-habits.webp";
 import focus from "@/assets/chapter-focus.webp";
 import resilience from "@/assets/chapter-resilience.webp";
 import { PlayerProgress } from "@/components/profile/profile-card";
 import { ChapterCard } from "@/components/learning/chapter-card";
+import { PdfUpload } from "@/components/learning/pdf-upload";
 import { SenseiMascot } from "@/components/sensei/sensei-mascot";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import quotes from "@/config/sensei-quotes.json";
 
 const chapters = [
@@ -61,7 +61,7 @@ export default function HomePage() {
       <section aria-labelledby="sample-chapters">
         <div className="chapter-intro">
           <h2 id="sample-chapters" tabIndex={-1}>Sample chapter previews</h2>
-          <p>Three planned chapters. Lessons and PDFs are still in development.</p>
+          <p>Three planned chapters. Interactive lessons are still in development.</p>
         </div>
         <ul className="chapter-list">
           {chapters.map((chapter) => (
@@ -70,14 +70,7 @@ export default function HomePage() {
         </ul>
       </section>
 
-      <Card as="section" className="upload-preview" aria-labelledby="upload-title">
-        <div className="upload-icon" aria-hidden="true"><FileUp size={27} /></div>
-        <div>
-          <h2 id="upload-title">Bring your own PDF</h2>
-          <p>Upload a PDF chapter to turn it into a three-minute lesson.</p>
-        </div>
-        <Badge tone="accent" className="upload-status">Coming in the next milestone</Badge>
-      </Card>
+      <PdfUpload />
     </main>
   );
 }

@@ -52,7 +52,7 @@ type CompletionRequest = Pick<
 
 let client: SarvamAIClient | undefined;
 
-function getClient() {
+export function getSarvamClient() {
   if (client) return client;
 
   const apiSubscriptionKey = process.env.SARVAM_API_KEY?.trim();
@@ -68,7 +68,7 @@ function getClient() {
   return client;
 }
 
-function normalizeError(error: unknown, deadline: AbortSignal) {
+export function normalizeSarvamError(error: unknown, deadline: AbortSignal) {
   const status = error instanceof SarvamAIError ? error.statusCode : undefined;
   if (deadline.aborted || error instanceof SarvamAITimeoutError || status === 408) {
     return new SarvamError("timeout", status);
@@ -82,7 +82,7 @@ function normalizeError(error: unknown, deadline: AbortSignal) {
 }
 
 export async function completeSarvamChat(request: CompletionRequest) {
-  const sdk = getClient();
+  const sdk = getSarvamClient();
   // The deadline includes SDK backoff and the response body, as well as each attempt.
   const deadline = AbortSignal.timeout(requestDeadlineMs);
 
@@ -96,7 +96,7 @@ export async function completeSarvamChat(request: CompletionRequest) {
     }, { abortSignal: deadline });
   } catch (error) {
     // SDK errors can contain raw provider responses. Expose only fixed messages and status codes.
-    throw normalizeError(error, deadline);
+    throw normalizeSarvamError(error, deadline);
   }
 
   const parsed = completionSchema.safeParse(response);

@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Day 1, Step 1C
+- **Development status** — M2.2, PDF text extraction
 
 ## MVP architecture
 
@@ -93,7 +93,7 @@ npm ci
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The public home and theme previews are available before Supabase setup. Chapter cards show title previews. PDF upload and lesson generation are planned.
+Open [http://localhost:3000](http://localhost:3000). The public home and theme previews are available before Supabase setup. Chapter cards show title previews. PDF text extraction is available with the setup below.
 
 ```bash
 npm run lint
@@ -123,6 +123,16 @@ Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/gui
 2. In a browser, start a guest profile and check that it begins with zero Elo, zero streak and zero shields. Reload, edit the nickname and language, then reload again and check the saved values. Open onboarding in two tabs of the same browser and verify that a retry keeps the original profile.
 3. In a separate browser profile or private browser session, create a second guest. Compare the two anonymous user IDs in **Authentication → Users** and the corresponding rows in **Table Editor → profiles**.
 4. On an E-Rank account, preview Ink Manga and Shadow Hunter in Demo Mode. Check that **Saved theme** stays Shonen Flame on **Profile** and after a reload.
+
+## PDF text extraction
+
+Apply the [document jobs migration](supabase/migrations/202612250002_document_jobs.sql) after the profiles migration. Set `SARVAM_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in the server environment and restart Next.js. The existing Supabase URL and publishable key still handle player sign-in. Keep the service-role key in `.env` or your deployment's server secrets.
+
+Create a guest profile, then upload an English or Hindi PDF from the home page. Each PDF can be up to 4 MiB and 20 pages. The app allows one active job per player, three new jobs per player and 60 across the app in a rolling 24-hour window. Each job has five minutes to finish. Reloading the home page restores the latest upload for the signed-in player. Selecting the same file and language again resumes or returns the original job when it is still reserved. Uploads go to Sarvam for processing. ScrollSensei stores the job and extracted Markdown in Supabase under the player's profile.
+
+`GET /api/documents/{id}` returns `text` and `pages` on a completed job owned by the signed-in player. The `text` field is untrusted Markdown and the app displays it as plain text. Partial and empty results do not produce lesson input. A timed-out or unconfirmed submission keeps its reservation so retrying the same file cannot create a second provider job.
+
+Use `npm run test:documents` for the local tests. On Node 24, `npm run check:document-ai` submits one original one-page PDF to the live Sarvam API and verifies its recovered text. It uses the Sarvam key and can incur one page of usage.
 
 ## Official Sarvam references
 
