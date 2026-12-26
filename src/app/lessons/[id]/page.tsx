@@ -3,6 +3,7 @@ import { z } from "zod";
 import { LessonQuiz } from "@/components/learning/lesson-quiz";
 import { LessonReading } from "@/components/learning/lesson-reading";
 import { ButtonLink } from "@/components/ui/button";
+import { liveAiEnabled } from "@/lib/deployment";
 import { lessonStore, LessonStoreError } from "@/lib/lessons/store";
 import { getProfileAccess } from "@/lib/supabase/profiles";
 
@@ -30,7 +31,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <ButtonLink href="/#lesson-studio-title" variant="quiet">Back to saved lessons</ButtonLink>
-    <LessonReading lesson={lesson} />
+    <LessonReading lesson={lesson} audio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
     <LessonQuiz lesson={lesson} answers={answers} />
   </main>;
 }

@@ -3,7 +3,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { createServiceClient } from "../supabase/service";
-import { choiceIndex, lessonContentSchema, questionContentSchema, type LessonLibrary, type LessonStatus } from "./contracts";
+import { choiceIndex, lessonContentSchema, narrationSegment, questionContentSchema, type LessonLibrary, type LessonStatus } from "./contracts";
 import type { generateLearningContent, LessonFailure } from "./generate";
 
 const failureMessages = {
@@ -99,6 +99,15 @@ export function lessonStore(ownerId: string) {
         .eq("owner_id", ownerId).eq("id", id).eq("status", "generating");
       if (error) throw new LessonStoreError();
       return { id, status: "failed", message: failureMessages[failure] } as const;
+    },
+    async narration(id: string) {
+      const { data, error } = await db.from("lessons").select("narration")
+        .eq("owner_id", ownerId).eq("id", id).eq("status", "completed").maybeSingle();
+      if (error) throw new LessonStoreError();
+      if (!data) return null;
+      const parsed = z.array(narrationSegment).min(4).max(6).safeParse(data.narration);
+      if (!parsed.success) throw new LessonStoreError();
+      return parsed.data;
     },
     async open(id: string) {
       const row = await db.from("lessons").select("title,topic,narration,takeaways,practical_action")

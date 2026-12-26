@@ -121,7 +121,11 @@ function LessonStudio({ documentId, liveEnabled }: { documentId: string | null; 
         </label>}
         <Button type="submit" disabled={loading || busy || !library || (source === "pdf" && !documentId)}>Generate lesson</Button>
       </form>}
-      {busy && <p role="status">Creating your bilingual lesson and five questions…</p>}
+      {busy && <div className="lesson-loading" role="status">
+        <p>Creating your bilingual lesson and five questions…</p>
+        <div className="lesson-shimmer" aria-hidden="true" />
+        <div className="lesson-shimmer lesson-shimmer-short" aria-hidden="true" />
+      </div>}
       {error && <div className="lesson-feedback"><p role="alert">{error}</p><Button variant="quiet" onClick={reloadLibrary}>Check saved lessons</Button></div>}
       {readyId && <div className="lesson-feedback"><p role="status">Your lesson is ready.</p><ButtonLink href={`/lessons/${readyId}`}>Open lesson</ButtonLink></div>}
       <section aria-labelledby="saved-lessons-title" className="lesson-library" aria-busy={loading}>

@@ -5,11 +5,11 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — M2.3, AI learning lessons
+- **Development status** — M2.4, AI learning lessons and Bulbul narration
 
 ## MVP architecture
 
-The deployed M2.3 app supports guest profiles, PDF extraction, bilingual lesson generation, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without a guest profile or Sarvam credits. The rest of this section describes the product roadmap.
+The app supports guest profiles, PDF extraction, bilingual lessons, Bulbul narration, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without a guest profile or Sarvam credits. The rest of this section describes the product roadmap.
 
 ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute bilingual summary leads into a 60-second Chapter Blitz.
 
@@ -122,13 +122,14 @@ Set these in the Vercel project's **Production** environment. Use a separate con
 | `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
 | `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
 | `ENABLE_LIVE_AI` | `true` to enable new paid jobs. Leave unset or set to `false` for a demo launch | Server only |
+| `BULBUL_MODEL` (optional) | Defaults to `bulbul:v4-flash`. Set to `bulbul:v3` for fallback on new tracks | Server only |
 
 The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the public Supabase values and Turnstile. The two server keys enable live PDF processing and lesson storage and generation. The Turnstile secret belongs in Supabase Auth settings. Keep it out of the Vercel and browser environments.
 
 ### First deployment
 
 1. Select a personal Hobby project, import the repository with the **Next.js** preset, and use the repository root and `main` as the production branch. The repository pins Node.js 24 and enables Fluid Compute. Choose a project region near the Supabase database. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Fluid Compute](https://vercel.com/docs/fluid-compute)
-2. For live profiles and lessons, apply the migrations in order to your Supabase project if they are missing. Use the [profile](supabase/migrations/202612250001_initial_profiles.sql), [document-job](supabase/migrations/202612250002_document_jobs.sql), and [learning-lesson](supabase/migrations/202612250003_learning_lessons.sql) migrations. The already-verified hosted project has all three. In Supabase Auth, enable Anonymous Sign-Ins and set **Site URL** to the canonical HTTPS origin. The current guest flow has no OAuth callback.
+2. For private profiles and lessons, apply the migrations in order if they are missing. Use the [profile](supabase/migrations/202612250001_initial_profiles.sql), [document-job](supabase/migrations/202612250002_document_jobs.sql), [learning-lesson](supabase/migrations/202612250003_learning_lessons.sql), and [lesson-audio](supabase/migrations/202612250004_lesson_audio.sql) migrations. In Supabase Auth, enable Anonymous Sign-Ins and set **Site URL** to the canonical HTTPS origin. The current guest flow has no OAuth callback.
 3. Create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) widget for the canonical hostname. Enable **Turnstile** under Supabase **Authentication → Bot and Abuse Protection** and enter the widget's secret there. Enter its site key in Vercel. Set an appropriate anonymous signup IP limit in **Authentication → Rate Limits**. Supabase's default is 30 anonymous signups per hour per IP. Verify that a new guest can complete the challenge and that a direct signup without a CAPTCHA token is rejected before enabling paid requests. Share the same origin between the browser, the widget and the app configuration. [Supabase CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha) · [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 4. Set the environment variables above, then deploy once the reviewed changes are on `main`. If a Preview URL also needs interactive demo grading, set `NEXT_PUBLIC_APP_URL` for that environment to the exact Preview alias you intend to open. The app rejects write requests from other aliases. Rebuild after changing public variables.
 5. Open `/demo` and answer a question in a new browser session. For a public live launch, set a Vercel Firewall per-IP limit on `POST /api/documents` and `POST /api/lessons` in a single rule. For example, use 10 requests per minute for those two routes combined. Then set `ENABLE_LIVE_AI=true` and redeploy. Use one small original PDF and verify that an in-progress job resumes after refresh and that its saved lesson reopens. [Vercel Firewall custom rules](https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules)
@@ -142,7 +143,7 @@ The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the 
 
 ## Free demo lesson
 
-Open **Try the free demo** from the home page or visit `/demo`. *A Bookmark for Tomorrow* is an original bundled English–Hindi reading lesson with three takeaways, one practical action and five interactive questions. The answer endpoint grades the choices from bundled data on the server. Demo attempts use zero Sarvam credits and reset on reload.
+Open **Try the free demo** from the home page or visit `/demo`. *A Bookmark for Tomorrow* is an original bundled English–Hindi lesson with Bulbul narration, three takeaways, one practical action and five interactive questions. The browser plays the included recording and the demo answer endpoint grades choices from bundled data. Demo visits use zero Sarvam credits. Quiz answers reset on reload and playback position is kept for the current browser tab.
 
 ## Supabase guest profiles
 
@@ -183,6 +184,16 @@ Sign in with a guest profile and choose **Paste source text** or **Use extracted
 Each player can generate one lesson at a time. The limits are three new generation requests per player and 30 across the app per rolling 24 hours. Reusing the same normalized source on the same profile returns its completed lesson or current reservation. An invalid AI response can trigger one recovery call. Practice answers are checked on the server. A response reveals the correct choice and explanation after submission, and retries preserve the first choice for that question.
 
 Run `npm run test:lessons` for local validation tests. Run `npm run check:learning-content` for a live Sarvam 105B check with an original passage. The live check reports token usage and validates the generated structure and source references.
+
+## Bulbul narration
+
+Apply the [lesson audio migration](supabase/migrations/202612250004_lesson_audio.sql) after the lesson migration and run the [audio permission suite](supabase/tests/lesson_audio_permissions.sql) in the SQL Editor. The migration creates the service-only reservation table and the private `lesson-audio` Storage bucket. Private tracks play directly from Supabase using owner-checked URLs that expire after 30 minutes. The Vercel function sends only state, timings and the signed URL. Audio uploads to Supabase are capped at 12 MiB and remain within the 150-second function budget. If you clean up old Storage objects, use the Supabase Storage API or dashboard.
+
+The existing `ENABLE_LIVE_AI` gate also controls new narration jobs. Keep it paused for a public demo. If enabling paid features, include `POST /api/lessons/{id}/audio` in the existing Vercel Firewall rule for paid routes. A player can have one active narration reservation and two new reservations per rolling 24 hours. The app allows four active reservations and 20 new reservations globally. Failed reservations count toward those limits. One explicit Sarvam rate-limit rejection can be retried within its reservation. Existing tracks and the bundled demo remain playable while generation is paused.
+
+English uses `aparna_en_edtech` and Hindi uses `roopa_hi_narration` on `bulbul:v4-flash`. The optional server-only `BULBUL_MODEL=bulbul:v3` uses `roopa` for both languages on new tracks. The selected model never changes mid-job. The player uses timing measured from PCM and the language mapping includes English and all ten supported Indian languages for future translations. [Sarvam voice catalog](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices)
+
+Run `npm run check:bulbul` to synthesize two short original samples and report character usage, latency and decoded audio duration. `npm run check:bulbul -- --demo` generates the bundled demo WAV and timing metadata when both output paths are absent. Each check makes live Sarvam calls.
 
 ## Official Sarvam references
 
