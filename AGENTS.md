@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Sprint C adds the personal PDF library, visual learning, and localized demo narration. Remaining hosted Sprint B auth checks are deferred to Sprint F.
+- **Development status** — Sprint D adds Chapter Blitz, Elo rewards, and IST daily progression. Remaining hosted Sprint B auth checks are deferred to Sprint F.
 
 ## MVP architecture
 
@@ -100,7 +100,9 @@ Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with
 
 - Withhold quiz answers from clients until submission. Grade answers on the server.
 - Calculate scores and rewards on the server, including streaks, Elo, and duel awards.
-- Make reward application idempotent so retries and concurrent submissions cannot issue duplicate rewards.
+- Make reward application idempotent so retries and concurrent submissions cannot issue duplicate rewards. Serialize practice and timed quiz requests on the player before checking eligibility or changing an attempt.
+- Enforce one 60-second attempt per player and saved source. A practice answer already revealed for that source disqualifies Blitz. Save only the first choice per question and reveal correct answers and explanations only after finalization.
+- Follow the [daily progression rules](README.md#sprint-d). Use Asia/Kolkata calendar days, one qualifying activity per day. Keep public demo rounds out of player progression.
 
 ### Authentication and data ownership
 
@@ -108,11 +110,11 @@ Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with
 - Use Supabase Auth for permanent and guest sessions. Preserve Turnstile, public demo access, and owner-scoped learning data.
 - Require nickname, lesson language, and an avatar before permanent users can use protected routes. Check completion on the server for page requests and APIs. Profile and Auth setup are documented in [Sprint B configuration](README.md#sprint-b-configuration).
 - Upgrade an active guest through Supabase email linking so the account retains its owner ID. Do not transfer or merge data across existing owners.
-- Verify production migration history before applying a new migration. Baseline migrations 001–004 were applied before the production ledger was populated. Apply library migration 008 after verifying ledger entries 005–007. Keep PDF copies and personal narration in private, owner-scoped storage.
+- Verify production migration history before applying a new migration. Baseline migrations 001–004 were applied before the production ledger was populated. The production ledger contains 005–008 before Sprint D. Apply 009, 010, and 011 in order before the Sprint D app deploy. Keep PDF copies and personal narration in private, owner-scoped storage.
 
 ### Milestone workflow
 
-- Implement only the approved milestone. Sprint C covers the personal library, visual learning, multilingual narration, and verification.
+- Implement only the approved milestone. Sprint D covers Chapter Blitz, Elo and ranks, daily progression, and verification. Friend duels and Flex Cards are reserved for Sprint E.
 - Run applicable verification tests after changes and report modifications, test results, and blockers.
 - Do not commit, push, or deploy without permission.
 
