@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { writeWav } from "../src/lib/audio/wav";
+import { readFileSync } from "node:fs";
+import localizedAudio from "../src/config/demo-localized-audio.json";
+import { narrationAudioSchema } from "../src/lib/audio/contracts";
+import { readPcm, sampleRate, writeWav } from "../src/lib/audio/wav";
 import { demoLesson, gradeDemoQuestion, localizedDemoLessons } from "../src/lib/lessons/demo";
 import { hasLessonScript, lessonLanguageCodes } from "../src/lib/lessons/languages";
 import { cachedTranslation, translateLesson, translationKey } from "../src/lib/lessons/translation";
@@ -28,6 +31,17 @@ test("all 11 bundled lessons include translated reading and preserve the origina
   }
   assert.ok(profileUpdateSchema.safeParse({ preferred_language: "hinglish" }).success);
   assert.equal(profileUpdateSchema.safeParse({ preferred_language: "fr" }).success, false);
+});
+
+test("all 11 demo languages have playable narration matching the translated segment timings", () => {
+  assert.deepEqual(Object.keys(localizedAudio).sort(), [...lessonLanguageCodes].sort());
+  for (const language of lessonLanguageCodes) {
+    const metadata = narrationAudioSchema.parse(localizedAudio[language]);
+    const pcm = readPcm(readFileSync(`public/audio/bookmark-for-tomorrow-${language}.wav`));
+    assert.equal(metadata.duration, pcm.length / (2 * sampleRate));
+    assert.equal(metadata.segmentStarts.length, localizedDemoLessons[language].narration.length);
+    assert.ok(metadata.waveform.some((level) => level > 0));
+  }
 });
 
 test("translation validates native narration and preserves option positions under concurrent provider calls", async () => {

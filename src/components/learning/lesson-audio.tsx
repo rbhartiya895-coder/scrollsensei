@@ -22,8 +22,9 @@ function formatTime(seconds: number) {
   return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, "0")}`;
 }
 
-function TrackPlayer({ track, onSegment, onRefresh, storageKey }: {
+function TrackPlayer({ track, onSegment, onRefresh, storageKey, playOnLoad, onPlaybackChange }: {
   track: AudioTrack; onSegment: (index: number) => void; onRefresh?: () => Promise<string>; storageKey: string;
+  playOnLoad: boolean; onPlaybackChange: (playing: boolean) => void;
 }) {
   const media = useRef<HTMLAudioElement>(null);
   const savedPosition = useRef<number | null>(null);
@@ -36,6 +37,11 @@ function TrackPlayer({ track, onSegment, onRefresh, storageKey }: {
   const [error, setError] = useState(false);
   const barCount = 32;
   const progress = position / track.duration;
+
+  useEffect(() => {
+    const audio = media.current;
+    return () => audio?.pause();
+  }, []);
 
   useEffect(() => {
     if (!media.current) return;
@@ -67,6 +73,7 @@ function TrackPlayer({ track, onSegment, onRefresh, storageKey }: {
     audio.currentTime = savedPosition.current;
     initialized.current = true;
     updateTime(audio.currentTime);
+    if (playOnLoad && audio.paused) void audio.play().catch(() => onPlaybackChange(false));
   }
 
   function seek(time: number) {
@@ -111,9 +118,9 @@ function TrackPlayer({ track, onSegment, onRefresh, storageKey }: {
       onTimeUpdate={(event) => {
         if (initialized.current) updateTime(event.currentTarget.currentTime);
       }}
-      onPlaying={() => { setPlaying(true); setBuffering(false); }}
-      onPause={() => { setPlaying(false); setBuffering(false); }}
-      onEnded={() => { setPlaying(false); setBuffering(false); }}
+      onPlaying={() => { setPlaying(true); onPlaybackChange(true); setBuffering(false); }}
+      onPause={() => { setPlaying(false); onPlaybackChange(false); setBuffering(false); }}
+      onEnded={() => { setPlaying(false); onPlaybackChange(false); setBuffering(false); }}
       onWaiting={() => setBuffering(true)}
       onCanPlay={() => setBuffering(false)}
       onError={() => { setError(true); setPlaying(false); setBuffering(false); }} />
@@ -155,8 +162,9 @@ function TrackPlayer({ track, onSegment, onRefresh, storageKey }: {
   </>;
 }
 
-export function LessonAudio({ source, onSegment, language }: {
+export function LessonAudio({ source, onSegment, language, playOnLoad, onPlaybackChange }: {
   source: LessonAudioSource; onSegment: (index: number) => void; language?: LessonLanguage;
+  playOnLoad: boolean; onPlaybackChange: (playing: boolean) => void;
 }) {
   const endpoint = "endpoint" in source ? source.endpoint : null;
   const liveEnabled = "liveEnabled" in source && source.liveEnabled;
@@ -216,6 +224,7 @@ export function LessonAudio({ source, onSegment, language }: {
       </div>
     </div>
     {state?.status === "ready" && <TrackPlayer track={state.track} onSegment={onSegment}
+      playOnLoad={playOnLoad} onPlaybackChange={onPlaybackChange}
       storageKey={`scrollsensei:audio:${endpoint ?? (language ? state.track.url : "demo")}`}
       onRefresh={endpoint ? async () => {
         const next = await requestState(endpoint, AbortSignal.timeout(22_000));

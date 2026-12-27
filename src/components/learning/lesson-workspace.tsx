@@ -23,12 +23,13 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
   originalAudio: LessonAudioSource;
   liveEnabled?: boolean;
   answers: Record<string, AnswerFeedback>;
-  demo?: { lessons: Record<LessonLanguage, LessonView>; audio: Partial<Record<LessonLanguage, AudioTrack>>; voice: VoiceExample };
+  demo?: { lessons: Record<LessonLanguage, LessonView>; audio: Record<LessonLanguage, AudioTrack>; voice: VoiceExample };
   note?: { savedNote: SavedVoiceNote | null; notesUnavailable: boolean };
 }) {
   const profile = useProfile();
   const preferred = profile.state.status === "ready" ? profile.state.profile.preferred_language : "hinglish";
   const [mode, setMode] = useState<LearningMode>("Read");
+  const [playing, setPlaying] = useState(false);
   const [language, setLanguage] = useState<Language>(demo || preferred === "hinglish" ? "original" : preferred);
   const [remote, setRemote] = useState<TranslationResult | null>(null);
   const [making, setMaking] = useState(false);
@@ -86,7 +87,7 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
 
   const shownLanguage = localized && language !== "original" ? language : undefined;
   const demoTrack = shownLanguage && demo?.audio[shownLanguage];
-  const audio = !shownLanguage ? originalAudio : demo ? (demoTrack ? { demo: demoTrack } : undefined) :
+  const audio = checking ? undefined : !shownLanguage ? originalAudio : demoTrack ? { demo: demoTrack } :
     { endpoint: `${endpoint}/audio?lang=${shownLanguage}`, liveEnabled };
   const lesson = localized || original;
 
@@ -123,11 +124,15 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
       {(Object.keys(learningModes) as LearningMode[]).map((item) => {
         const Icon = learningModes[item];
         return <Button key={item} type="button" variant={mode === item ? "raised" : "quiet"}
-          aria-pressed={mode === item} onClick={() => setMode(item)}><Icon size={19} aria-hidden="true" />{item}</Button>;
+          aria-pressed={mode === item} onClick={() => {
+            if (item !== "Listen") setPlaying(false);
+            setMode(item);
+          }}><Icon size={19} aria-hidden="true" />{item}</Button>;
       })}
     </div>
     <div key={shownLanguage ?? "original"} className="lesson-language-content">
-      <LessonReading lesson={lesson} audio={audio} language={shownLanguage} mode={mode} />
+      <LessonReading lesson={lesson} audio={audio} language={shownLanguage} mode={mode}
+        checkingAudio={checking} playOnLoad={playing} onPlaybackChange={setPlaying} />
     </div>
     {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
       language={shownLanguage ?? "en"} liveEnabled={liveEnabled} {...note} />}

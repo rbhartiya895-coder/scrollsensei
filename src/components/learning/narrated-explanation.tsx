@@ -5,13 +5,17 @@ import type { VisibleLesson } from "@/lib/lessons/contracts";
 import type { LessonLanguage } from "@/lib/lessons/languages";
 import { LessonAudio, type LessonAudioSource } from "./lesson-audio";
 
-export function NarratedExplanation({ narration, source, language, listening }: {
+export function NarratedExplanation({ narration, source, language, listening, checkingAudio, playOnLoad, onPlaybackChange }: {
   narration: VisibleLesson["narration"]; source?: LessonAudioSource; language?: LessonLanguage; listening: boolean;
+  checkingAudio: boolean; playOnLoad: boolean; onPlaybackChange: (playing: boolean) => void;
 }) {
   const [active, setActive] = useState<number | null>(null);
   return <>
-    {source ? <LessonAudio source={source} onSegment={setActive} language={language} /> :
-      listening && <p className="lesson-audio-status">Narration is unavailable for this language.</p>}
+    {source ? <LessonAudio source={source} onSegment={setActive} language={language}
+      playOnLoad={playOnLoad} onPlaybackChange={onPlaybackChange} /> :
+      listening && <p className="lesson-audio-status" role="status">
+        {checkingAudio ? "Checking for saved narration…" : "Narration is unavailable for this language."}
+      </p>}
     <section aria-labelledby="explanation-title">
       <h2 id="explanation-title">{language ? "Lesson explanation" : "Bilingual explanation"}</h2>
       {narration.map(({ language, text }, index) => <p className="narration-segment" lang={language} key={index}
