@@ -32,6 +32,8 @@ export const profileSchema = profilePreferencesSchema.extend({
   streak_days: z.int().nonnegative(),
   longest_streak: z.int().nonnegative(),
   streak_shields: z.int().nonnegative(),
+  last_learning_date: z.iso.date().nullable(),
+  perfect_blitz: z.boolean(),
   selected_theme: themeSchema,
   avatar: avatarSchema.nullable(),
 });

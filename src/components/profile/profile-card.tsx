@@ -7,6 +7,8 @@ import { Card } from "@/components/ui/card";
 import { getRankProgress } from "@/config/rank-progress";
 import { themes } from "@/config/themes";
 import { avatars, languages, profilePreferencesSchema, type Profile } from "@/lib/schemas/profile";
+import { dailyProgress } from "@/lib/progression/daily";
+import { DailyProgress } from "./daily-progress";
 import { PlayerAvatar } from "./avatar";
 import { LogoutButton } from "./account-form";
 import { OnboardingDialog } from "./onboarding-dialog";
@@ -30,7 +32,7 @@ export function PlayerProgress({ detailed = false }: { detailed?: boolean }) {
   if (state.status === "ready") {
     const { profile } = state;
     const { currentRank, nextRank } = getRankProgress(profile.elo);
-    return <RankCard {...{ currentRank, nextRank }} elo={profile.elo} streakDays={profile.streak_days} />;
+    return <RankCard {...{ currentRank, nextRank }} elo={profile.elo} streakDays={dailyProgress(profile, new Date()).streak} />;
   }
 
   const unavailable = state.status === "unconfigured" || state.status === "unavailable";
@@ -150,12 +152,12 @@ export function ProfileCard() {
           </div>
           <dl className="profile-details">
             <div><dt>Longest streak</dt><dd>{profile.longest_streak} days</dd></div>
-            <div><dt>Streak shields</dt><dd>{profile.streak_shields}</dd></div>
             <div><dt>Saved theme</dt><dd>{themeName}</dd></div>
             <div><dt>Preferred language</dt><dd>{languages[profile.preferred_language]}</dd></div>
           </dl>
         </Card>
         <PlayerProgress />
+        <DailyProgress progress={dailyProgress(profile, new Date())} shields={profile.streak_shields} />
       </div>
       <ProfilePreferences profile={profile} />
     </div>

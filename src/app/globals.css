@@ -1807,3 +1807,8 @@ textarea:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .blitz-promotion svg { animation: none; }
 }
+.daily-progress { display: grid; gap: 0.7rem; justify-items: start; }
+.daily-status, .achievement-list li { display: flex; align-items: flex-start; gap: 0.55rem; }
+.daily-status svg, .achievement-list svg { flex-shrink: 0; }
+.achievement-list { display: grid; gap: 0.65rem; list-style: none; padding: 0; margin: 0; }
+.achievement-list p { margin: 0; }

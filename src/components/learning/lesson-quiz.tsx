@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState, type CSSProperties, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -63,7 +64,14 @@ function Question({ answerUrl, question, number, initialAnswer, onAnswered, lang
 export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lessons/${lesson.id}/answer` }: {
   lesson: LessonView; answers: Record<string, AnswerFeedback>; answerUrl?: string; language?: string;
 }) {
+  const router = useRouter();
   const [answered, setAnswered] = useState(() => new Set(Object.keys(answers)));
+  function rememberAnswer(id: string) {
+    if (answerUrl !== "/api/demo/answer" && !answered.has(id) && answered.size + 1 === lesson.questions.length) {
+      router.refresh();
+    }
+    setAnswered((current) => new Set(current).add(id));
+  }
   return <section className="lesson-quiz" aria-labelledby="practice-title">
     <div className="quiz-progress">
       <h2 id="practice-title">Practice questions</h2>
@@ -74,6 +82,6 @@ export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lesson
       </div>
     </div>
     {lesson.questions.map((question, index) => <Question key={question.id} answerUrl={answerUrl} question={question}
-      number={index + 1} language={language} initialAnswer={answers[question.id]} onAnswered={(id) => setAnswered((current) => new Set(current).add(id))} />)}
+      number={index + 1} language={language} initialAnswer={answers[question.id]} onAnswered={rememberAnswer} />)}
   </section>;
 }
