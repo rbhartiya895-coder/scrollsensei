@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { LessonWorkspace } from "@/components/learning/lesson-workspace";
+import { MarkLessonRead } from "@/components/learning/mark-lesson-read";
 import { ButtonLink } from "@/components/ui/button";
 import { liveAiEnabled } from "@/lib/deployment";
 import { extendedLessonStore } from "@/lib/lessons/extended-store";
@@ -37,8 +38,9 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   const { lesson, answers } = opened;
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
-    <ButtonLink href="/#lesson-studio-title" variant="quiet">Back to saved lessons</ButtonLink>
+    <ButtonLink href="/library" variant="quiet">Back to saved lessons</ButtonLink>
     <LessonWorkspace original={lesson} answers={answers} note={note} liveEnabled={liveAiEnabled()}
       originalAudio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
+    <MarkLessonRead lessonId={id} initiallyRead={opened.read} />
   </main>;
 }

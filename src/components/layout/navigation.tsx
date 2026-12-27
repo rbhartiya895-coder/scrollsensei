@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, CircleUserRound, House } from "lucide-react";
+import { BookOpen, CircleUserRound, House, LibraryBig } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 
@@ -15,6 +15,9 @@ export function Navigation() {
       </ButtonLink>
       <ButtonLink variant="quiet" href={home ? "#sample-chapters" : "/#sample-chapters"}>
         <BookOpen size={17} aria-hidden="true" /> Chapters
+      </ButtonLink>
+      <ButtonLink variant="quiet" href="/library" aria-current={pathname.startsWith("/library") ? "page" : undefined}>
+        <LibraryBig size={17} aria-hidden="true" /> Library
       </ButtonLink>
       <ButtonLink variant="quiet" href="/profile" aria-current={pathname === "/profile" ? "page" : undefined}>
         <CircleUserRound size={17} aria-hidden="true" /> Profile

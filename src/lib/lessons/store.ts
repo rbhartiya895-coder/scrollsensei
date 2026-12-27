@@ -109,8 +109,19 @@ export function lessonStore(ownerId: string) {
       if (!parsed.success) throw new LessonStoreError();
       return parsed.data;
     },
+    async markRead(id: string) {
+      const { data, error } = await db.from("lessons").update({ read_at: new Date().toISOString() })
+        .eq("owner_id", ownerId).eq("id", id).eq("status", "completed").is("read_at", null)
+        .select("id").maybeSingle();
+      if (error) throw new LessonStoreError();
+      if (data) return true;
+      const existing = await db.from("lessons").select("read_at")
+        .eq("owner_id", ownerId).eq("id", id).eq("status", "completed").maybeSingle();
+      if (existing.error) throw new LessonStoreError();
+      return Boolean(existing.data?.read_at);
+    },
     async open(id: string) {
-      const row = await db.from("lessons").select("title,topic,narration,takeaways,practical_action")
+      const row = await db.from("lessons").select("title,topic,narration,takeaways,practical_action,read_at")
         .eq("owner_id", ownerId).eq("id", id).eq("status", "completed").maybeSingle();
       if (row.error) throw new LessonStoreError();
       if (!row.data) return null;
@@ -127,6 +138,7 @@ export function lessonStore(ownerId: string) {
           if (!parsed.success) throw new LessonStoreError();
           return { id, ...parsed.data };
         }) },
+        read: Boolean(row.data.read_at),
         answers: Object.fromEntries(result.data.flatMap((question) => question.lesson_question_answers ? [[question.id, feedback({
           selected_index: question.lesson_question_answers.selected_index,
           correct_index: question.correct_index, explanation: question.explanation,

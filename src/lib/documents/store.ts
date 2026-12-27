@@ -3,7 +3,7 @@ import "server-only";
 import { createServiceClient } from "../supabase/service";
 import type { DocumentFailure, DocumentLanguage } from "./config";
 
-const jobColumns = "id,status,failure,provider_job_id,extracted_text,pages,created_at,expires_at,next_poll_at";
+const jobColumns = "id,status,failure,provider_job_id,extracted_text,pages,created_at,expires_at,next_poll_at,original_name,original_saved";
 
 type RowStatus = "submitting" | "processing" | "completed" | "failed";
 
@@ -17,6 +17,8 @@ export type DocumentRow = {
   created_at: string;
   expires_at: string;
   next_poll_at: string;
+  original_name: string | null;
+  original_saved: boolean;
 };
 
 type Reservation = {
@@ -30,7 +32,25 @@ export class DocumentStoreError extends Error {}
 export function documentStore(ownerId: string) {
   const db = createServiceClient();
   if (!db) throw new DocumentStoreError("PDF storage needs server configuration.");
+  const location = (id: string) => `${ownerId}/${id}.pdf`;
   return {
+    async saveOriginal(id: string, pdf: Uint8Array<ArrayBuffer>) {
+      const storage = createServiceClient(15_000)?.storage.from("reading-pdfs");
+      if (!storage) return false;
+      const { error } = await storage.upload(location(id), pdf, { contentType: "application/pdf", upsert: false, cacheControl: "0" });
+      return !error;
+    },
+    async originalUrl(id: string) {
+      const { data: row, error } = await db.from("document_jobs").select("original_name,original_saved")
+        .eq("owner_id", ownerId).eq("id", id).maybeSingle();
+      if (error) throw new DocumentStoreError("PDF storage is unavailable.");
+      if (!row?.original_saved) return null;
+      const result = await db.storage.from("reading-pdfs").createSignedUrl(location(id), 120, {
+        download: row.original_name || "reading-chapter.pdf",
+      });
+      if (result.error || !result.data) throw new DocumentStoreError("PDF storage is unavailable.");
+      return result.data.signedUrl;
+    },
     async reserve(hash: string, language: DocumentLanguage) {
       const { data, error } = await db.rpc("reserve_document_job", {
         p_owner_id: ownerId, p_file_hash: hash, p_language: language,
