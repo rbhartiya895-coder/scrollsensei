@@ -39,6 +39,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <ButtonLink href="/library" variant="quiet">Back to saved lessons</ButtonLink>
+    <ButtonLink href={`/lessons/${id}/blitz`} variant="raised">Chapter Blitz</ButtonLink>
     <LessonWorkspace original={lesson} answers={answers} note={note} liveEnabled={liveAiEnabled()}
       originalAudio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
     <MarkLessonRead lessonId={id} initiallyRead={opened.read} />

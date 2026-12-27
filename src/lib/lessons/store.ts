@@ -39,6 +39,7 @@ function prepareQuestion(question: Awaited<ReturnType<typeof generateLearningCon
 }
 
 export class LessonStoreError extends Error {}
+export class PracticeLockedError extends Error {}
 
 export function lessonStore(ownerId: string) {
   const db = createServiceClient();
@@ -149,6 +150,7 @@ export function lessonStore(ownerId: string) {
       const { data, error } = await db.rpc("answer_lesson_question", {
         p_owner_id: ownerId, p_lesson_id: lessonId, p_question_id: questionId, p_choice_index: choiceIndex,
       }).maybeSingle();
+      if (error?.code === "PT409") throw new PracticeLockedError(error.message);
       if (error) throw new LessonStoreError();
       return data ? feedback(data) : null;
     },

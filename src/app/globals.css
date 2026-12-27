@@ -1798,3 +1798,4 @@ textarea:focus-visible,
     animation: none;
   }
 }
+.blitz-clock { display: flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; font-weight: 800; }

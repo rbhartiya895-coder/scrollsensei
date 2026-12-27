@@ -1,0 +1,24 @@
+import { z } from "zod";
+
+const index = z.int().min(0).max(3);
+const selections = z.record(z.uuid(), index);
+const timing = { selections, deadline: z.string(), serverTime: z.string() };
+
+export const blitzState = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("ready") }),
+  z.object({ state: z.literal("ineligible"), reason: z.enum(["practice_revealed", "missing_questions", "already_attempted"]) }),
+  z.object({ state: z.literal("active"), ...timing }),
+  z.object({
+    state: z.literal("finished"), ...timing, correct: z.int().min(0).max(5), remainingSeconds: z.int().min(0).max(60),
+    timedOut: z.boolean(), review: z.record(z.uuid(), z.object({ correctIndex: index, explanation: z.string() })),
+  }),
+]);
+
+export const blitzAction = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("start") }),
+  z.strictObject({ action: z.literal("finish") }),
+  z.strictObject({ action: z.literal("save"), questionId: z.uuid(), choiceIndex: index }),
+]);
+
+export type BlitzState = z.infer<typeof blitzState>;
+export type BlitzAction = z.infer<typeof blitzAction>;

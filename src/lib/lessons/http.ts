@@ -9,7 +9,7 @@ import { isSameOriginRequest } from "../http/origin";
 import { getLearningAccess } from "../supabase/profiles";
 import { answerRequestSchema, lessonRequestSchema, maxSourceChars, minSourceChars, type LessonInput } from "./contracts";
 import { generateLearningContent, LessonGenerationError, lessonVersion, prepareSource, usableSource } from "./generate";
-import { LessonStoreError, lessonStore } from "./store";
+import { LessonStoreError, PracticeLockedError, lessonStore } from "./store";
 
 class LessonRequestError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -28,6 +28,7 @@ async function asPlayer(action: (ownerId: string) => Promise<Response>) {
     return await action(access.userId);
   } catch (error) {
     if (error instanceof LessonRequestError || error instanceof JsonRequestError) return json({ message: error.message }, error.status);
+    if (error instanceof PracticeLockedError) return json({ message: error.message }, 409);
     if (error instanceof LessonStoreError || error instanceof DocumentStoreError) {
       return json({ message: "Lesson storage is unavailable. Try again later." }, 503);
     }
