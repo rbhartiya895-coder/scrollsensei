@@ -29,6 +29,11 @@ export function ProfileProvider({
   captchaRequired: boolean;
 }) {
   const [state, setState] = useState(initialState);
+  const [serverState, setServerState] = useState(initialState);
+  if (initialState !== serverState) {
+    setServerState(initialState);
+    setState(initialState);
+  }
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
 

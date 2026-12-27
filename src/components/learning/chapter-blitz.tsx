@@ -1,11 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { Timer } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { blitzState, type BlitzAction, type BlitzState } from "@/lib/lessons/blitz";
 import type { LessonQuestion } from "@/lib/lessons/contracts";
+
+import { BlitzRewardDetails } from "./blitz-reward";
 
 const ineligible = {
   practice_revealed: "Practice has already revealed answers for this chapter. You can keep practicing.",
@@ -14,6 +17,7 @@ const ineligible = {
 };
 
 export function ChapterBlitz({ lessonId, questions }: { lessonId: string; questions: LessonQuestion[] }) {
+  const router = useRouter();
   const endpoint = `/api/lessons/${lessonId}/blitz`;
   const [state, setState] = useState<BlitzState | null>(null);
   const [end, setEnd] = useState(0);
@@ -77,6 +81,10 @@ export function ChapterBlitz({ lessonId, questions }: { lessonId: string; questi
   }, [phase, end, error, update]);
 
   useEffect(() => {
+    if (phase === "finished") router.refresh();
+  }, [phase, router]);
+
+  useEffect(() => {
     if (phase === "active" || phase === "finished") heading.current?.focus();
   }, [phase, answered]);
 
@@ -120,6 +128,7 @@ export function ChapterBlitz({ lessonId, questions }: { lessonId: string; questi
       <Card className="lesson-question">
         <h2 ref={heading} tabIndex={-1}>{state.timedOut ? "Time’s up" : "Blitz complete"}</h2>
         <p>{state.correct} of 5 correct</p>
+        {state.reward && <BlitzRewardDetails reward={state.reward} />}
       </Card>
       {questions.map((item, index) => {
         const feedback = state.review[item.id];

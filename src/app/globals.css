@@ -1799,3 +1799,11 @@ textarea:focus-visible,
   }
 }
 .blitz-clock { display: flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums; font-weight: 800; }
+.blitz-reward { display: grid; gap: 0.65rem; justify-items: start; }
+.blitz-breakdown { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem 1rem; width: 100%; }
+.blitz-breakdown dd { margin: 0; font-weight: 800; }
+.blitz-promotion { display: flex; align-items: center; gap: 0.4rem; }
+.blitz-promotion svg { animation: quiz-sparkle 550ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .blitz-promotion svg { animation: none; }
+}
