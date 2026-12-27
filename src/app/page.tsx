@@ -1,4 +1,5 @@
 import { ArrowDown, Headphones, Zap } from "lucide-react";
+import { redirect } from "next/navigation";
 import habits from "@/assets/chapter-habits.webp";
 import focus from "@/assets/chapter-focus.webp";
 import resilience from "@/assets/chapter-resilience.webp";
@@ -10,6 +11,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import quotes from "@/config/sensei-quotes.json";
 import { liveAiEnabled } from "@/lib/deployment";
+import { getProfileState } from "@/lib/supabase/profiles";
 
 const chapters = [
   { title: "The Power of Small Habits", illustration: habits },
@@ -17,7 +19,8 @@ const chapters = [
   { title: "The Art of Resilience", illustration: resilience },
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  if ((await getProfileState()).status === "onboarding") redirect("/onboarding");
   return (
     <main className="shell home" id="main-content" tabIndex={-1}>
       <Card as="section" className="hero" aria-labelledby="hero-title">

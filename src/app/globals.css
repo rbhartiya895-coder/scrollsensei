@@ -1398,6 +1398,77 @@ textarea:focus-visible,
   padding-block: clamp(1.5rem, 5vw, 3.5rem);
 }
 
+.auth-page {
+  max-width: 40rem;
+}
+
+.auth-panel,
+.auth-links {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-block-start: 0.75rem;
+}
+
+.profile-form .auth-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.profile-form .auth-checkbox input {
+  width: auto;
+  min-height: 0;
+  margin-block-start: 0.25em;
+  accent-color: var(--accent);
+}
+
+.avatar-options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.avatar-options legend {
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+}
+
+.avatar-options > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.avatar-options label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem;
+  border: 2px solid currentColor;
+  border-radius: 0.65rem;
+}
+
+.avatar-options input[type="radio"] {
+  width: auto;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.avatar-options span,
+.profile-name {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .profile-page h1 {
   font-family: var(--heading-font);
   font-size: clamp(2rem, 6vw, 3.5rem);

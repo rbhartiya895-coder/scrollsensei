@@ -10,7 +10,7 @@ export async function refreshSession(request: NextRequest) {
   if (config) {
     const supabase = createServerClient(config.url, config.key, {
       global: { fetch: authFetch },
-      cookieOptions: { secure: secureSessionCookies() },
+      cookieOptions: { secure: secureSessionCookies(), httpOnly: true, sameSite: "lax" },
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookiesToSet, headers) {

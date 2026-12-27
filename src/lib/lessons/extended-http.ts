@@ -5,7 +5,7 @@ import { liveAiEnabled } from "../deployment";
 import { JsonRequestError } from "../http/json";
 import { isSameOriginRequest } from "../http/origin";
 import { SarvamError } from "../sarvam/client";
-import { getProfileAccess } from "../supabase/profiles";
+import { getLearningAccess } from "../supabase/profiles";
 import { extendedLessonStore } from "./extended-store";
 import { lessonStore } from "./store";
 
@@ -29,7 +29,8 @@ export async function withOwnedLesson(request: Request, lessonId: string, action
   }
   if (!z.uuid().safeParse(lessonId).success) return privateJson({ message: "Lesson not found." }, 404);
   try {
-    const access = await getProfileAccess();
+    const access = await getLearningAccess();
+    if (access.status === "onboarding") return privateJson({ message: "Finish setting up your player profile first.", code: "onboarding_required" }, 403);
     if (access.status === "guest") return privateJson({ message: "Sign in to use this lesson." }, 401);
     if (access.status !== "authenticated") return privateJson({ message: "Player authentication is unavailable." }, 503);
     const lessons = lessonStore(access.userId);

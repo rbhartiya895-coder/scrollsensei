@@ -25,7 +25,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="en" data-theme={theme}>
       <body>
-        <ProfileProvider initialState={state} config={config} captchaSiteKey={guestCaptchaSiteKey()} captchaRequired={guestCaptchaRequired()}>
+        <ProfileProvider key={state.status === "ready" ? (state.anonymous ? "guest-player" : "account") : state.status}
+          initialState={state} config={config} captchaSiteKey={guestCaptchaSiteKey()} captchaRequired={guestCaptchaRequired()}>
           <ThemeProvider initialTheme={theme}>
             <Header />
             {children}

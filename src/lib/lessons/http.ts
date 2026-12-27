@@ -6,7 +6,7 @@ import { DocumentStoreError, documentStore } from "../documents/store";
 import { liveAiEnabled } from "../deployment";
 import { JsonRequestError, readJsonInput } from "../http/json";
 import { isSameOriginRequest } from "../http/origin";
-import { getProfileAccess } from "../supabase/profiles";
+import { getLearningAccess } from "../supabase/profiles";
 import { answerRequestSchema, lessonRequestSchema, maxSourceChars, minSourceChars, type LessonInput } from "./contracts";
 import { generateLearningContent, LessonGenerationError, lessonVersion, prepareSource, usableSource } from "./generate";
 import { LessonStoreError, lessonStore } from "./store";
@@ -21,8 +21,9 @@ function json(body: unknown, status = 200) {
 
 async function asPlayer(action: (ownerId: string) => Promise<Response>) {
   try {
-    const access = await getProfileAccess();
-    if (access.status === "guest") return json({ message: "Start as a guest to use learning lessons." }, 401);
+    const access = await getLearningAccess();
+    if (access.status === "onboarding") return json({ message: "Finish setting up your player profile first.", code: "onboarding_required" }, 403);
+    if (access.status === "guest") return json({ message: "Sign in or start as a guest to use saved lessons." }, 401);
     if (access.status !== "authenticated") return json({ message: "Player authentication is unavailable." }, 503);
     return await action(access.userId);
   } catch (error) {

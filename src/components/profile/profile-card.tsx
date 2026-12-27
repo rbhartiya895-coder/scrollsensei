@@ -2,13 +2,27 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { RankCard } from "@/components/gamification/rank-card";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getRankProgress } from "@/config/rank-progress";
 import { themes } from "@/config/themes";
-import { languages, profilePreferencesSchema, type Profile } from "@/lib/schemas/profile";
+import { avatars, languages, profilePreferencesSchema, type Profile } from "@/lib/schemas/profile";
+import { PlayerAvatar } from "./avatar";
+import { LogoutButton } from "./account-form";
 import { OnboardingDialog } from "./onboarding-dialog";
 import { useProfile } from "./profile-provider";
+
+export function ProfileAccountActions() {
+  const { state } = useProfile();
+  if (state.status !== "guest" && state.status !== "ready") return null;
+  return <div className="auth-links">
+    {state.status === "guest" ? <ButtonLink href="/auth/login">Sign in or create an account</ButtonLink> :
+      state.anonymous ? <>
+        <ButtonLink href="/auth/upgrade">Keep my guest progress</ButtonLink>
+        <ButtonLink variant="quiet" href="/auth/login">Sign in to another account</ButtonLink>
+      </> : <LogoutButton />}
+  </div>;
+}
 
 export function PlayerProgress({ detailed = false }: { detailed?: boolean }) {
   const { state } = useProfile();
@@ -129,8 +143,11 @@ export function ProfileCard() {
     <div className="profile-grid">
       <div className="profile-overview">
         <Card as="section" className="profile-panel" aria-labelledby="player-name">
-          <p className="section-label">Guest profile</p>
-          <h2 id="player-name">{profile.nickname}</h2>
+          <p className="section-label">{state.anonymous ? "Guest profile" : "Player account"}</p>
+          <div className="profile-name">
+            {profile.avatar && <span aria-label={avatars[profile.avatar]} role="img"><PlayerAvatar avatar={profile.avatar} /></span>}
+            <h2 id="player-name">{profile.nickname}</h2>
+          </div>
           <dl className="profile-details">
             <div><dt>Longest streak</dt><dd>{profile.longest_streak} days</dd></div>
             <div><dt>Streak shields</dt><dd>{profile.streak_shields}</dd></div>

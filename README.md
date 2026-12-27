@@ -5,11 +5,11 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Sprint A adds multilingual lessons, Voice Recall, and Voice Notes
+- **Development status** — Sprint A adds multilingual lessons and voice features. Sprint B adds permanent accounts, mandatory onboarding, and cross-device progress.
 
 ## MVP architecture
 
-The app supports guest profiles, PDF extraction, multilingual lessons, Bulbul narration, voice exercises, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without a guest profile or Sarvam credits. The rest of this section describes the product roadmap.
+The app supports guest and permanent player profiles, PDF extraction, multilingual lessons, Bulbul narration, voice exercises, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without an account or Sarvam credits. The rest of this section describes the product roadmap.
 
 ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute bilingual summary leads into a 60-second Chapter Blitz.
 
@@ -23,7 +23,7 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 
 - Next.js App Router, TypeScript, and React.
 - Tailwind CSS and CSS variables.
-- Supabase PostgreSQL, anonymous authentication, Row Level Security (RLS), and private Storage.
+- Supabase PostgreSQL, anonymous and permanent authentication, Row Level Security (RLS), and private Storage.
 - Vercel.
 - Official `sarvamai` JavaScript SDK.
 - Zod for validation, Vitest for tests, Motion for animations, and html2canvas for PNG Flex Cards.
@@ -121,7 +121,8 @@ Set these in the Vercel project's **Production** environment. Use a separate con
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Cloudflare Turnstile widget site key for the canonical hostname | Public |
 | `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
 | `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
-| `ENABLE_LIVE_AI` | Keep `false` in production for Sprint A. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
+| `ENABLE_LIVE_AI` | Keep `false` for Sprint B. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
+| `ENABLE_GOOGLE_AUTH` | Optional. Set `true` after enabling Google in Supabase Auth. Defaults to disabled. | Server only |
 | `BULBUL_MODEL` (optional) | Defaults to `bulbul:v4-flash`. Set to `bulbul:v3` for fallback on new tracks | Server only |
 
 The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the public Supabase values and Turnstile. The two server keys enable live PDF processing and lesson storage and generation. The Turnstile secret belongs in Supabase Auth settings. Keep it out of the Vercel and browser environments.
@@ -129,7 +130,7 @@ The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the 
 ### First deployment
 
 1. Select a personal Hobby project, import the repository with the **Next.js** preset, and use the repository root and `main` as the production branch. The repository pins Node.js 24 and enables Fluid Compute. Choose a project region near the Supabase database. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Fluid Compute](https://vercel.com/docs/fluid-compute)
-2. For private profiles and lessons, apply the migrations in order if they are missing. Use the [profile](supabase/migrations/202612250001_initial_profiles.sql), [document-job](supabase/migrations/202612250002_document_jobs.sql), [learning-lesson](supabase/migrations/202612250003_learning_lessons.sql), [lesson-audio](supabase/migrations/202612250004_lesson_audio.sql), [lesson language and AI reservations](supabase/migrations/202612250005_lesson_languages_and_ai.sql), and [Voice Notes](supabase/migrations/202612250006_voice_notes.sql) migrations. In Supabase Auth, enable Anonymous Sign-Ins and set **Site URL** to the canonical HTTPS origin. The current guest flow has no OAuth callback.
+2. On an empty database, apply migrations 001–007 in order. For the existing production project, verify the schema and migration ledger first. Migrations 001–004 predate its ledger entries, and 005–006 were recorded for Sprint A. Apply only [007 profile onboarding](supabase/migrations/202612250007_profile_onboarding.sql) after approval. Configure Supabase Auth as described in [Sprint B configuration](#sprint-b-configuration).
 3. Create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) widget for the canonical hostname. Enable **Turnstile** under Supabase **Authentication → Bot and Abuse Protection** and enter the widget's secret there. Enter its site key in Vercel. Set an appropriate anonymous signup IP limit in **Authentication → Rate Limits**. Supabase's default is 30 anonymous signups per hour per IP. Verify that a new guest can complete the challenge and that a direct signup without a CAPTCHA token is rejected before enabling paid requests. Share the same origin between the browser, the widget and the app configuration. [Supabase CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha) · [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 4. Set the environment variables above, then deploy once the reviewed changes are on `main`. If a Preview URL also needs interactive demo grading, set `NEXT_PUBLIC_APP_URL` for that environment to the exact Preview alias you intend to open. The app rejects write requests from other aliases. Rebuild after changing public variables.
 5. Open `/demo` in a new browser session, switch languages, play a bundled recording, and answer a question. Keep production on `ENABLE_LIVE_AI=false`. Use an isolated environment with its own limits, service credentials, and CAPTCHA configuration for paid end-to-end testing.
@@ -158,15 +159,35 @@ Apply [lesson languages and AI reservations](supabase/migrations/202612250005_le
 ## Supabase guest profiles
 
 1. Create or select a Supabase project. In the project dashboard, enable **Anonymous Sign-Ins** under **Authentication → Sign In / Providers**. If you use the CAPTCHA-protected production project locally, add your local hostname to the Turnstile widget and configure its site key in your local environment.
-2. Open **SQL Editor → New query** in that project. Paste the entire [initial profiles migration](supabase/migrations/202612250001_initial_profiles.sql) and click **Run**. The migration expects a project that does not already have ScrollSensei's profiles table.
+2. For a local or isolated project, apply the schema migrations following the deployment sequence above.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the local, ignored `.env` using your project URL and the `sb_publishable_…` key from the dashboard. Restart Next.js after changing environment variables. Guest profiles use the publishable key with Row Level Security.
 4. Open the home page or **Profile**, choose **Start as a guest**, and submit a nickname. New profiles begin at E-Rank with zero Elo. The profile page saves nickname and the default lesson language. Hinglish opens the original bilingual view.
 
-Keep the browser's cookies and site data to return to the same guest account. Clearing site data, changing browsers or devices, or permanently losing the session can make that profile inaccessible. Account linking and guest account recovery are outside Step 1C.
+Keep the browser's cookies and site data to return to the same guest account. To use it on another device, open **Profile → Keep my guest progress**, verify an unused email, and set a password. Supabase retains the original user ID and its learning history. Clearing browser data before upgrading can make the guest profile inaccessible. An email already linked to a different account cannot be used for this upgrade.
 
 The Themes dialog saves unlocked selections to the guest profile after onboarding. Shonen Flame is the default and the sole unlocked theme at E-Rank. Demo Mode previews all three themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
 
 Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [server-side authentication](https://supabase.com/docs/guides/auth/server-side), and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
+
+## Sprint B configuration
+
+Keep `ENABLE_LIVE_AI=false`. Use an isolated Supabase environment for auth QA so test users and mail do not affect production.
+
+1. In **Authentication → Sign In / Providers**, enable Email, **Confirm email**, and **Anonymous Sign-Ins**. Retain the existing Turnstile configuration. Add any isolated QA hostname to its widget and use the matching site key.
+2. Under **URL Configuration**, use the canonical HTTPS app origin as **Site URL**. Allow the exact `<origin>/auth/confirm` redirect. Add `<origin>/auth/callback` if using Google. For localhost, explicitly allow the matching local URL in the isolated project.
+3. Configure custom SMTP before opening email registration to the public. Supabase's default mailer restricts delivery to project team addresses. For custom SMTP, disable email link tracking if it rewrites confirmation URLs. [Supabase SMTP](https://supabase.com/docs/guides/auth/auth-smtp)
+4. Set these link destinations in **Authentication → Emails**. Keep the literal template fields and HTML-escape the query separator in an `href`.
+
+   | Template | Link destination |
+   | --- | --- |
+   | Confirm signup | `{{ .SiteURL }}/auth/confirm?type=email&amp;token_hash={{ .TokenHash }}` |
+   | Reset password | `{{ .SiteURL }}/auth/confirm?type=recovery&amp;token_hash={{ .TokenHash }}` |
+   | Change email address | `{{ .SiteURL }}/auth/confirm?type=email_change&amp;token_hash={{ .TokenHash }}` |
+
+   The link opens a confirmation page. Selecting **Continue** consumes the token and establishes a server-side session. Password setup requires the verified session and expires after 15 minutes. Guest conversion uses the Change email address template and keeps the existing owner ID. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates) · [Guest conversion](https://supabase.com/docs/guides/auth/auth-anonymous/convert)
+5. If Google credentials are available, register the app origin and Supabase's OAuth callback `https://<project-ref>.supabase.co/auth/v1/callback` in Google Cloud. Enable Google in Supabase with the client ID and secret, then set `ENABLE_GOOGLE_AUTH=true` in the app environment. [Supabase Google Auth](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
+
+To verify Sprint B, register an account, open its email link, and check that home, profile, and a direct private lesson URL require onboarding. Confirm protected API calls reject the incomplete account. Complete onboarding and verify E-Rank, language, and avatar. Use a separate browser to sign in and check the same saved lessons, submitted answers, notes, and preferences. Sign in as another player and verify the data stays private. Test password recovery, logout, the free demo, and upgrading an active guest with an unused email. Run the [onboarding SQL permission suite](supabase/tests/profile_onboarding_permissions.sql) and the earlier permission suites on a test database.
 
 ### Verify guest profiles after applying the migration
 

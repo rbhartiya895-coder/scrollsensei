@@ -3,7 +3,7 @@ import "server-only";
 import { z } from "zod";
 import { liveAiEnabled } from "../deployment";
 import { isSameOriginRequest } from "../http/origin";
-import { getProfileAccess } from "../supabase/profiles";
+import { getLearningAccess } from "../supabase/profiles";
 import { isDocumentLanguage } from "./config";
 import { DocumentRequestError, getLatestPdfJob, getPdfJob, startPdfJob } from "./jobs";
 import { PdfUploadError, readPdfUpload } from "./pdf";
@@ -15,8 +15,9 @@ function json(body: unknown, status = 200) {
 
 async function asPlayer(action: (ownerId: string) => Promise<Response>) {
   try {
-    const access = await getProfileAccess();
-    if (access.status === "guest") return json({ message: "Start as a guest to upload a PDF." }, 401);
+    const access = await getLearningAccess();
+    if (access.status === "onboarding") return json({ message: "Finish setting up your player profile first.", code: "onboarding_required" }, 403);
+    if (access.status === "guest") return json({ message: "Sign in or start as a guest to upload a PDF." }, 401);
     if (access.status !== "authenticated") return json({ message: "Player authentication is unavailable." }, 503);
     return await action(access.userId);
   } catch (error) {

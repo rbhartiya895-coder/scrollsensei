@@ -11,7 +11,7 @@ export async function createClient() {
   const cookieStore = await cookies();
   return createServerClient(config.url, config.key, {
     global: { fetch: authFetch },
-    cookieOptions: { secure: secureSessionCookies() },
+    cookieOptions: { secure: secureSessionCookies(), httpOnly: true, sameSite: "lax" },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {

@@ -44,6 +44,10 @@ export function ProfileProvider({
         return null;
       }
       if (result.status === "session-required") {
+        if (state.status === "ready" && !state.anonymous) {
+          setState({ status: "guest" });
+          return "Your session expired. Sign in again to continue.";
+        }
         setState({ status: "guest", expired: true });
         return "Your guest session has expired. Start a new journey to create a new profile.";
       }

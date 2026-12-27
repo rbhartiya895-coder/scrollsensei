@@ -5,7 +5,7 @@ import { getRankProgress } from "@/config/rank-progress";
 import { isThemeUnlocked } from "@/config/themes";
 import { isSameOriginRequest } from "@/lib/http/origin";
 import { nicknameSchema, profileSchema, profileUpdateSchema, type ProfileActionResult } from "@/lib/schemas/profile";
-import { getProfileAccess, profileColumns, profileDatabaseMessage } from "@/lib/supabase/profiles";
+import { getLearningAccess, getProfileAccess, profileColumns, profileDatabaseMessage } from "@/lib/supabase/profiles";
 
 const authFailure = "Could not verify your guest session. Check your connection and try again.";
 const setupRequired = "Guest profiles are unavailable. Configure Supabase to get started.";
@@ -23,6 +23,7 @@ export async function createGuestProfile(nickname: unknown): Promise<ProfileActi
   if (access.status !== "authenticated") {
     return { status: "error", message: access.status === "unconfigured" ? setupRequired : authFailure };
   }
+  if (!access.anonymous) return { status: "error", message: "Finish setting up your permanent account instead." };
 
   try {
     const { supabase, userId } = access;
@@ -34,7 +35,7 @@ export async function createGuestProfile(nickname: unknown): Promise<ProfileActi
     if (result.error) return { status: "error", message: profileDatabaseMessage(result.error, createFailure) };
 
     const profile = profileSchema.safeParse(result.data);
-    if (profile.success) return { status: "ready", profile: profile.data };
+    if (profile.success) return { status: "ready", profile: profile.data, anonymous: true };
   } catch {
     // A subsequent attempt reuses the session and reads an already-created row.
   }
@@ -46,8 +47,9 @@ export async function updatePlayerProfile(input: unknown): Promise<ProfileAction
   const parsed = profileUpdateSchema.safeParse(input);
   if (!parsed.success) return { status: "error", message: "Check the nickname, language or theme and try again." };
 
-  const access = await getProfileAccess();
+  const access = await getLearningAccess();
   if (access.status === "guest") return { status: "session-required" };
+  if (access.status === "onboarding") return { status: "error", message: "Finish setting up your player profile first." };
   if (access.status !== "authenticated") {
     return { status: "error", message: access.status === "unconfigured" ? setupRequired : authFailure };
   }
@@ -68,7 +70,7 @@ export async function updatePlayerProfile(input: unknown): Promise<ProfileAction
     if (error) return { status: "error", message: profileDatabaseMessage(error, updateFailure) };
 
     const profile = profileSchema.safeParse(data);
-    if (profile.success) return { status: "ready", profile: profile.data };
+    if (profile.success) return { status: "ready", profile: profile.data, anonymous: access.anonymous };
   } catch {
     // Leave the visible profile unchanged when the save could not be confirmed.
   }

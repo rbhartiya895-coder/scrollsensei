@@ -10,7 +10,7 @@ import { lessonLanguageSchema } from "@/lib/lessons/languages";
 import { cachedTranslation, translationKey } from "@/lib/lessons/translation";
 import { configuredBulbulModel, renderNarration } from "@/lib/sarvam/bulbul";
 import { SarvamError } from "@/lib/sarvam/client";
-import { getProfileAccess } from "@/lib/supabase/profiles";
+import { getLearningAccess } from "@/lib/supabase/profiles";
 
 export const maxDuration = 150;
 type Context = { params: Promise<{ id: string }> };
@@ -27,7 +27,8 @@ function generationFailure(error: unknown): AudioFailure {
 }
 
 async function handle(request: Request, context: Context, generate: boolean) {
-  const access = await getProfileAccess();
+  const access = await getLearningAccess();
+  if (access.status === "onboarding") return json({ message: "Finish setting up your player profile first.", code: "onboarding_required" }, 403);
   if (access.status === "guest") return json({ message: "Sign in to listen to a saved lesson." }, 401);
   if (access.status !== "authenticated") return json({ message: "Narration is temporarily unavailable." }, 503);
   const { id } = await context.params;

@@ -6,6 +6,8 @@ import { lessonLanguageCodes, lessonLanguages } from "@/lib/lessons/languages";
 export const languages = { ...lessonLanguages, hinglish: "Hinglish" } as const;
 const languageSchema = z.enum([...lessonLanguageCodes, "hinglish"]);
 const themeSchema = z.enum(themes.map(({ id }) => id));
+export const avatars = { reader: "Reader", spark: "Spark", focus: "Focus", leaf: "Leaf" } as const;
+export const avatarSchema = z.enum(["reader", "spark", "focus", "leaf"]);
 
 export const nicknameSchema = z.string().trim().refine((nickname) => {
   const length = Array.from(nickname).length;
@@ -16,6 +18,8 @@ export const profilePreferencesSchema = z.strictObject({
   nickname: nicknameSchema,
   preferred_language: languageSchema,
 });
+
+export const onboardingSchema = profilePreferencesSchema.extend({ avatar: avatarSchema });
 
 export const profileUpdateSchema = z.union([
   profilePreferencesSchema,
@@ -29,18 +33,21 @@ export const profileSchema = profilePreferencesSchema.extend({
   longest_streak: z.int().nonnegative(),
   streak_shields: z.int().nonnegative(),
   selected_theme: themeSchema,
+  avatar: avatarSchema.nullable(),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
 export type ProfileUpdate = z.input<typeof profileUpdateSchema>;
 
 export type ProfileState =
-  | { status: "ready"; profile: Profile }
-  | { status: "guest" | "pending"; expired?: boolean }
+  | { status: "ready"; profile: Profile; anonymous: boolean }
+  | { status: "onboarding"; draft?: Pick<Profile, "nickname" | "preferred_language"> }
+  | { status: "guest"; expired?: boolean }
+  | { status: "pending" }
   | { status: "unconfigured" }
   | { status: "unavailable"; message: string };
 
 export type ProfileActionResult =
-  | { status: "ready"; profile: Profile }
+  | { status: "ready"; profile: Profile; anonymous: boolean }
   | { status: "session-required" }
   | { status: "error"; message: string };

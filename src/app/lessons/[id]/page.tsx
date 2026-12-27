@@ -1,18 +1,19 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { LessonWorkspace } from "@/components/learning/lesson-workspace";
 import { ButtonLink } from "@/components/ui/button";
 import { liveAiEnabled } from "@/lib/deployment";
 import { extendedLessonStore } from "@/lib/lessons/extended-store";
 import { lessonStore, LessonStoreError } from "@/lib/lessons/store";
-import { getProfileAccess } from "@/lib/supabase/profiles";
+import { getLearningAccess } from "@/lib/supabase/profiles";
 
 export const metadata = { title: "Reading lesson | ScrollSensei" };
 
 export default async function LessonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const access = await getProfileAccess();
+  const access = await getLearningAccess();
+  if (access.status === "onboarding") redirect("/onboarding");
   if (access.status === "guest") notFound();
 
   let opened;

@@ -10,7 +10,8 @@ import { Navigation } from "./navigation";
 export function Header() {
   const { state } = useProfile();
   const profile = state.status === "ready" ? state.profile : null;
-  const status = state.status === "unavailable" || state.status === "unconfigured" ? "Profile unavailable" : "Guest";
+  const status = state.status === "onboarding" ? "Setup required" :
+    state.status === "unavailable" || state.status === "unconfigured" ? "Profile unavailable" : "Guest";
   const rank = profile ? getRankProgress(profile.elo).currentRank.rank : null;
 
   return (
