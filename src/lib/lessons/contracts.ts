@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { SpeechSegment } from "../audio/contracts";
 
 export const minSourceChars = 120;
 export const maxSourceChars = 12_000;
@@ -36,7 +37,8 @@ export type LessonContent = z.infer<typeof lessonContentSchema>;
 export type LessonQuestion = z.infer<typeof questionContentSchema> & { id: string };
 export type LessonCard = Pick<LessonContent, "title" | "topic"> & { id: string };
 export type LessonLibrary = { lessons: LessonCard[]; pendingId: string | null };
-export type LessonView = LessonContent & { id: string; questions: LessonQuestion[] };
+export type VisibleLesson = Omit<LessonContent, "narration"> & { narration: SpeechSegment[] };
+export type LessonView = VisibleLesson & { id: string; questions: LessonQuestion[] };
 export type AnswerFeedback = { selectedIndex: number; correctIndex: number; explanation: string };
 
 export type LessonStatus =

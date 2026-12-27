@@ -1,9 +1,9 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { LessonQuiz } from "@/components/learning/lesson-quiz";
-import { LessonReading } from "@/components/learning/lesson-reading";
+import { LessonWorkspace } from "@/components/learning/lesson-workspace";
 import { ButtonLink } from "@/components/ui/button";
 import { liveAiEnabled } from "@/lib/deployment";
+import { extendedLessonStore } from "@/lib/lessons/extended-store";
 import { lessonStore, LessonStoreError } from "@/lib/lessons/store";
 import { getProfileAccess } from "@/lib/supabase/profiles";
 
@@ -16,9 +16,15 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (access.status === "guest") notFound();
 
   let opened;
+  let note;
   try {
     if (access.status !== "authenticated") throw new LessonStoreError();
-    opened = await lessonStore(access.userId).open(id);
+    const open = lessonStore(access.userId).open(id);
+    const saved = extendedLessonStore(access.userId, id).note().then(
+      (savedNote) => ({ savedNote, notesUnavailable: false }),
+      () => ({ savedNote: null, notesUnavailable: true }),
+    );
+    [opened, note] = await Promise.all([open, saved]);
   } catch (error) {
     if (!(error instanceof LessonStoreError)) throw error;
     return <main id="main-content" className="shell lesson-page">
@@ -31,7 +37,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <ButtonLink href="/#lesson-studio-title" variant="quiet">Back to saved lessons</ButtonLink>
-    <LessonReading lesson={lesson} audio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
-    <LessonQuiz lesson={lesson} answers={answers} />
+    <LessonWorkspace original={lesson} answers={answers} note={note} liveEnabled={liveAiEnabled()}
+      originalAudio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
   </main>;
 }

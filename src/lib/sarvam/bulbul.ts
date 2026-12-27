@@ -10,7 +10,9 @@ import { getSarvamClient, normalizeSarvamError, SarvamError } from "./client";
 export type BulbulModel = "bulbul:v4-flash" | "bulbul:v3";
 const defaultModel = "bulbul:v4-flash";
 const primarySpeakers: Partial<Record<NarrationLanguage, SarvamAI.TextToSpeechSpeaker>> = {
-  en: "aparna_en_edtech", hi: "roopa_hi_narration",
+  en: "aparna_en_edtech", hi: "roopa_hi_narration", bn: "roopa_bn_conversational",
+  ta: "gokul_ta_narration", te: "kavitha_te_conversation", gu: "bhavik_gu_conversation",
+  kn: "chaitra_kn_conversation", mr: "ishita_mr_conversational", pa: "anand_pa_conversation",
 };
 const requestChars = 1_200; // Below the REST ceiling of 2,500, including on v3.
 const clipSchema = z.object({
@@ -25,7 +27,7 @@ export function configuredBulbulModel(): BulbulModel {
 }
 
 export function planNarration(segments: SpeechSegment[]) {
-  if (!segments.length || segments.length > 6 || segments.some(({ text }) => !text.trim() || text.length > 1_500)) {
+  if (!segments.length || segments.length > 6 || segments.some(({ text }) => !text.trim() || text.length > 2_400)) {
     throw new InvalidAudioError();
   }
   return segments.flatMap(({ text, language }, segmentIndex) => {
@@ -64,8 +66,8 @@ export function planNarration(segments: SpeechSegment[]) {
 
 export async function renderNarration(segments: SpeechSegment[], model: BulbulModel, signal = AbortSignal.timeout(85_000)) {
   const plan = planNarration(segments);
-  // A maximum-length segment can need three clips to keep sentence boundaries.
-  if (plan.length > 18) throw new InvalidAudioError();
+  // A translated segment may expand beyond the original text.
+  if (plan.length > 24) throw new InvalidAudioError();
   const clips: Buffer[][] = segments.map(() => []);
   const sdk = getSarvamClient();
   const usage = { calls: 0, submittedCharacters: 0 };
@@ -78,7 +80,7 @@ export async function renderNarration(segments: SpeechSegment[], model: BulbulMo
       const group = plan.slice(offset, offset + 2);
       const rendered = await Promise.all(group.map(async ({ language, text }) => {
         const speaker = model === "bulbul:v3" ? "roopa" : primarySpeakers[language];
-        if (!speaker) throw new InvalidAudioError();
+        // With no persona override, Bulbul uses its documented default for the target language.
         const attempt = async () => {
           const deadline = AbortSignal.any([signal, failTogether.signal]);
           deadline.throwIfAborted();

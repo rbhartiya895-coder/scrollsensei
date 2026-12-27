@@ -770,6 +770,118 @@ textarea:focus-visible,
   padding-block: 1.5rem 3rem;
 }
 
+
+.lesson-language-panel {
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--border);
+  border-radius: 0.9rem;
+  background: var(--card);
+}
+
+.lesson-language-controls,
+.voice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lesson-language-controls label,
+.voice-form label {
+  font-weight: 800;
+}
+
+.lesson-language-controls select,
+.voice-form textarea {
+  min-width: 0;
+  max-width: 100%;
+  border: 2px solid var(--border);
+  border-radius: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.lesson-language-status:not(:empty),
+.voice-status:not(:empty) {
+  margin-top: 0.45rem;
+}
+
+.lesson-language-content {
+  min-width: 0;
+}
+
+.lesson-voice,
+.voice-practice,
+.voice-form {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.lesson-voice {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.voice-practice {
+  align-content: start;
+  padding: clamp(1rem, 3vw, 1.4rem);
+}
+
+.voice-practice h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+}
+
+.voice-practice audio {
+  display: block;
+  width: min(100%, 22rem);
+  max-width: 100%;
+}
+
+.voice-form textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.voice-form .ui-button {
+  justify-self: start;
+  white-space: normal;
+  text-align: start;
+}
+
+.voice-capture[data-recording="true"] .voice-controls svg,
+.voice-status[data-busy="true"] {
+  animation: voice-pulse 800ms ease-in-out infinite alternate;
+}
+
+.voice-result {
+  animation: lesson-enter 220ms ease-out both;
+}
+
+.voice-result p + p {
+  margin-block-start: 0.45rem;
+}
+
+@keyframes voice-pulse {
+  to { opacity: 0.64; }
+}
+
+@media (max-width: 42rem) {
+  .lesson-voice { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .voice-capture[data-recording="true"] .voice-controls svg,
+  .voice-status[data-busy="true"],
+  .voice-result {
+    animation: none;
+  }
+}
+
 .lesson-page h1 {
   font-size: clamp(2rem, 6vw, 3.5rem);
   letter-spacing: -0.045em;

@@ -1,0 +1,126 @@
+"use client";
+
+import { Languages } from "lucide-react";
+import { useEffect, useId, useState } from "react";
+import { useProfile } from "@/components/profile/profile-provider";
+import { Button } from "@/components/ui/button";
+import type { AudioTrack } from "@/lib/audio/contracts";
+import type { AnswerFeedback, LessonView } from "@/lib/lessons/contracts";
+import { lessonLanguages, type LessonLanguage } from "@/lib/lessons/languages";
+import type { SavedVoiceNote } from "@/lib/lessons/voice-contracts";
+import type { LessonAudioSource } from "./lesson-audio";
+import { DemoVoicePractice, VoicePractice, type VoiceExample } from "./voice-practice";
+import { LessonQuiz } from "./lesson-quiz";
+import { LessonReading } from "./lesson-reading";
+
+type Language = LessonLanguage | "original";
+type TranslationResult = { language: LessonLanguage; lesson: LessonView | null; error?: string };
+
+export function LessonWorkspace({ original, originalAudio, liveEnabled = false, answers, demo, note }: {
+  original: LessonView;
+  originalAudio: LessonAudioSource;
+  liveEnabled?: boolean;
+  answers: Record<string, AnswerFeedback>;
+  demo?: { lessons: Record<LessonLanguage, LessonView>; audio: Partial<Record<LessonLanguage, AudioTrack>>; voice: VoiceExample };
+  note?: { savedNote: SavedVoiceNote | null; notesUnavailable: boolean };
+}) {
+  const profile = useProfile();
+  const preferred = profile.state.status === "ready" ? profile.state.profile.preferred_language : "hinglish";
+  const [language, setLanguage] = useState<Language>(demo || preferred === "hinglish" ? "original" : preferred);
+  const [remote, setRemote] = useState<TranslationResult | null>(null);
+  const [making, setMaking] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+  const languageId = useId();
+  const endpoint = `/api/lessons/${original.id}`;
+  const localized = language === "original" ? null :
+    demo ? demo.lessons[language] : remote?.language === language ? remote.lesson : null;
+  const storedLanguage = language === "original" ? "hinglish" : language;
+  const checking = !demo && language !== "original" && remote?.language !== language;
+  const translationError = remote?.language === language ? remote.error : undefined;
+
+  useEffect(() => {
+    if (demo || language === "original") return;
+    const abort = new AbortController();
+    const load = async () => {
+      try {
+        const response = await fetch(`${endpoint}/translation?lang=${language}`, {
+          cache: "no-store", signal: AbortSignal.any([abort.signal, AbortSignal.timeout(12_000)]),
+        });
+        const body = await response.json();
+        if (!response.ok) throw new Error(body.message);
+        if (!abort.signal.aborted) setRemote({ language, lesson: body.lesson });
+      } catch (reason) {
+        if (!abort.signal.aborted) {
+          setRemote({ language, lesson: null, error: reason instanceof Error && reason.name === "Error" ? reason.message : "Could not check this translation." });
+        }
+      }
+    };
+    void load();
+    return () => abort.abort();
+  }, [language, endpoint, demo]);
+
+  async function generate() {
+    if (language === "original" || making) return;
+    setMaking(true);
+    try {
+      const response = await fetch(`${endpoint}/translation?lang=${language}`, {
+        method: "POST", cache: "no-store", signal: AbortSignal.timeout(116_000),
+      });
+      const body = await response.json();
+      if (!response.ok || !body.lesson) throw new Error(body.message || "Could not load the translation.");
+      setRemote({ language, lesson: body.lesson });
+    } catch (reason) {
+      setRemote({ language, lesson: null, error: reason instanceof Error && reason.name === "Error" ? reason.message : "Could not complete translation." });
+    } finally {
+      setMaking(false);
+    }
+  }
+
+  async function saveLanguage() {
+    const error = await profile.saveProfile({ preferred_language: storedLanguage });
+    setSaveMessage(error || "Default lesson language saved.");
+  }
+
+  const shownLanguage = localized && language !== "original" ? language : undefined;
+  const demoTrack = shownLanguage && demo?.audio[shownLanguage];
+  const audio = !shownLanguage ? originalAudio : demo ? (demoTrack ? { demo: demoTrack } : undefined) :
+    { endpoint: `${endpoint}/audio?lang=${shownLanguage}`, liveEnabled };
+  const lesson = localized || original;
+
+  return <>
+    <section className="lesson-language-panel" aria-busy={checking || making}>
+      <div className="lesson-language-controls">
+        <Languages size={22} aria-hidden="true" />
+        <label htmlFor={languageId}>Lesson language</label>
+        <select id={languageId} value={language} disabled={making} onChange={(event) => {
+          setRemote(null);
+          setLanguage(event.target.value as Language);
+          setSaveMessage("");
+        }}>
+          <option value="original">Original (English + Hindi)</option>
+          {Object.entries(lessonLanguages).map(([code, name]) => <option value={code} key={code}>{name}</option>)}
+        </select>
+        {profile.state.status === "ready" && <Button variant="quiet" type="button"
+          disabled={profile.saving || preferred === storedLanguage} onClick={saveLanguage}>
+          {preferred === storedLanguage ? "Profile default" : "Set as profile default"}
+        </Button>}
+        {!demo && liveEnabled && !checking && !localized && language !== "original" &&
+          <Button type="button" disabled={making} onClick={generate}>{making ? "Translating…" : "Translate lesson"}</Button>}
+      </div>
+      <div className="lesson-language-status" role="status">
+        {making ? "Translating your lesson. The original stays available while you wait." :
+          checking ? "Checking for a saved translation…" :
+          shownLanguage ? `Showing ${lessonLanguages[shownLanguage]}.` :
+          translationError || (language === "original" ? "" : liveEnabled ? "Showing the original until this lesson is translated." :
+            "Showing the original. New translations are paused.")}
+        {saveMessage && <p>{saveMessage}</p>}
+      </div>
+    </section>
+    <div key={shownLanguage ?? "original"} className="lesson-language-content">
+      <LessonReading lesson={lesson} audio={audio} language={shownLanguage} />
+    </div>
+    {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
+      language={shownLanguage ?? "en"} liveEnabled={liveEnabled} {...note} />}
+    <LessonQuiz lesson={lesson} answers={answers} language={shownLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
+  </>;
+}

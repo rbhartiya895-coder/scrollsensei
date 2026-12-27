@@ -5,11 +5,11 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — M2.4, AI learning lessons and Bulbul narration
+- **Development status** — Sprint A adds multilingual lessons, Voice Recall, and Voice Notes
 
 ## MVP architecture
 
-The app supports guest profiles, PDF extraction, bilingual lessons, Bulbul narration, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without a guest profile or Sarvam credits. The rest of this section describes the product roadmap.
+The app supports guest profiles, PDF extraction, multilingual lessons, Bulbul narration, voice exercises, and server-graded practice. The [free demo lesson](#free-demo-lesson) works without a guest profile or Sarvam credits. The rest of this section describes the product roadmap.
 
 ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute bilingual summary leads into a 60-second Chapter Blitz.
 
@@ -121,7 +121,7 @@ Set these in the Vercel project's **Production** environment. Use a separate con
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Cloudflare Turnstile widget site key for the canonical hostname | Public |
 | `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
 | `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
-| `ENABLE_LIVE_AI` | `true` to enable new paid jobs. Leave unset or set to `false` for a demo launch | Server only |
+| `ENABLE_LIVE_AI` | Keep `false` in production for Sprint A. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
 | `BULBUL_MODEL` (optional) | Defaults to `bulbul:v4-flash`. Set to `bulbul:v3` for fallback on new tracks | Server only |
 
 The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the public Supabase values and Turnstile. The two server keys enable live PDF processing and lesson storage and generation. The Turnstile secret belongs in Supabase Auth settings. Keep it out of the Vercel and browser environments.
@@ -129,10 +129,10 @@ The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the 
 ### First deployment
 
 1. Select a personal Hobby project, import the repository with the **Next.js** preset, and use the repository root and `main` as the production branch. The repository pins Node.js 24 and enables Fluid Compute. Choose a project region near the Supabase database. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Fluid Compute](https://vercel.com/docs/fluid-compute)
-2. For private profiles and lessons, apply the migrations in order if they are missing. Use the [profile](supabase/migrations/202612250001_initial_profiles.sql), [document-job](supabase/migrations/202612250002_document_jobs.sql), [learning-lesson](supabase/migrations/202612250003_learning_lessons.sql), and [lesson-audio](supabase/migrations/202612250004_lesson_audio.sql) migrations. In Supabase Auth, enable Anonymous Sign-Ins and set **Site URL** to the canonical HTTPS origin. The current guest flow has no OAuth callback.
+2. For private profiles and lessons, apply the migrations in order if they are missing. Use the [profile](supabase/migrations/202612250001_initial_profiles.sql), [document-job](supabase/migrations/202612250002_document_jobs.sql), [learning-lesson](supabase/migrations/202612250003_learning_lessons.sql), [lesson-audio](supabase/migrations/202612250004_lesson_audio.sql), [lesson language and AI reservations](supabase/migrations/202612250005_lesson_languages_and_ai.sql), and [Voice Notes](supabase/migrations/202612250006_voice_notes.sql) migrations. In Supabase Auth, enable Anonymous Sign-Ins and set **Site URL** to the canonical HTTPS origin. The current guest flow has no OAuth callback.
 3. Create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) widget for the canonical hostname. Enable **Turnstile** under Supabase **Authentication → Bot and Abuse Protection** and enter the widget's secret there. Enter its site key in Vercel. Set an appropriate anonymous signup IP limit in **Authentication → Rate Limits**. Supabase's default is 30 anonymous signups per hour per IP. Verify that a new guest can complete the challenge and that a direct signup without a CAPTCHA token is rejected before enabling paid requests. Share the same origin between the browser, the widget and the app configuration. [Supabase CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha) · [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 4. Set the environment variables above, then deploy once the reviewed changes are on `main`. If a Preview URL also needs interactive demo grading, set `NEXT_PUBLIC_APP_URL` for that environment to the exact Preview alias you intend to open. The app rejects write requests from other aliases. Rebuild after changing public variables.
-5. Open `/demo` and answer a question in a new browser session. For a public live launch, set a Vercel Firewall per-IP limit on `POST /api/documents` and `POST /api/lessons` in a single rule. For example, use 10 requests per minute for those two routes combined. Then set `ENABLE_LIVE_AI=true` and redeploy. Use one small original PDF and verify that an in-progress job resumes after refresh and that its saved lesson reopens. [Vercel Firewall custom rules](https://vercel.com/docs/vercel-firewall/vercel-waf/custom-rules)
+5. Open `/demo` in a new browser session, switch languages, play a bundled recording, and answer a question. Keep production on `ENABLE_LIVE_AI=false`. Use an isolated environment with its own limits, service credentials, and CAPTCHA configuration for paid end-to-end testing.
 
 ### Runtime and quota behavior
 
@@ -143,14 +143,24 @@ The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the 
 
 ## Free demo lesson
 
-Open **Try the free demo** from the home page or visit `/demo`. *A Bookmark for Tomorrow* is an original bundled English–Hindi lesson with Bulbul narration, three takeaways, one practical action and five interactive questions. The browser plays the included recording and the demo answer endpoint grades choices from bundled data. Demo visits use zero Sarvam credits. Quiz answers reset on reload and playback position is kept for the current browser tab.
+Open **Try the free demo** from the home page or visit `/demo`. *A Bookmark for Tomorrow* is an original bundled English–Hindi lesson with eleven selectable language versions, three takeaways, one practical action, and five server-graded questions. Bulbul narration is bundled for the original and Tamil versions. The Voice Recall and Voice Notes examples play a synthetic spoken clip and show the captured Saaras, Sarvam 105B, and Dictate results. Demo visits use zero Sarvam credits. Quiz answers reset on reload and playback positions are kept for the current browser tab.
+
+## Sprint A
+
+Apply [lesson languages and AI reservations](supabase/migrations/202612250005_lesson_languages_and_ai.sql) and then [Voice Notes](supabase/migrations/202612250006_voice_notes.sql) after the audio migration. Run [Sprint A SQL permission tests](supabase/tests/sprint_a_permissions.sql) on an isolated database after applying both.
+
+- **Lesson languages.** English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, and Odia. A profile preference selects the default when opening saved lessons. Translation uses Mayura on demand and caches the visible lesson under its owner, source version, and language. The demo uses bundled Sarvam Translate results. Localized questions retain the original IDs and option order. The server continues to grade from the original answer key. Answer explanations appear after submission in the original wording. [Translate API](https://docs.sarvam.ai/api-reference/text/translate-text)
+- **Narration.** Bulbul can narrate any available translation in the eleven supported languages. Each narration uses its own private cache key. [Bulbul models](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
+- **Voice Recall.** Record up to 25 seconds, play the clip, transcribe with Saaras v4, and confirm the edited transcript for educational feedback from Sarvam 105B. The app does not save the clip or the recall transcript. [Saaras REST API](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe)
+- **Voice Notes.** Record a separate clip and run it through Sarvam Dictate. Edit the result and save one note per owned lesson. Saved notes can also be typed and edited with live AI paused. Audio is sent only when requesting processing. [Dictate Clip API](https://docs.sarvam.ai/api-reference/dictate/clip)
+- **Limits.** Rolling 24-hour limits are 3 translations per player and 15 across the app, and 5 requests per player and 60 across the app for each of transcription, feedback, and Dictate. The translation worker uses at most 43 bounded requests per lesson and runs at most four at once. Each paid operation also has a concurrent reservation limit. Cache reads and note edits do not reserve paid requests.
 
 ## Supabase guest profiles
 
 1. Create or select a Supabase project. In the project dashboard, enable **Anonymous Sign-Ins** under **Authentication → Sign In / Providers**. If you use the CAPTCHA-protected production project locally, add your local hostname to the Turnstile widget and configure its site key in your local environment.
 2. Open **SQL Editor → New query** in that project. Paste the entire [initial profiles migration](supabase/migrations/202612250001_initial_profiles.sql) and click **Run**. The migration expects a project that does not already have ScrollSensei's profiles table.
 3. Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in the local, ignored `.env` using your project URL and the `sb_publishable_…` key from the dashboard. Restart Next.js after changing environment variables. Guest profiles use the publishable key with Row Level Security.
-4. Open the home page or **Profile**, choose **Start as a guest**, and submit a nickname. New profiles begin at E-Rank with zero Elo. The profile page saves nickname and language preferences. English, Hindi, and Hinglish are available for future lessons.
+4. Open the home page or **Profile**, choose **Start as a guest**, and submit a nickname. New profiles begin at E-Rank with zero Elo. The profile page saves nickname and the default lesson language. Hinglish opens the original bilingual view.
 
 Keep the browser's cookies and site data to return to the same guest account. Clearing site data, changing browsers or devices, or permanently losing the session can make that profile inaccessible. Account linking and guest account recovery are outside Step 1C.
 

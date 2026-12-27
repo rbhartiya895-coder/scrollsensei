@@ -17,7 +17,8 @@
     "test:lessons": "node --conditions=react-server --import tsx --test tests/lessons.test.ts",
     "test:deployment": "node --conditions=react-server --import tsx --test tests/deployment.test.ts",
     "test:audio": "node --conditions=react-server --import tsx --test tests/audio.test.ts",
-    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio",
+    "test:sprint-a": "node --conditions=react-server --import tsx --test tests/sprint-a.test.ts",
+    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit"
   },

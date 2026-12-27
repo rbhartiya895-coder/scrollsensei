@@ -1,6 +1,8 @@
 import "server-only";
 
+import demoTranslations from "@/config/demo-translations.json";
 import type { AnswerFeedback, LessonQuestion, LessonView } from "./contracts";
+import { lessonLanguageCodes, type LessonLanguage } from "./languages";
 
 const questions: (LessonQuestion & Omit<AnswerFeedback, "selectedIndex">)[] = [
   {
@@ -63,6 +65,26 @@ export const demoLesson: LessonView = {
   practicalAction: "Put a book by your usual seat. After your next cup of tea or meal, read one paragraph and jot a few words on a bookmark.",
   questions: questions.map(({ id, prompt, choices, difficulty }) => ({ id, prompt, choices, difficulty })),
 };
+
+function localizedDemo(language: LessonLanguage): LessonView {
+  const values = demoTranslations[language];
+  if (values.length !== 35) throw new Error(`Invalid demo translation for ${language}`);
+  const [title, topic, ...content] = values;
+  return {
+    id: demoLesson.id, title, topic,
+    narration: content.slice(0, 4).map((text) => ({ language, text })),
+    takeaways: content.slice(4, 7),
+    practicalAction: content[7],
+    questions: demoLesson.questions.map(({ id, difficulty }, index) => {
+      const offset = 8 + index * 5;
+      return { id, difficulty, prompt: content[offset], choices: content.slice(offset + 1, offset + 5) };
+    }),
+  };
+}
+
+export const localizedDemoLessons = Object.fromEntries(
+  lessonLanguageCodes.map((code) => [code, localizedDemo(code)]),
+) as Record<LessonLanguage, LessonView>;
 
 export function gradeDemoQuestion(questionId: string, selectedIndex: number): AnswerFeedback | null {
   const question = questions.find(({ id }) => id === questionId);

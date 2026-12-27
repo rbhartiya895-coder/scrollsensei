@@ -5,6 +5,9 @@ import { InvalidAudioError } from "@/lib/audio/wav";
 import { liveAiEnabled } from "@/lib/deployment";
 import { isSameOriginRequest } from "@/lib/http/origin";
 import { lessonStore, LessonStoreError } from "@/lib/lessons/store";
+import { extendedLessonStore } from "@/lib/lessons/extended-store";
+import { lessonLanguageSchema } from "@/lib/lessons/languages";
+import { cachedTranslation, translationKey } from "@/lib/lessons/translation";
 import { configuredBulbulModel, renderNarration } from "@/lib/sarvam/bulbul";
 import { SarvamError } from "@/lib/sarvam/client";
 import { getProfileAccess } from "@/lib/supabase/profiles";
@@ -23,7 +26,7 @@ function generationFailure(error: unknown): AudioFailure {
   return "unavailable";
 }
 
-async function handle(context: Context, generate: boolean) {
+async function handle(request: Request, context: Context, generate: boolean) {
   const access = await getProfileAccess();
   if (access.status === "guest") return json({ message: "Sign in to listen to a saved lesson." }, 401);
   if (access.status !== "authenticated") return json({ message: "Narration is temporarily unavailable." }, 503);
@@ -31,10 +34,25 @@ async function handle(context: Context, generate: boolean) {
   if (!z.uuid().safeParse(id).success) return json({ message: "Lesson not found." }, 404);
 
   try {
-    const segments = await lessonStore(access.userId).narration(id);
-    if (!segments) return json({ message: "Lesson not found." }, 404);
-    // A translation or content change can have its own cache key and timestamps.
-    const sourceHash = createHash("sha256").update(JSON.stringify(["original", 1, segments])).digest("hex");
+    const storeForLesson = lessonStore(access.userId);
+    const target = new URL(request.url).searchParams.get("lang");
+    const language = target ? lessonLanguageSchema.safeParse(target) : null;
+    if (language && !language.success) return json({ message: "Choose a supported narration language." }, 422);
+
+    let segments;
+    if (language?.success) {
+      const opened = await storeForLesson.open(id);
+      if (!opened) return json({ message: "Lesson not found." }, 404);
+      const key = translationKey(opened.lesson, language.data);
+      const cached = await extendedLessonStore(access.userId, id).translation(key);
+      const translated = cachedTranslation(opened.lesson, cached, language.data);
+      if (!translated) return json({ message: "Translate this lesson before generating narration." }, 404);
+      segments = translated.narration;
+    } else {
+      segments = await storeForLesson.narration(id);
+      if (!segments) return json({ message: "Lesson not found." }, 404);
+    }
+    const sourceHash = createHash("sha256").update(JSON.stringify([target || "original", 1, segments])).digest("hex");
     const store = audioStore(access.userId, id, sourceHash);
     if (!generate) return json(await store.read());
     if (!liveAiEnabled()) return json({ message: "New narration generation is paused." }, 503);
@@ -81,11 +99,11 @@ async function handle(context: Context, generate: boolean) {
   }
 }
 
-export function GET(_request: Request, context: Context) {
-  return handle(context, false);
+export function GET(request: Request, context: Context) {
+  return handle(request, context, false);
 }
 
 export function POST(request: Request, context: Context) {
   if (!isSameOriginRequest(request.headers)) return json({ message: "Open this lesson from ScrollSensei." }, 403);
-  return handle(context, true);
+  return handle(request, context, true);
 }

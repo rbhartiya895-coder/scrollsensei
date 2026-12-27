@@ -4,6 +4,7 @@ import { AudioLines, Pause, Play, RotateCcw, RotateCw } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Button } from "@/components/ui/button";
 import type { AudioState, AudioTrack } from "@/lib/audio/contracts";
+import { lessonLanguages, type LessonLanguage } from "@/lib/lessons/languages";
 
 export type LessonAudioSource =
   | { demo: AudioTrack }
@@ -154,7 +155,9 @@ function TrackPlayer({ track, onSegment, onRefresh, storageKey }: {
   </>;
 }
 
-export function LessonAudio({ source, onSegment }: { source: LessonAudioSource; onSegment: (index: number) => void }) {
+export function LessonAudio({ source, onSegment, language }: {
+  source: LessonAudioSource; onSegment: (index: number) => void; language?: LessonLanguage;
+}) {
   const endpoint = "endpoint" in source ? source.endpoint : null;
   const liveEnabled = "liveEnabled" in source && source.liveEnabled;
   const [state, setState] = useState<AudioState | null>(() => "demo" in source ? { status: "ready", track: source.demo } : null);
@@ -208,9 +211,12 @@ export function LessonAudio({ source, onSegment }: { source: LessonAudioSource; 
   return <div className="lesson-audio" role="group" aria-labelledby="lesson-audio-title" aria-busy={loading}>
     <div className="audio-header">
       <span className="audio-mark" aria-hidden="true"><AudioLines size={24} /></span>
-      <div><h2 id="lesson-audio-title">Listen to the lesson</h2><p>Bulbul narration · English &amp; Hindi</p></div>
+      <div><h2 id="lesson-audio-title">Listen to the lesson</h2>
+        <p>Bulbul narration · {language ? <span lang={language}>{lessonLanguages[language]}</span> : "English & Hindi"}</p>
+      </div>
     </div>
-    {state?.status === "ready" && <TrackPlayer track={state.track} onSegment={onSegment} storageKey={`scrollsensei:audio:${endpoint ?? "demo"}`}
+    {state?.status === "ready" && <TrackPlayer track={state.track} onSegment={onSegment}
+      storageKey={`scrollsensei:audio:${endpoint ?? (language ? state.track.url : "demo")}`}
       onRefresh={endpoint ? async () => {
         const next = await requestState(endpoint, AbortSignal.timeout(22_000));
         if (next.status !== "ready") throw new Error("Narration unavailable");

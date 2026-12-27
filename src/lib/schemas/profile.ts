@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { themes } from "@/config/themes";
 
-export const languages = { en: "English", hi: "Hindi", hinglish: "Hinglish" } as const;
-const languageSchema = z.enum(["en", "hi", "hinglish"]);
+import { lessonLanguageCodes, lessonLanguages } from "@/lib/lessons/languages";
+
+export const languages = { ...lessonLanguages, hinglish: "Hinglish" } as const;
+const languageSchema = z.enum([...lessonLanguageCodes, "hinglish"]);
 const themeSchema = z.enum(themes.map(({ id }) => id));
 
 export const nicknameSchema = z.string().trim().refine((nickname) => {
@@ -17,6 +19,7 @@ export const profilePreferencesSchema = z.strictObject({
 
 export const profileUpdateSchema = z.union([
   profilePreferencesSchema,
+  z.strictObject({ preferred_language: languageSchema }),
   z.strictObject({ selected_theme: themeSchema }),
 ]);
 

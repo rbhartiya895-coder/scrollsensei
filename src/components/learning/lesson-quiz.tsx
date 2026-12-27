@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { AnswerFeedback, LessonQuestion, LessonView } from "@/lib/lessons/contracts";
 
-function Question({ answerUrl, question, number, initialAnswer, onAnswered }: {
+function Question({ answerUrl, question, number, initialAnswer, onAnswered, language }: {
   answerUrl: string; question: LessonQuestion; number: number; initialAnswer?: AnswerFeedback;
-  onAnswered: (id: string) => void;
+  onAnswered: (id: string) => void; language?: string;
 }) {
   const [answer, setAnswer] = useState(initialAnswer);
   const [pending, setPending] = useState(false);
@@ -41,9 +41,9 @@ function Question({ answerUrl, question, number, initialAnswer, onAnswered }: {
     <p className="section-label">Question {number} · {question.difficulty}</p>
     <form onSubmit={submit} aria-busy={pending}>
       <fieldset disabled={pending || Boolean(answer)}>
-        <legend>{question.prompt}</legend>
-        {question.choices.map((choice, index) => <label key={choice}>
-          <input type="radio" name="choice" value={index} defaultChecked={initialAnswer?.selectedIndex === index} required /> {choice}
+        <legend lang={language}>{question.prompt}</legend>
+        {question.choices.map((choice, index) => <label key={index}>
+          <input type="radio" name="choice" value={index} defaultChecked={initialAnswer?.selectedIndex === index} required /> <span lang={language}>{choice}</span>
         </label>)}
       </fieldset>
       {!answer && <Button type="submit" variant="quiet" disabled={pending}>{pending ? "Checking…" : "Check answer"}</Button>}
@@ -51,15 +51,17 @@ function Question({ answerUrl, question, number, initialAnswer, onAnswered }: {
     {error && <p role="alert">{error}</p>}
     {answer && <div className="lesson-answer quiz-feedback" role="status"
       data-celebrate={!initialAnswer && answer.correctIndex === answer.selectedIndex}>
-      <strong>{answer.correctIndex === answer.selectedIndex ? "Correct" : `Correct answer: ${question.choices[answer.correctIndex]}`}</strong>
+      <strong>{answer.correctIndex === answer.selectedIndex ? "Correct" : <>
+        Correct answer: <span lang={language}>{question.choices[answer.correctIndex]}</span>
+      </>}</strong>
       {!initialAnswer && answer.correctIndex === answer.selectedIndex && <Sparkles className="quiz-sparkles" size={24} aria-hidden="true" />}
       <p>{answer.explanation}</p>
     </div>}
   </Card>;
 }
 
-export function LessonQuiz({ lesson, answers, answerUrl = `/api/lessons/${lesson.id}/answer` }: {
-  lesson: LessonView; answers: Record<string, AnswerFeedback>; answerUrl?: string;
+export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lessons/${lesson.id}/answer` }: {
+  lesson: LessonView; answers: Record<string, AnswerFeedback>; answerUrl?: string; language?: string;
 }) {
   const [answered, setAnswered] = useState(() => new Set(Object.keys(answers)));
   return <section className="lesson-quiz" aria-labelledby="practice-title">
@@ -72,6 +74,6 @@ export function LessonQuiz({ lesson, answers, answerUrl = `/api/lessons/${lesson
       </div>
     </div>
     {lesson.questions.map((question, index) => <Question key={question.id} answerUrl={answerUrl} question={question}
-      number={index + 1} initialAnswer={answers[question.id]} onAnswered={(id) => setAnswered((current) => new Set(current).add(id))} />)}
+      number={index + 1} language={language} initialAnswer={answers[question.id]} onAnswered={(id) => setAnswered((current) => new Set(current).add(id))} />)}
   </section>;
 }
