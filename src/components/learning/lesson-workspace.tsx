@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { BookOpen, Headphones, Languages, Shapes } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useProfile } from "@/components/profile/profile-provider";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,9 @@ import type { SavedVoiceNote } from "@/lib/lessons/voice-contracts";
 import type { LessonAudioSource } from "./lesson-audio";
 import { DemoVoicePractice, VoicePractice, type VoiceExample } from "./voice-practice";
 import { LessonQuiz } from "./lesson-quiz";
-import { LessonReading } from "./lesson-reading";
+import { LessonReading, type LearningMode } from "./lesson-reading";
+
+const learningModes = { Read: BookOpen, Visual: Shapes, Listen: Headphones } satisfies Record<LearningMode, typeof BookOpen>;
 
 type Language = LessonLanguage | "original";
 type TranslationResult = { language: LessonLanguage; lesson: LessonView | null; error?: string };
@@ -26,6 +28,7 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
 }) {
   const profile = useProfile();
   const preferred = profile.state.status === "ready" ? profile.state.profile.preferred_language : "hinglish";
+  const [mode, setMode] = useState<LearningMode>("Read");
   const [language, setLanguage] = useState<Language>(demo || preferred === "hinglish" ? "original" : preferred);
   const [remote, setRemote] = useState<TranslationResult | null>(null);
   const [making, setMaking] = useState(false);
@@ -116,8 +119,15 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
         {saveMessage && <p>{saveMessage}</p>}
       </div>
     </section>
+    <div className="learning-modes" role="group" aria-label="Learning mode">
+      {(Object.keys(learningModes) as LearningMode[]).map((item) => {
+        const Icon = learningModes[item];
+        return <Button key={item} type="button" variant={mode === item ? "raised" : "quiet"}
+          aria-pressed={mode === item} onClick={() => setMode(item)}><Icon size={19} aria-hidden="true" />{item}</Button>;
+      })}
+    </div>
     <div key={shownLanguage ?? "original"} className="lesson-language-content">
-      <LessonReading lesson={lesson} audio={audio} language={shownLanguage} />
+      <LessonReading lesson={lesson} audio={audio} language={shownLanguage} mode={mode} />
     </div>
     {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
       language={shownLanguage ?? "en"} liveEnabled={liveEnabled} {...note} />}

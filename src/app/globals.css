@@ -812,6 +812,81 @@ textarea:focus-visible,
   min-width: 0;
 }
 
+.learning-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.lesson-visual,
+.concept-map,
+.concept-breakdown {
+  display: grid;
+  min-width: 0;
+  gap: 0.75rem;
+}
+
+.lesson-visual h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.concept-topic {
+  justify-self: center;
+  padding: 0.6rem 1.1rem;
+  border: 3px solid var(--border);
+  border-radius: 0.65rem;
+  background: var(--tint-accent);
+  font-weight: 850;
+  text-align: center;
+}
+
+.concept-connector {
+  justify-self: center;
+}
+
+.lesson-reading .concept-branches {
+  display: grid;
+  gap: 0.6rem;
+  list-style: none;
+  padding: 0;
+}
+
+.concept-branches li,
+.concept-card,
+.concept-application {
+  border: 2px solid var(--border);
+  border-radius: 0.65rem;
+  padding: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.concept-branches li {
+  border-inline-start-width: 6px;
+  background: var(--tint-accent);
+}
+
+.concept-card summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.concept-card p {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 45rem) {
+  .lesson-reading .concept-branches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .concept-branches li {
+    border-inline-start-width: 2px;
+    border-block-start-width: 6px;
+  }
+}
+
 .lesson-voice,
 .voice-practice,
 .voice-form {

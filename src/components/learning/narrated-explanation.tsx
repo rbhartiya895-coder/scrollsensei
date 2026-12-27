@@ -5,13 +5,13 @@ import type { VisibleLesson } from "@/lib/lessons/contracts";
 import type { LessonLanguage } from "@/lib/lessons/languages";
 import { LessonAudio, type LessonAudioSource } from "./lesson-audio";
 
-export function NarratedExplanation({ narration, source, language }: {
-  narration: VisibleLesson["narration"]; source?: LessonAudioSource; language?: LessonLanguage;
+export function NarratedExplanation({ narration, source, language, listening }: {
+  narration: VisibleLesson["narration"]; source?: LessonAudioSource; language?: LessonLanguage; listening: boolean;
 }) {
   const [active, setActive] = useState<number | null>(null);
   return <>
     {source ? <LessonAudio source={source} onSegment={setActive} language={language} /> :
-      <p className="lesson-audio-status">Prerecorded narration is available in Tamil and in the original lesson.</p>}
+      listening && <p className="lesson-audio-status">Narration is unavailable for this language.</p>}
     <section aria-labelledby="explanation-title">
       <h2 id="explanation-title">{language ? "Lesson explanation" : "Bilingual explanation"}</h2>
       {narration.map(({ language, text }, index) => <p className="narration-segment" lang={language} key={index}
