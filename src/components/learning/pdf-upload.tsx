@@ -130,10 +130,15 @@ function PdfUploadForm({ onDocumentReady, liveEnabled }: {
       setView({ status: "error", message: "The PDF must be 4 MiB or smaller." });
       return;
     }
-    const query = new URLSearchParams({ language: String(form.get("language")), name: pdf.name.slice(0, 160) });
+    const query = new URLSearchParams({ language: String(form.get("language")) });
     setView({ status: "busy", message: "Uploading your PDF…" });
     void run((signal) => requestJob(`/api/documents?${query}`, signal, {
-      method: "POST", headers: { "content-type": "application/pdf" }, body: pdf,
+      method: "POST",
+      headers: {
+        "content-type": "application/pdf",
+        "x-scrollsensei-filename": encodeURIComponent(Array.from(pdf.name).slice(0, 160).join("")),
+      },
+      body: pdf,
     }));
   }
 

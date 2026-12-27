@@ -52,6 +52,7 @@ export async function startPdfJob(ownerId: string, pdf: Uint8Array<ArrayBuffer>,
   const id = reservation.job_id;
   if (!reservation.is_new) return getPdfJob(ownerId, id);
 
+  const originalSaved = store.saveOriginal(id, pdf).catch(() => false);
   let changes: Partial<DocumentRow>;
   try {
     const providerId = await submitDocumentParse(pdf, language, id);
@@ -62,9 +63,8 @@ export async function startPdfJob(ownerId: string, pdf: Uint8Array<ArrayBuffer>,
   } catch (error) {
     changes = failed(submissionFailure(error));
   }
-  const originalSaved = await store.saveOriginal(id, pdf).catch(() => false);
   const updated = await store.update(id, "submitting", {
-    ...changes, original_name: originalName, original_saved: originalSaved,
+    ...changes, original_name: originalName, original_saved: await originalSaved,
   });
   return updated ? publicJob(updated) : getPdfJob(ownerId, id);
 }

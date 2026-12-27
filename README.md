@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Sprint A adds multilingual lessons and voice features. Sprint B adds permanent accounts, mandatory onboarding, and cross-device progress.
+- **Development status** — Sprint C adds the personal library, visual learning, and localized demo narration. Sprint B provides permanent accounts and onboarding.
 
 ## MVP architecture
 
@@ -121,7 +121,7 @@ Set these in the Vercel project's **Production** environment. Use a separate con
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Cloudflare Turnstile widget site key for the canonical hostname | Public |
 | `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
 | `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
-| `ENABLE_LIVE_AI` | Keep `false` for Sprint B. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
+| `ENABLE_LIVE_AI` | Keep `false` in production. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
 | `ENABLE_GOOGLE_AUTH` | Optional. Set `true` after enabling Google in Supabase Auth. Defaults to disabled. | Server only |
 | `BULBUL_MODEL` (optional) | Defaults to `bulbul:v4-flash`. Set to `bulbul:v3` for fallback on new tracks | Server only |
 
@@ -130,7 +130,7 @@ The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the 
 ### First deployment
 
 1. Select a personal Hobby project, import the repository with the **Next.js** preset, and use the repository root and `main` as the production branch. The repository pins Node.js 24 and enables Fluid Compute. Choose a project region near the Supabase database. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Fluid Compute](https://vercel.com/docs/fluid-compute)
-2. On an empty database, apply migrations 001–007 in order. For the existing production project, verify the schema and migration ledger first. Migrations 001–004 predate its ledger entries, and 005–006 were recorded for Sprint A. Apply only [007 profile onboarding](supabase/migrations/202612250007_profile_onboarding.sql) after approval. Configure Supabase Auth as described in [Sprint B configuration](#sprint-b-configuration).
+2. On an empty database, apply migrations 001–008 in order. For the existing production project, verify the schema and migration ledger first. Migrations 001–004 predate its ledger entries. Verify 005–007 before applying [008 personal library](supabase/migrations/202612250008_personal_library.sql). Configure Supabase Auth as described in [Sprint B configuration](#sprint-b-configuration).
 3. Create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) widget for the canonical hostname. Enable **Turnstile** under Supabase **Authentication → Bot and Abuse Protection** and enter the widget's secret there. Enter its site key in Vercel. Set an appropriate anonymous signup IP limit in **Authentication → Rate Limits**. Supabase's default is 30 anonymous signups per hour per IP. Verify that a new guest can complete the challenge and that a direct signup without a CAPTCHA token is rejected before enabling paid requests. Share the same origin between the browser, the widget and the app configuration. [Supabase CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha) · [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 4. Set the environment variables above, then deploy once the reviewed changes are on `main`. If a Preview URL also needs interactive demo grading, set `NEXT_PUBLIC_APP_URL` for that environment to the exact Preview alias you intend to open. The app rejects write requests from other aliases. Rebuild after changing public variables.
 5. Open `/demo` in a new browser session, switch languages, play a bundled recording, and answer a question. Keep production on `ENABLE_LIVE_AI=false`. Use an isolated environment with its own limits, service credentials, and CAPTCHA configuration for paid end-to-end testing.
@@ -169,7 +169,17 @@ The Themes dialog saves unlocked selections to the guest profile after onboardin
 
 Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [server-side authentication](https://supabase.com/docs/guides/auth/server-side), and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
+## Sprint C
+
+- **Library.** Open **Library** for the most recent 100 PDF jobs and 100 completed lessons. The library shows extraction status, links to associated lessons, and reports reading completion and submitted quiz answers. New uploads save a private PDF copy when storage is available. Older jobs retain their extracted text and have no original download unless a copy was saved. Original downloads expire after two minutes.
+- **Learning modes.** Select **Read**, **Visual**, or **Listen** on the demo and saved lessons. Visual mode uses the same validated Sarvam 105B takeaways, explanation, and practical action as the written lesson. The concept map and expandable cards need no additional AI request. Voice Recall, Voice Notes, and quiz grading remain available below the lesson.
+- **Narration.** The demo bundles Bulbul v4 Flash audio for English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, and Odia, plus the original bilingual track. Changing language switches the available audio. Personal narration reuses the private cache scoped by owner, lesson, language, and source. Generating or translating new personal lessons, processing new PDFs, and generating narration remain paused in production.
+- **Development generation.** Run `node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/generate-localized-demo.ts --generate-demo [language ...]` in the authorized development environment. This makes live Bulbul requests only for missing tracks. Production serves bundled assets without API calls. [Supported Bulbul languages](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/how-to/set-the-language)
+- **Verification.** Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Run the seven permission suites on an isolated database, including the [personal library suite](supabase/tests/personal_library_permissions.sql).
+
 ## Sprint B configuration
+
+Sprint B verified hosted sign-in and email verification, profile creation, guest signup, owner isolation, and the responsive authentication layouts. The remaining hosted auth checks, including password recovery, fresh-account onboarding, guest conversion, and broader cross-device persistence, are deferred to Sprint F. Google sign-in and live AI are disabled. [Production app](https://scrollsensei.vercel.app)
 
 Keep `ENABLE_LIVE_AI=false`. Use an isolated Supabase environment for auth QA so test users and mail do not affect production.
 

@@ -36,7 +36,16 @@ export async function uploadPdf(request: Request) {
     const url = new URL(request.url);
     const language = url.searchParams.get("language");
     if (!isDocumentLanguage(language)) return json({ message: "Choose a supported document language." }, 400);
-    const name = (url.searchParams.get("name") ?? "").replace(/[\p{Cc}\p{Cf}/\\]/gu, "").trim().slice(0, 160);
+    const encodedName = request.headers.get("x-scrollsensei-filename") ?? "";
+    let name = "";
+    if (encodedName.length <= 2_000) {
+      try {
+        const decoded = decodeURIComponent(encodedName).replace(/[\p{Cc}\p{Cf}/\\]/gu, "").trim();
+        name = Array.from(decoded).slice(0, 160).join("");
+      } catch {
+        // An invalid optional filename does not block PDF extraction.
+      }
+    }
     const job = await startPdfJob(ownerId, await readPdfUpload(request), language, name || null);
     return json(job, job.status === "processing" ? 202 : 200);
   });
