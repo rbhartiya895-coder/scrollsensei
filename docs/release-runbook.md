@@ -61,3 +61,21 @@ Turn on `ENABLE_LIVE_AI` first, run one upload, lesson and narration, and check 
 ## Rehearsal evidence
 
 On isolated PGlite, a database at 012 with two players was upgraded through 013-016. Every preflight sign changed as expected and both profiles were unchanged. The preflight also detected the withdrawn 015 when it was applied on purpose. All 14 SQL suites pass. Hosted Supabase has not been used.
+
+## Signed-in test evidence, 28 December 2026
+
+Production build of `design/claude-polish` on localhost, connected to the hosted `scrollsensei-test` project with live AI off. Two synthetic accounts, created as already confirmed. Lessons were test data inserted directly, not generated.
+
+| Area | Result |
+| --- | --- |
+| Password sign-in, wrong password, onboarding gate, sign-out | Pass |
+| Profile, theme, Elo and streak after reload and on a new device | Pass |
+| Perfect Blitz: 0 to 190 Elo, D-Rank promotion, no reward on reload | Pass |
+| Theme locks at D-Rank, Ink Manga saves, locked System refused by the database | Pass |
+| Two-account duel: +60 and +15, rank bar for both on reopen, no second award | Pass |
+| Practice 5 of 5, no Elo, one daily credit, chapter then closed to Blitz | Pass |
+| Another player or a signed-out visitor using a lesson, its Blitz or audio | Refused |
+| Changing Elo or another profile, reading private tables, calling server functions from a browser | Refused |
+| PDF upload, lesson, search and recall review with live AI off | Paused |
+
+Not tested yet: guest sign-in and upgrade, email sign-up and recovery, Turnstile, Google sign-in, Sarvam features, Safari, Firefox and physical phones.
