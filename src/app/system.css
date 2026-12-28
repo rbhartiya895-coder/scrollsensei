@@ -292,7 +292,7 @@ fieldset:disabled .answer-tile, .answer-tile:disabled { cursor: default; }
 .takeaway-card[aria-pressed="true"] .takeaway-stamp { border-style: solid; background: var(--correct); color: #06140d; }
 .xp-toast { position: absolute; inset: 0.25rem 0.75rem auto auto; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--brand-accent); color: var(--on-brand); font-family: var(--heading-font); font-weight: 800; opacity: 0; pointer-events: none; }
 @media (min-width: 45rem) { .lesson-reading .takeaway-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } .takeaway-card { flex-direction: column; align-items: flex-start; } }
-.learning-modes .ui-button[aria-pressed="true"] { background: var(--primary); color: var(--on-primary); }
+.learning-modes .ui-button[aria-pressed="true"], .audio-controls .ui-button.audio-play { background: var(--primary); color: var(--on-primary); }
 
 /* Rank-up alert and Flex Card -------------------------------------------- */
 .promotion {
