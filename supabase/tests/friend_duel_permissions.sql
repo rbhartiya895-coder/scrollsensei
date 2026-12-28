@@ -69,6 +69,19 @@ begin
   perform public.play_friend_duel(host_id,duel,'status',null,null);
   if saved_elo<>985 or (select elo from public.profiles where id=host_id)<>985
     or (select elo from public.profiles where id=guest_id)<>315 then raise exception 'Duplicate reward'; end if;
+  update public.lessons set source_hash=repeat('d',64) where id=lesson;
+  duel:=public.create_friend_duel(host_id,lesson,true);
+  update public.friend_duels set expires_at=clock_timestamp()-interval '1 second' where id=duel;
+  if public.play_friend_duel(guest_id,duel,'accept',null,null)->>'state' is distinct from 'expired' then
+    raise exception 'Expired invitation accepted'; end if;
+  update public.lessons set source_hash=repeat('c',64) where id=lesson;
+  duel:=public.create_friend_duel(host_id,lesson,true);
+  perform public.play_friend_duel(guest_id,duel,'accept',null,null);
+  perform public.play_friend_duel(host_id,duel,'start',null,null);
+  update public.duel_players set deadline=clock_timestamp()-interval '1 second'
+    where duel_players.duel=(select id from public.friend_duels where source_hash=repeat('c',64) and host=host_id) and player=host_id;
+  view:=public.play_friend_duel(host_id,duel,'answer',0,0);
+  if view->>'state' is distinct from 'submitted' or view ? 'score' then raise exception 'Late answer or premature score'; end if;
 end;
 $$;
 rollback;

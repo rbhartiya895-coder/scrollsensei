@@ -5,7 +5,7 @@
 Sarvam Year-End Hackathon 2026
 
 - **Track** — Read More Books
-- **Development status** — Sprint D adds Chapter Blitz, Elo rewards, and IST daily progression. Remaining hosted Sprint B auth checks are deferred to Sprint F.
+- **Development status** — Sprint E adds asynchronous friend duels, Flex Card export, motion and recorded-segment captions. Remaining hosted Sprint B auth checks are deferred to Sprint F.
 
 ## MVP architecture
 
@@ -110,11 +110,11 @@ Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with
 - Use Supabase Auth for permanent and guest sessions. Preserve Turnstile, public demo access, and owner-scoped learning data.
 - Require nickname, lesson language, and an avatar before permanent users can use protected routes. Check completion on the server for page requests and APIs. Profile and Auth setup are documented in [Sprint B configuration](README.md#sprint-b-configuration).
 - Upgrade an active guest through Supabase email linking so the account retains its owner ID. Do not transfer or merge data across existing owners.
-- Verify production migration history before applying a new migration. Baseline migrations 001–004 were applied before the production ledger was populated. The production ledger contains 005–008 before Sprint D. Apply 009, 010, and 011 in order before the Sprint D app deploy. Keep PDF copies and personal narration in private, owner-scoped storage.
+- Verify production migration history before applying a new migration. Baseline migrations 001–004 were applied before the production ledger was populated. The production ledger contains 005–008 before Sprint D. Migration 012 follows 011 and adds friend duels. Verify the ledger before application. Keep PDF copies and personal narration in private, owner-scoped storage.
 
 ### Milestone workflow
 
-- Implement only the approved milestone. Sprint D covers Chapter Blitz, Elo and ranks, daily progression, and verification. Friend duels and Flex Cards are reserved for Sprint E.
+- Implement only the approved milestone. Sprint E covers friend duels, Flex Cards, motion, narration captions and verification. Stop after deployment for hands-on review before Sprint F.
 - Run applicable verification tests after changes and report modifications, test results, and blockers.
 - Do not commit, push, or deploy without permission.
 
@@ -127,3 +127,5 @@ Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with
 ## Sprint E product rules
 
 A Giant Slayer winner defeats a player whose Elo was at least 300 points higher when the challenge was accepted. Snapshot both players' Elo at acceptance. Award 85 Elo in place of the normal 60. A tie earns zero Elo for either player and cannot qualify. The loser earns 15 Elo when both players submitted at least one answer. Empty rounds earn no rewards. Invitations expire after 48 hours. Each player may participate once per source, and previously revealed practice or Blitz questions are ineligible.
+
+Captions use actual playback time and saved segment boundaries. Word-level alignment is unavailable. Keep this limitation explicit. Flex Cards include only nickname, rank and saved results. Native sharing always requires a user gesture. The first Sprint E visual pass awaits user review. See README.md for verified coverage and remaining device checks.
