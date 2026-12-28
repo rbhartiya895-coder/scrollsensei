@@ -1,0 +1,55 @@
+# ScrollSensei shared handoff
+
+## Worktrees and ownership
+
+| Owner | Directory under C:/Users/Rishabh/Documents | Branch |
+| --- | --- | --- |
+| Claude | scrollsensei-ui | design/claude-polish |
+| Codex | scrollsensei-functional | feature/codex-integrations |
+
+Both branches start from verified main `3d9644f9a44d8cfe397e0a38bddc1db8327471be`. Each agent commits and pushes its own branch. Claude owns UI, motion, styling, responsive design and UX. Codex owns backend behavior, APIs, Sarvam, migrations, security, tests, integration and releases. Align on component props, events, shared types and API contracts before editing across that boundary. Codex alone integrates reviewed changes into main after regression checks and handles production. Communicate blockers, required decisions and milestone completions.
+
+## Architecture and shipped features
+
+Next.js App Router, TypeScript, React and Tailwind/CSS on Vercel. Supabase handles guest and permanent auth, profiles, owner-scoped PostgreSQL and private PDF/audio storage. Turnstile guards guest signup. Server routes and SQL functions validate and enforce ownership, deadlines and atomic rewards. Sarvam calls live in `src/lib/sarvam` and their server-side feature modules.
+
+Sprint E is live with mandatory onboarding, private PDF/lesson library, multilingual Read/Visual/Listen lessons, practice, timed Blitz, Elo and ranks, IST streaks and shields, asynchronous friend duels, Flex Card PNG export and segment captions. The public demo bundles eleven localized language tracks plus the original bilingual track. New paid generation is paused in production.
+
+## Local setup
+
+Use Node.js 24.x and run these in each worktree. Set `NEXT_PUBLIC_APP_URL` to the exact browser origin for that worktree.
+
+```powershell
+npm ci
+Copy-Item .env.example .env.local
+npm run dev -- --port 3000  # Use 3001 for a simultaneous second server
+```
+
+The public demo can run without private credentials. Auth and persistence QA use a separate Supabase project. See [environment template](.env.example) and [README](README.md) for configuration.
+
+- Public: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
+- Server only: `SUPABASE_SERVICE_ROLE_KEY`, `SARVAM_API_KEY`, `ENABLE_LIVE_AI`, `ENABLE_GOOGLE_AUTH`, optional `BULBUL_MODEL`. Keep production `ENABLE_LIVE_AI=false` and Google sign-in disabled until configured. The Turnstile secret stays in Supabase Auth. Each worktree has its own ignored environment file.
+
+## Production and verification
+
+[Production app](https://scrollsensei.vercel.app) serves [Sprint E 3d9644f](https://github.com/rbhartiya895-coder/scrollsensei/commit/3d9644f9a44d8cfe397e0a38bddc1db8327471be). Supabase project `crdxdpdhxcgjpujlortk` has ledger entries `202612250005`–`202612250012`. In order, they cover lesson languages and AI, voice notes, onboarding, library, Blitz, Elo, daily progress and duels. The schema already has 001–004, which predate the ledger. Apply 001–012 to a fresh isolated database. Verify the production ledger and schema before applying any new migration.
+
+Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, and the SQL suites in `supabase/tests` on the migrated test database. Sprint E passed 24 automated tests and 11 SQL suites, with permission suites also checked in production using rollback. Verify desktop/mobile, keyboard and reduced motion, auth/ownership, demo audio and progression on affected changes. Review branch diffs against `origin/main` after `git fetch origin`. Codex integrates reviewed changes, runs regression checks, applies verified migrations in order and pushes the approved integration commit to `main` for Vercel. Confirm the canonical deployment SHA, the AI flag and hosted smoke tests. Paid checks require an isolated environment and explicit usage limits.
+
+Deferred: hosted recovery and fresh-account onboarding, guest conversion, broader cross-device persistence, full two-real-account duel UI, and device-native share sheets. Caption timing uses saved segments. Word alignment is unavailable in current recordings. New paid PDF, lesson and audio processing are off on production. Sprint E QA fixtures were removed.
+
+## Sarvam eligibility and access
+
+The official hackathon page lists **eleven** named categories. Eligible features must actually use the product in public project code. Its FAQ also says Beta Testers access is emailed. Product category, published API availability and this project's entitlement are separate checks. [Official product list and scoring](https://www.sarvam.ai/year-end-hackathon#points) · [Official FAQ](https://www.sarvam.ai/year-end-hackathon/faq)
+
+The project reported seven integrations. Repo evidence maps to six organizer categories: **Document AI** for PDF parsing, **Sarvam 105B** for lessons and recall feedback, **Bulbul** for narration, **Mayura / Sarvam Translate** for lesson translation, **Saaras** for recall transcription, and **Dictate** for editable voice notes. Check the seventh reported entry against the submission record. The organizer groups Mayura and Sarvam Translate, groups dubbing and voice cloning under Content Studio, and lists Token Factory separately from Sarvam 105B. A 105B call alone cannot establish separate Token Factory usage for this audit. See [Sarvam adapters](src/lib/sarvam) and [Sprint A feature evidence](README.md#sprint-a).
+
+| Remaining category | Documented access and practical use |
+| --- | --- |
+| Token Factory | Sarvam-key access is documented for serverless EmbeddingGemma 2. A private semantic search for saved chapters would add a distinct library capability. Confirm that this model qualifies under the organizer's Token Factory category and test relevance across lesson languages. [Embeddings API](https://docs.sarvam.ai/api/token-factory/embeddings-api) |
+| Sarvam Prism | The documented Decisions API accepts a Sarvam key. Use calibrated recall diagnosis to choose a targeted review exercise, with an abstention path and no effect on grades or Elo. Validate against the existing 105B feedback for added learning value. [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) |
+| Content Studio | The documented asynchronous Dubbing API uses a subscription key. Localize an original reading walkthrough that already has speaker audio. Confirm beta access and media rights. Dubbing and voice cloning share this category. [Dubbing API](https://docs.sarvam.ai/api-reference/creative-agents-dubbing/create-dub) |
+| Voice Agents | Samvaad API access is documented as on request. An opt-in telephone reading coach could serve learners without reliable browser access. Defer pending a real access need, entitlement, telephony consent and cost controls. [Voice Agents](https://docs.sarvam.ai/voice-agents/overview) |
+| Cowork | The workspace product supports agents, skills and connectors. Public Cowork app invocation from ScrollSensei is unverified. A reader-triggered book club briefing using explicitly selected notes could be useful if approved workspace access and a supported code path exist. Confirm eligibility with organizers before treating Managed Agents as Cowork. [Cowork use cases](https://docs.sarvam.ai/cowork/use-cases/overview) · [Managed Agents distinction](https://docs.sarvam.ai/managed-agents/cli/commands) |
+
+The API review used documentation only. Account entitlements and candidate outcomes remain untested. Document layout translation belongs to the existing Document AI family in the organizer list. A new integration needs a distinct user benefit, documented access and representative verification before reporting it.
