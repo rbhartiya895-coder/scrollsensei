@@ -16,6 +16,10 @@ export function NarratedExplanation({ narration, source, language, listening, ch
       listening && <p className="lesson-audio-status" role="status">
         {checkingAudio ? "Checking for saved narration…" : "Narration is unavailable for this language."}
       </p>}
+    {listening && source && active !== null && active >= 0 && narration[active] && <section className="narration-caption" aria-label="Current spoken segment" aria-live="off">
+      <p key={active} data-active="true" lang={narration[active].language}>{narration[active].text}</p>
+      <small>Captions follow recorded segments.</small>
+    </section>}
     <section aria-labelledby="explanation-title">
       <h2 id="explanation-title">{language ? "Lesson explanation" : "Bilingual explanation"}</h2>
       {narration.map(({ language, text }, index) => <p className="narration-segment" lang={language} key={index}
