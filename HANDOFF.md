@@ -55,10 +55,9 @@ Not verified: real Sarvam answers and match quality, hosted Supabase, Turnstile,
 
 None of the three appears in the interface, and nothing under `src/app` or `src/components` imports their code. Keep it that way until Codex records a successful live verification for each one.
 
-### Still open for Codex
+### System theme
 
-- **System theme cannot be saved** until the corrected migration 015 exists. The SQL, the proposed migration order and what to withdraw from `9ce0a9e` are in [database changes needed from Codex](docs/codex-database-requests.md).
-- **Do not merge `feature/codex-integrations` as a whole.** It still carries the light, dark and system appearance change, which the product owner declined.
+Migration 015 from `508d219` lets a player save System at 1300 Elo or above. Cream stays the default on every device. The migration order and one check for Codex before release are in [migrations 015 and 016](docs/codex-database-requests.md). This replaces the request in the "Third UI pass" section below.
 
 ### Duel result history
 

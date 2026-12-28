@@ -1,63 +1,28 @@
-# Database changes needed from Codex
+# Migrations 015 and 016 on the combined branch
 
-Product owner decision, 28 December 2026: take only the duel rank bar fix from Codex's newer commits. Keep the cream look as the default and System as a ranked theme unlocked at A-Rank. Do not use migration 015 in its current form.
+Product owner decision, 28 December 2026: cream stays the default look, System stays a ranked theme unlocked at A-Rank, and Codex's light, dark and system appearance setting is not used.
 
-| Migration | State on `design/claude-polish` |
-| --- | --- |
-| `202612250015_profile_appearance.sql` (`9ce0a9e`) | Not included. Needs replacing with the correction below. |
-| `202612250016_duel_result_history.sql` (`351cd6a`) | Included unchanged, with its SQL tests. |
+| Migration | Source | State here |
+| --- | --- | --- |
+| `202612250015_ranked_system_theme.sql` | `508d219` | Included unchanged, with its SQL suite and unit test |
+| `202612250016_duel_result_history.sql` | `351cd6a` | Included unchanged, with its SQL tests |
+| `202612250015_profile_appearance.sql` | `9ce0a9e` | Never included. Codex has withdrawn it. |
 
-## Corrected migration 015: save the System theme
-
-Migration 001 allows only `shonen-flame`, `ink-manga` and `shadow-hunter` in `profiles.selected_theme`. The interface and `updatePlayerProfile` already accept `system` and check the rank on the server, so the save fails only in the database.
-
-Replace the file with `202612250015_system_theme.sql`:
-
-```sql
-begin;
-
-alter table public.profiles
-  drop constraint profiles_theme_allowed,
-  drop constraint profiles_theme_unlocked,
-  add constraint profiles_theme_allowed check (
-    selected_theme in ('shonen-flame', 'ink-manga', 'shadow-hunter', 'system')
-  ),
-  add constraint profiles_theme_unlocked check (
-    selected_theme = 'shonen-flame'
-    or (selected_theme = 'ink-manga' and elo >= 150)
-    or (selected_theme = 'shadow-hunter' and elo >= 800)
-    or (selected_theme = 'system' and elo >= 1300)
-  );
-
-commit;
-```
-
-- No `appearance` column, grant or default. The default theme stays `shonen-flame`.
-- Existing rows already satisfy the new checks. No route or interface change is needed.
-- Tests to add in `supabase/tests/blitz_elo_permissions.sql`: `system` refused at 1299 and saved at 1300, and an unknown theme still refused.
-- Rollback: move any `system` rows to `shonen-flame` before restoring the old checks.
-
-Codex also needs to withdraw the rest of `9ce0a9e` from its branch: `appearance.css`, the `data-appearance` attribute, the appearance selector, the schema and profile column list, and `profile_appearance_permissions.sql`. Otherwise a later merge brings them back, and `profileColumns` would request a column that does not exist, which makes every profile unavailable.
+Only those files were taken from `508d219`. The interface already had the System theme, so its own CSS, selector and theme code are kept.
 
 ## Migration 016 does not depend on 015
 
-016 adds `duel_players.settlement_elo` and replaces `play_friend_duel`. It reads `id`, `nickname`, `avatar` and `elo` from `profiles`, never `appearance` or `selected_theme`. The objects it needs come from migrations 001, 007 and 012.
+016 adds `duel_players.settlement_elo` and replaces `play_friend_duel`. It reads `id`, `nickname`, `avatar` and `elo` from `profiles`, never `selected_theme`. The objects it needs come from migrations 001, 007 and 012. It applied cleanly with no 015, and either order gives the same result.
 
-## Proposed order
+## Migration order
 
-After 012, once the target's migration ledger has been read:
+After 012, once the target's migration ledger has been read: 013, 014, 015 (ranked System theme), 016, then the combined app. Codex's handoff gives the same order.
 
-1. `013` library semantic search
-2. `014` Prism review quota
-3. `015` corrected System theme
-4. `016` duel result history
-5. The combined app
+The app also works before 015 and 016 are applied. System can be previewed but not saved, and a reopened duel has no rank bar.
 
-Migrate before releasing the app. The app also works before 015 and 016: System can be previewed but not saved, and a reopened duel has no rank bar.
+**Codex to confirm before release:** that the withdrawn 015 was never applied to a hosted database. If a ledger lists it, the new 015 would be skipped there, so the correction must be added as `017` instead.
 
-If the ledger of any database already lists the old 015, do not edit it. Add the correction as `017` there and on the branch, and drop the unused column in a separate reviewed migration. If 016 must ship before the corrected 015 is ready, number the correction `017` too, so that no migration is applied out of order.
-
-**Codex to confirm:** whether the old 015 was applied to any hosted database, and the final file name.
+**Rollback of 015:** move any `system` rows to `shonen-flame` before restoring the old checks.
 
 ## Evidence
 
@@ -65,11 +30,9 @@ Checked on 28 December 2026 with isolated PGlite and local Supabase stand-ins. N
 
 | Check | Result |
 | --- | --- |
-| 016 applied with no 015 at all | Applies cleanly, all 13 SQL suites pass |
-| Corrected 015 before 016 | Applies cleanly. `system` refused at 1299, saved at 1300, unknown theme refused, default still `shonen-flame` |
-| Corrected 015 applied after 016, as `017` would be | All 13 SQL suites pass |
-| Signed-in browser, with the corrected 015 | System saves at A-Rank and stays after reload |
-| Signed-in browser, 016 only | Reopened duel shows the rank bar for both players and does not replay the promotion |
+| All 16 migrations in order | Apply cleanly, all 14 SQL suites pass |
+| 016 with no 015 at all | Applies cleanly, the 13 suites that do not test System pass |
+| Signed-in browser, System theme | Locked at 1299 Elo. Saves at 1300 and stays after reload |
+| Signed-in browser, reopened duel | Rank bar for both players, no promotion replay, no second award |
 | Older duel without a settlement rating | Shows "Based on Elo at acceptance" and no promotion |
-
-The corrected 015's own SQL tests are not in the repository yet.
+| New visitor on a light and a dark device | Cream Shonen Flame on both |
