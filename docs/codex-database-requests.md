@@ -4,6 +4,14 @@ Two issues found during the combined-branch review come from the database, not t
 
 Both drafts were run on isolated PGlite after migrations 001 to 014. See [Evidence](#evidence).
 
+## Status after Codex commit 7ccca47
+
+Codex pushed migrations 015 and 016 while this review was running. They were read but are not merged here.
+
+- **Request 2 is covered by migration 016.** It records the same value as `settlement_elo` and returns `previousElo`. Do not apply the draft below as well. Older duels return the acceptance Elo marked `acceptance`, which the interface must label or hide.
+- **Request 1 is still open.** Migration 015 adds a separate `light | dark | system` appearance, where `system` follows the device. The `system` theme here is a different thing: the dark look the product owner asked for as an unlock after Shadow Hunter. The integration handoff asks for it to be removed from the ranked themes. Keep it until the product owner decides.
+- **Default appearance.** Migration 015 defaults every player to `system`, so a device in dark mode would no longer show the original cream look. The product owner asked for that look to stay the default.
+
 ## 1. Save the System theme
 
 **Symptom.** A player at A-Rank (1300 Elo) can preview System, but saving it shows the normal save error and keeps the old theme.
