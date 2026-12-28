@@ -43,6 +43,7 @@ export async function playDuel(id:string,input:z.infer<typeof command>) {
 
 export type DuelView = {
   state:"invitation"|"waiting"|"accepted"|"active"|"submitted"|"completed"|"expired";
+  /** `opponent` is always the other player, whichever side is looking. */
   host:string; opponent:string|null; isHost:boolean; deadline?:string; serverTime?:string;
   prompt?:string; options?:string[]; position?:number; score?:number; otherScore?:number; award?:number;
   // Display fields play_friend_duel does not return yet. The room hides each one until it arrives.

@@ -95,8 +95,9 @@ export function DuelRoom({ id, play = playDuel, onRematch }: { id: string; play?
     heading.current?.focus({ preventScroll: status === "active" });
   }, [status, position, router]);
 
-  const me = view && (view.isHost ? view.host : view.opponent);
-  const rival = view && (view.isHost ? view.opponent : view.host);
+  // The server names the other player `opponent` for both sides, so the invited player's own name comes from their profile.
+  const me = view?.isHost ? view.host : player.status === "ready" ? player.profile.nickname : null;
+  const rival = view?.opponent;
   const myElo = view && (view.isHost ? view.hostElo : view.opponentElo);
   const rivalElo = view && (view.isHost ? view.opponentElo : view.hostElo);
   const done = status === "active" ? position + (picked === null ? 0 : 1) : status === "submitted" ? rounds : undefined;

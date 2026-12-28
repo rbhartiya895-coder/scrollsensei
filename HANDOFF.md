@@ -32,7 +32,7 @@ The public demo can run without private credentials. Auth and persistence QA use
 
 ## Codex integration on design/claude-polish
 
-Merges `feature/codex-integrations` at `1a8da1e` with no conflicts and adds the interface for its two features. No route, SQL or migration changed after the merge. Nothing is deployed and all three AI flags stay off.
+Merges `feature/codex-integrations` at `1a8da1e`, then the diagnostic checkpoint `d7c92ab`, with no conflicts and adds the interface for its two features. No route, SQL or migration changed after the merge. Nothing is deployed and all three AI flags stay off.
 
 | Feature | Where | Behaviour |
 | --- | --- | --- |
@@ -51,10 +51,20 @@ Merges `feature/codex-integrations` at `1a8da1e` with no conflicts and adds the 
 
 Not verified: real Sarvam answers and match quality, hosted Supabase, Turnstile, Safari, Firefox and physical phones.
 
+### Voice Agents, Content Studio and Cowork
+
+None of the three appears in the interface, and nothing under `src/app` or `src/components` imports their code. Keep it that way until Codex records a successful live verification for each one.
+
 ### Still open for Codex
 
-- **System theme cannot be saved.** Checked at 1500 Elo: `profiles_theme_allowed` refuses `system`. The migration it needs is described in the next section.
-- **`play_friend_duel` still returns no `previousElo`.** The evolution plays right after a live duel, but a reopened result has no rank bar.
+Exact SQL, tests and evidence are in [database changes needed from Codex](docs/codex-database-requests.md).
+
+- **System theme cannot be saved.** Two checks on `profiles.selected_theme` do not know the new theme.
+- **A reopened duel has no rank bar.** `play_friend_duel` does not return the Elo from before the award.
+
+### Fixed in the interface
+
+In a duel, the invited player saw the host's name on both sides. `play_friend_duel` returns the other player as `opponent` to both sides, and the page now reads it that way.
 
 ## Third UI pass on design/claude-polish: original theme, fox evolution
 
