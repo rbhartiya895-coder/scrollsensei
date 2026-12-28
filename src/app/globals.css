@@ -1812,3 +1812,43 @@ textarea:focus-visible,
 .daily-status svg, .achievement-list svg { flex-shrink: 0; }
 .achievement-list { display: grid; gap: 0.65rem; list-style: none; padding: 0; margin: 0; }
 .achievement-list p { margin: 0; }
+
+.ui-button { transition: transform 140ms ease, box-shadow 140ms ease, background-color 180ms ease; }
+.ui-button:active { transform: translate(2px, 2px) scale(0.98); box-shadow: 1px 1px 0 var(--ink); }
+.primary-nav [aria-current="page"] { animation: sensei-selection 220ms ease-out; }
+.motion-visible.lesson-question, .motion-visible.lesson-card, .motion-visible.profile-panel { animation: sensei-arrive 280ms ease-out both; }
+.mascot-stage .mascot { animation: sensei-idle 4s ease-in-out infinite; animation-play-state: paused; }
+.mascot-stage.motion-visible .mascot { animation-play-state: running; }
+.lesson-reading > section, .lesson-reading details[open] { animation: sensei-arrive 220ms ease-out; }
+.blitz-clock { border-radius: 12px; padding: 0.6rem; background: var(--accent); }
+.flex-card-controls { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 1rem 0; }
+.flex-card-controls p { flex-basis: 100%; }
+.narration-caption { border: 3px solid currentColor; border-radius: 16px; padding: 1rem; margin-block: 1rem; background: var(--surface); }
+.narration-caption p { margin: 0; }
+.narration-caption p[data-active="true"] { animation: sensei-arrive 180ms ease-out; }
+@keyframes sensei-idle { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@keyframes sensei-arrive { from { opacity: 0.55; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes sensei-selection { from { transform: scale(0.95); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .ui-button, .primary-nav [aria-current], .motion-visible, .mascot-stage .mascot,
+  .lesson-reading > section, .lesson-reading details[open], .narration-caption p[data-active] {
+    animation: none !important; transition: none !important;
+  }
+}
+
+@media (max-width: 38rem) {
+  .header-inner { grid-template-areas: "brand stats" "themes themes" "nav nav"; }
+  .primary-nav { justify-content: space-between; flex-wrap: wrap; }
+}
+.duel-room { display: grid; gap: 0.8rem; }
+.duel-introduction { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding: 1rem; border: 3px solid var(--border); border-radius: 16px; background: var(--tint-accent); }
+.duel-introduction strong { overflow-wrap: anywhere; }
+.duel-introduction strong:last-child { text-align: right; }
+.duel-room[data-phase="accepted"] .duel-introduction,
+.duel-room[data-phase="completed"] > h2,
+.blitz-reward > h3 { animation: sensei-selection 320ms ease-out; }
+.duel-room[data-phase="active"] > p[role="timer"] { font-size: 1.4rem; font-variant-numeric: tabular-nums; font-weight: 800; }
+.duel-room > h2:focus, .chapter-blitz h2:focus { outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .duel-room *, .blitz-reward > h3 { animation: none !important; }
+}

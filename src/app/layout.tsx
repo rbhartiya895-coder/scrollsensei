@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { MotionObserver } from "@/components/layout/motion-observer";
 import { Header } from "@/components/layout/header";
 import { ProfileProvider } from "@/components/profile/profile-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <ProfileProvider key={state.status === "ready" ? (state.anonymous ? "guest-player" : "account") : state.status}
           initialState={state} config={config} captchaSiteKey={guestCaptchaSiteKey()} captchaRequired={guestCaptchaRequired()}>
           <ThemeProvider initialTheme={theme}>
-            <Header />
+            <Header /><MotionObserver />
             {children}
           </ThemeProvider>
         </ProfileProvider>
