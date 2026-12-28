@@ -21,7 +21,9 @@
     "test:progression": "node --import tsx --test tests/progression.test.ts",
     "test:library-search": "node --conditions=react-server --import tsx --test tests/library-search.test.ts",
     "test:prism-review": "node --conditions=react-server --import tsx --test tests/prism-review.test.ts",
-    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a && npm run test:progression && npm run test:library-search && npm run test:prism-review",
+    "dub:walkthrough": "node --conditions=react-server --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/dub-walkthrough.ts",
+    "test:walkthrough-dubbing": "node --conditions=react-server --import tsx --test tests/walkthrough-dubbing.test.ts",
+    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a && npm run test:progression && npm run test:library-search && npm run test:prism-review && npm run test:walkthrough-dubbing",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit"
   },
