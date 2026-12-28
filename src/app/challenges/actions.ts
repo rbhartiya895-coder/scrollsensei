@@ -45,4 +45,7 @@ export type DuelView = {
   state:"invitation"|"waiting"|"accepted"|"active"|"submitted"|"completed"|"expired";
   host:string; opponent:string|null; isHost:boolean; deadline?:string; serverTime?:string;
   prompt?:string; options?:string[]; position?:number; score?:number; otherScore?:number; award?:number;
+  guest?: string; hostElo?: number; opponentElo?: number;
+  previousElo?: number; totalElo?: number; eloHistory?: "settlement" | "acceptance";
+  rounds?: { mine: (boolean | null)[]; theirs: (boolean | null)[] };
 };
