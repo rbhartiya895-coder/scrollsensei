@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { LessonWorkspace } from "@/components/learning/lesson-workspace";
+import { DuelInvitation } from "@/components/learning/duel-invitation";
 import { MarkLessonRead } from "@/components/learning/mark-lesson-read";
 import { ButtonLink } from "@/components/ui/button";
 import { liveAiEnabled } from "@/lib/deployment";
@@ -42,6 +43,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
     <ButtonLink href={`/lessons/${id}/blitz`} variant="raised">Chapter Blitz</ButtonLink>
     <LessonWorkspace original={lesson} answers={answers} note={note} liveEnabled={liveAiEnabled()}
       originalAudio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
+    {access.status === "authenticated" && !access.anonymous && <DuelInvitation lessonId={id} />}
     <MarkLessonRead lessonId={id} initiallyRead={opened.read} />
   </main>;
 }

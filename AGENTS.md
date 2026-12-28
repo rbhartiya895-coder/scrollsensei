@@ -123,3 +123,7 @@ Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with
 - [Sarvam Agent Skills](https://github.com/sarvamai/skills)
 - [Sarvam documentation](https://docs.sarvam.ai/)
 - [Sarvam documentation index for agents](https://docs.sarvam.ai/llms.txt)
+
+## Sprint E product rules
+
+A Giant Slayer winner defeats a player whose Elo was at least 300 points higher when the challenge was accepted. Snapshot both players' Elo at acceptance. Award 85 Elo in place of the normal 60. A tie earns zero Elo for either player and cannot qualify. The loser earns 15 Elo when both players submitted at least one answer. Empty rounds earn no rewards. Invitations expire after 48 hours. Each player may participate once per source, and previously revealed practice or Blitz questions are ineligible.
