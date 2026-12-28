@@ -3,6 +3,7 @@ import type { VisibleLesson } from "@/lib/lessons/contracts";
 import type { LessonLanguage } from "@/lib/lessons/languages";
 import type { LessonAudioSource } from "./lesson-audio";
 import { LessonVisual } from "./lesson-visual";
+import { TakeawayCards } from "./takeaway-cards";
 import { NarratedExplanation } from "./narrated-explanation";
 
 export type LearningMode = "Read" | "Visual" | "Listen";
@@ -20,7 +21,7 @@ export function LessonReading({ lesson, audio, language, mode, checkingAudio, pl
         playOnLoad={playOnLoad} onPlaybackChange={onPlaybackChange} />
       <section aria-labelledby="takeaways-title">
         <h2 id="takeaways-title">Key takeaways</h2>
-        <ul lang={language}>{lesson.takeaways.map((text) => <li key={text}>{text}</li>)}</ul>
+        <TakeawayCards takeaways={lesson.takeaways} language={language} />
       </section>
       <section aria-labelledby="action-title" className="lesson-answer">
         <h2 id="action-title">Put it into practice</h2><p lang={language}>{lesson.practicalAction}</p>

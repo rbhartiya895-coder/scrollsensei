@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useProfile } from "@/components/profile/profile-provider";
 import { getRankProgress } from "@/config/rank-progress";
@@ -57,6 +58,13 @@ export function ThemeProvider({ children, initialTheme }: { children: ReactNode;
   const savedTheme = profile ? profile.selected_theme : preference;
   const unlockedTheme = isThemeUnlocked(savedTheme, playerRank) ? savedTheme : defaultTheme;
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
+  // Previews end when the reader leaves the page.
+  const pathname = usePathname();
+  const [previewPath, setPreviewPath] = useState(pathname);
+  if (pathname !== previewPath) {
+    setPreviewPath(pathname);
+    setPreviewTheme(null);
+  }
   const activeTheme = previewTheme ?? unlockedTheme;
 
   useLayoutEffect(() => {

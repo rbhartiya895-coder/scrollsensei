@@ -15,7 +15,7 @@ export const metadata = { title: "Free demo lesson | ScrollSensei" };
 
 export default function DemoPage() {
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
-    <ButtonLink href="/" variant="quiet">Back to home</ButtonLink>
+    <ButtonLink href="/" variant="quiet" transitionTypes={["nav-back"]}>Back to home</ButtonLink>
     <p>Free demo lesson · 5 practice questions</p>
     <LessonWorkspace original={demoLesson} answers={{}}
       originalAudio={{ demo: { ...narration, url: "/audio/bookmark-for-tomorrow.wav" } }}

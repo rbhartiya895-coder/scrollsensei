@@ -1,7 +1,9 @@
-import type { ComponentProps } from "react";
+import type { CSSProperties } from "react";
 
-type ProgressProps = Omit<ComponentProps<"progress">, "aria-label"> & { label: string };
-
-export function Progress({ className, label, ...props }: ProgressProps) {
-  return <progress {...props} aria-label={label} className={`progress-meter ${className ?? ""}`} />;
+export function Progress({ className, label, value, max }: { className?: string; label: string; value: number; max: number }) {
+  const filled = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  return <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max}
+    aria-valuenow={Math.min(max, Math.max(0, value))} className={`progress-meter ${className ?? ""}`}>
+    <span style={{ "--filled": filled } as CSSProperties} />
+  </div>;
 }

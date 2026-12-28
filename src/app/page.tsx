@@ -1,5 +1,6 @@
 import { ArrowDown, Headphones, Zap } from "lucide-react";
 import { redirect } from "next/navigation";
+import type { CSSProperties } from "react";
 import habits from "@/assets/chapter-habits.webp";
 import focus from "@/assets/chapter-focus.webp";
 import resilience from "@/assets/chapter-resilience.webp";
@@ -70,8 +71,8 @@ export default async function HomePage() {
           <h2 id="sample-chapters" tabIndex={-1}>Sample chapter previews</h2>
         </div>
         <ul className="chapter-list">
-          {chapters.map((chapter) => (
-            <li key={chapter.title}><ChapterCard {...chapter} /></li>
+          {chapters.map((chapter, index) => (
+            <li key={chapter.title} style={{ "--order": index } as CSSProperties}><ChapterCard {...chapter} /></li>
           ))}
         </ul>
       </section>

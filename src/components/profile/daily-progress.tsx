@@ -1,4 +1,5 @@
 import { BookCheck, Circle, Shield, Trophy } from "lucide-react";
+import type { CSSProperties } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { dailyProgress } from "@/lib/progression/daily";
@@ -17,8 +18,8 @@ export function DailyProgress({ progress, shields }: { progress: ReturnType<type
     <ButtonLink href="/library" variant="quiet">Open my library</ButtonLink>
     <h3>Achievements</h3>
     <ul className="achievement-list">
-      {progress.achievements.map(({ name, description, earned }) => <li key={name}>
-        {earned ? <Trophy size={20} aria-hidden="true" /> : <Circle size={20} aria-hidden="true" />}
+      {progress.achievements.map(({ name, description, earned }, index) => <li key={name} data-earned={earned} style={{ "--order": index } as CSSProperties}>
+        <span className="achievement-seal">{earned ? <Trophy size={20} aria-hidden="true" /> : <Circle size={20} aria-hidden="true" />}</span>
         <div><strong>{name}</strong> · {earned ? "Earned" : "Locked"}<p>{description}</p></div>
       </li>)}
     </ul>

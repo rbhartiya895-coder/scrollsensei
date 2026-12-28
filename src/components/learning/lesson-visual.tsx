@@ -1,4 +1,5 @@
 import { ArrowDown, BookOpen, Lightbulb, Map } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { VisibleLesson } from "@/lib/lessons/contracts";
 import type { LessonLanguage } from "@/lib/lessons/languages";
 
@@ -9,7 +10,7 @@ export function LessonVisual({ lesson, language }: { lesson: VisibleLesson; lang
       <div className="concept-topic" lang={language}>{lesson.topic}</div>
       <ArrowDown className="concept-connector" size={20} aria-hidden="true" />
       <ul className="concept-branches" aria-label="Key takeaways" lang={language}>
-        {lesson.takeaways.map((takeaway, index) => <li key={index}>{takeaway}</li>)}
+        {lesson.takeaways.map((takeaway, index) => <li key={index} style={{ "--order": index } as CSSProperties}>{takeaway}</li>)}
       </ul>
     </section>
     <section className="concept-breakdown" aria-labelledby="concept-breakdown-title">

@@ -2,7 +2,22 @@
   "home": {
     "hero": "Your next level is one chapter away.",
     "mission": "Three minutes to read, listen, and see what stuck.",
-    "readingPrompt": "One chapter beats another hour of scrolling."
+    "readingPrompt": "One chapter beats another hour of scrolling.",
+    "mascot": [
+      "One chapter beats another hour of scrolling.",
+      "Busy day? One paragraph still counts.",
+      "Leave a book where you usually pick up your phone.",
+      "Stop mid-story. Tomorrow gets easier to start."
+    ]
+  },
+  "reactions": {
+    "start": "Take your time. Read it twice.",
+    "correct": ["Nailed it.", "Sharp reading.", "That one stuck.", "Clean hit.", "You were paying attention."],
+    "wrong": ["Close. Check the why.", "Now you’ll remember it.", "Tricky one. Read the note.", "Good try. Keep going.", "Shake it off."],
+    "blitzReady": "Deep breath. Then go.",
+    "blitzPlay": "Trust what you read.",
+    "blitzUrgent": "Quick, quick, quick!",
+    "blitzSaved": "All locked in. Finish it!"
   },
   "progression": {
     "streakShieldUsed": "Streak saved. Crisis averted.",

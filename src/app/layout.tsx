@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { MotionObserver } from "@/components/layout/motion-observer";
 import { Header } from "@/components/layout/header";
+import { PageStage } from "@/components/motion/page-stage";
 import { ProfileProvider } from "@/components/profile/profile-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { defaultTheme } from "@/config/themes";
@@ -10,6 +11,7 @@ import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getProfileState } from "@/lib/supabase/profiles";
 import "@fontsource-variable/outfit";
 import "./globals.css";
+import "./motion.css";
 
 export const metadata: Metadata = {
   title: "ScrollSensei | Quit doomscrolling. Start leveling up.",
@@ -30,7 +32,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           initialState={state} config={config} captchaSiteKey={guestCaptchaSiteKey()} captchaRequired={guestCaptchaRequired()}>
           <ThemeProvider initialTheme={theme}>
             <Header /><MotionObserver />
-            {children}
+            <PageStage>{children}</PageStage>
           </ThemeProvider>
         </ProfileProvider>
       </body>

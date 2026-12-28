@@ -1,8 +1,8 @@
-import { Flame } from "lucide-react";
 import type { CSSProperties } from "react";
 import type ranks from "@/config/ranks.json";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { StreakFlame } from "./streak-flame";
 
 type Rank = (typeof ranks)[number];
 
@@ -27,7 +27,7 @@ export function RankCard({ currentRank, nextRank, elo, streakDays }: RankCardPro
           <p className="rank-stats">
             <span>{elo} Elo</span>
             <span className="rank-streak">
-              <Flame size={16} className="streak-icon" aria-hidden="true" />
+              <StreakFlame lit={streakDays > 0} size={26} />
               {streakDays} {streakDays === 1 ? "day" : "days"} streak
             </span>
           </p>
