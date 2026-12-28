@@ -102,7 +102,7 @@ const en = {
     accepted: "Challenge accepted", opponent: (name: string) => `Your opponent is ${name}. Your timer begins when you start.`, start: "Start my 60 seconds",
     submitted: "Round complete. Waiting for the other result.", won: "Duel victory", tied: "Duel tied", lost: "Duel complete", expired: "Invitation expired",
     wonLine: "Well read, well played.", lostLine: "Good match.", submittedLine: "Your answers are in.",
-    rematch: "Rematch", rematchHint: "Pick a fresh chapter and send a new invitation.", refresh: "Refresh challenge",
+    rematch: "Rematch", rematchHint: "Pick a fresh chapter and send a new invitation.", acceptanceElo: "Based on Elo at acceptance", refresh: "Refresh challenge",
     failed: "Could not sync. Check your connection and retry.", rounds: "Round by round", total: "Score", progress: "Answers locked in",
   },
   practice: {
@@ -221,7 +221,7 @@ const hi: InterfaceText = {
     accepted: "चुनौती स्वीकार हुई", opponent: (name) => `आपका मुकाबला ${name} से है। शुरू करते ही आपका टाइमर चलेगा।`, start: "मेरे 60 सेकंड शुरू करें",
     submitted: "राउंड पूरा। दूसरे नतीजे का इंतज़ार है।", won: "ड्यूल में जीत", tied: "ड्यूल बराबर", lost: "ड्यूल पूरा", expired: "न्योता खत्म हो गया",
     wonLine: "बढ़िया पढ़ा, बढ़िया खेला।", lostLine: "अच्छा मुकाबला।", submittedLine: "आपके जवाब जमा हो गए।",
-    rematch: "फिर मुकाबला", rematchHint: "नया चैप्टर चुनकर नया न्योता भेजें।", refresh: "चुनौती रीफ़्रेश करें",
+    rematch: "फिर मुकाबला", rematchHint: "नया चैप्टर चुनकर नया न्योता भेजें।", acceptanceElo: "मुकाबला स्वीकार करते समय के Elo के आधार पर", refresh: "चुनौती रीफ़्रेश करें",
     failed: "सिंक नहीं हो पाया। कनेक्शन जाँचकर फिर कोशिश करें।", rounds: "हर सवाल का नतीजा", total: "स्कोर", progress: "लॉक किए गए जवाब",
   },
   practice: {

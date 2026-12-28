@@ -38,10 +38,10 @@ function sampleDuel(questions: LessonQuestion[], elo: number, onAward: (award: n
     const score = mine.filter(Boolean).length, otherScore = theirs.filter(Boolean).length;
     const award = score > otherScore ? 60 : score === otherScore ? 0 : 15;
     if (state === "active" && (position === questions.length || Date.now() >= deadline)) { state = "completed"; onAward(award); }
-    const base = { state, host: "Sample Meera", opponent: "Sample Meera", isHost: false, hostElo: rivalElo, opponentElo: elo };
+    const base = { state, host: "Sample Meera", opponent: "Sample Meera", guest: "Sample Player", isHost: false, hostElo: rivalElo, opponentElo: elo };
     if (state === "active") return { duel: { ...base, deadline: new Date(deadline).toISOString(), serverTime: new Date().toISOString(),
       otherPace: [3, 7, 12, 18, 25], position, prompt: questions[position].prompt, options: questions[position].choices } };
-    if (state === "completed") return { duel: { ...base, score, otherScore, award, previousElo: elo,
+    if (state === "completed") return { duel: { ...base, score, otherScore, award, previousElo: elo, totalElo: elo + award, eloHistory: "settlement",
       rounds: { mine: questions.map((_, index) => mine[index] ?? null), theirs } } };
     return { duel: base };
   };

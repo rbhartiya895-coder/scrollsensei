@@ -57,10 +57,12 @@ None of the three appears in the interface, and nothing under `src/app` or `src/
 
 ### Still open for Codex
 
-Exact SQL, tests and evidence are in [database changes needed from Codex](docs/codex-database-requests.md).
+- **System theme cannot be saved** until the corrected migration 015 exists. The SQL, the proposed migration order and what to withdraw from `9ce0a9e` are in [database changes needed from Codex](docs/codex-database-requests.md).
+- **Do not merge `feature/codex-integrations` as a whole.** It still carries the light, dark and system appearance change, which the product owner declined.
 
-- **System theme cannot be saved.** Two checks on `profiles.selected_theme` do not know the new theme.
-- **A reopened duel has no rank bar.** `play_friend_duel` does not return the Elo from before the award.
+### Duel result history
+
+`351cd6a` (migration 016) is included without migration 015, which it does not need. A reopened duel now shows each player's rank bar without replaying the promotion. Duels settled before migration 016 say "Based on Elo at acceptance" and never claim a promotion. The rival's rank and the round comparison now have server data too. The ghost pace bar still has none.
 
 ### Fixed in the interface
 

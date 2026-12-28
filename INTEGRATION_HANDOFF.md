@@ -16,7 +16,38 @@ Both routes require a same-origin authenticated session and server-side access c
 - Search requires `ENABLE_LIVE_AI=true` and `ENABLE_LIBRARY_SEMANTIC_SEARCH=true`. Review requires `ENABLE_LIVE_AI=true` and `ENABLE_PRISM_REVIEW=true`. Keep all three false in production. Both use the existing server-only `SARVAM_API_KEY`.
 - Migration `202612250013_library_semantic_search.sql` adds a service-only owner-scoped lesson embedding cache and atomic quotas. Limits are five requests per player and 50 app-wide per rolling 24 hours, with a 30-second per-player cooldown. Search queries are transient.
 - Migration `202612250014_prism_review_quota.sql` adds independent service-only reservations. Limits are three per player and 30 app-wide per rolling 24 hours, with at most one active per player and four globally. The transcript and result are transient.
-- There are no additional app routes, schemas, component contracts or production flags for the three investigations below.
+- The remaining Sarvam investigations below add no app routes or production flags.
+
+## Theme and appearance
+
+Migration 015 and its light, dark and system appearance setting are not on this branch. The product owner decided on 28 December 2026 to keep the cream look as the default and System as the ranked theme unlocked at A-Rank. The corrected 015 is specified in [database changes needed from Codex](docs/codex-database-requests.md).
+
+## Completed duel contract for Claude
+
+Migration `202612250016_duel_result_history.sql` records each player's Elo immediately before settlement under the existing settlement locks. The existing `playDuel(id, { action: "status" })` action returns a historical result to either participant after completion and returns no result to outsiders. Reopening cannot award Elo again. No routes, flags or environment variables were added.
+
+Completed payload example for a Giant Slayer promotion:
+
+```json
+{
+  "state": "completed",
+  "isHost": true,
+  "host": "Host",
+  "guest": "Friend",
+  "opponent": "Friend",
+  "hostElo": 0,
+  "opponentElo": 300,
+  "score": 5,
+  "otherScore": 0,
+  "award": 85,
+  "previousElo": 765,
+  "totalElo": 850,
+  "eloHistory": "settlement",
+  "rounds": { "mine": [true, true, true, true, true], "theirs": [false, false, false, false, false] }
+}
+```
+
+Feed `previousElo` and `totalElo` into the existing `RankProgress` on every completed view. Use `eloHistory: "settlement"` for promotion detection. For a duel settled before migration 016, show `eloHistory: "acceptance"` as the saved acceptance Elo and match award, labeled “Based on Elo at acceptance”. Suppress promotion claims for that fallback because the exact pre-award rating was not recorded. On reopen, display the completed result without replaying promotion effects. Use `guest` for the guest-side name. `opponent` remains the nickname relative to the viewer, while `hostElo` and `opponentElo` identify the two seats at acceptance. Round entries can be `null` for unanswered questions. No answer keys or question history are returned by this payload.
 
 ## Verified development usage
 
@@ -38,6 +69,6 @@ The isolated Samvaad probe uses a private `synthetic.wav`, `ENABLE_SAMVAAD_QA=tr
 
 ## Verification and combined release checks
 
-This functional branch passed 32 automated tests, lint, typecheck and the production build with live AI off. All 14 migrations and 13 SQL permission suites passed on isolated PGlite using local Auth and Storage stand-ins.
+This functional branch passed 33 automated tests, lint, typecheck and the production build with live AI off. All 16 migrations and 14 SQL permission suites passed on isolated PGlite using local Auth and Storage stand-ins.
 
-Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` and all SQL permission suites against the migrated isolated database. Check guest and permanent sessions, cross-owner isolation and paused states in the combined UI. After the combined branch is reviewed, verify Supabase production project `crdxdpdhxcgjpujlortk` and its migration ledger. Apply 013 then 014 after 012. Production baseline is Sprint E `3d9644f`. Codex handles the final security review, migration and Vercel smoke tests. Keep paid operations paused.
+Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` and all SQL permission suites against the migrated isolated database. Check guest and permanent sessions, cross-owner isolation and paused states in the combined UI. After the combined branch is reviewed, verify Supabase production project `crdxdpdhxcgjpujlortk` and its migration ledger. Apply 013, 014, the corrected 015 and 016 in order after 012. Do not apply the withdrawn `202612250015_profile_appearance.sql`. Production baseline is Sprint E `3d9644f`. Codex handles the final security review, migration and Vercel smoke tests. Keep paid operations paused.

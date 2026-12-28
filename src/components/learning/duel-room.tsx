@@ -95,8 +95,8 @@ export function DuelRoom({ id, play = playDuel, onRematch }: { id: string; play?
     heading.current?.focus({ preventScroll: status === "active" });
   }, [status, position, router]);
 
-  // The server names the other player `opponent` for both sides, so the invited player's own name comes from their profile.
-  const me = view?.isHost ? view.host : player.status === "ready" ? player.profile.nickname : null;
+  // The server names the other player `opponent` for both sides, so `guest` or the profile names an invited player.
+  const me = view?.isHost ? view.host : view?.guest ?? (player.status === "ready" ? player.profile.nickname : null);
   const rival = view?.opponent;
   const myElo = view && (view.isHost ? view.hostElo : view.opponentElo);
   const rivalElo = view && (view.isHost ? view.opponentElo : view.hostElo);
@@ -106,8 +106,10 @@ export function DuelRoom({ id, play = playDuel, onRematch }: { id: string; play?
   const award = view?.award ?? 0;
   const won = status === "completed" && score > otherScore;
   const previousElo = view?.previousElo ?? eloBefore;
-  const totalElo = (previousElo ?? 0) + award;
-  const promoted = previousElo !== undefined && getRankProgress(previousElo).currentRank.rank !== getRankProgress(totalElo).currentRank.rank;
+  const totalElo = view?.totalElo ?? (previousElo ?? 0) + award;
+  // Older duels kept only the Elo from acceptance, which cannot prove a promotion.
+  const estimated = view?.eloHistory === "acceptance";
+  const promoted = previousElo !== undefined && !estimated && getRankProgress(previousElo).currentRank.rank !== getRankProgress(totalElo).currentRank.rank;
 
   return <section className="panel lesson-question duel-room" aria-busy={busy} data-phase={status} lang={language}>
     {view && <div className="duel-introduction">
@@ -159,9 +161,10 @@ export function DuelRoom({ id, play = playDuel, onRematch }: { id: string; play?
       </div>}
       <p className="reward-total">+<CountUp value={award} from={played ? 0 : award} /> Elo</p>
       {previousElo !== undefined && <RankProgress previousElo={previousElo} totalElo={totalElo} play={played && award > 0} onSettled={settle} />}
+      {estimated && <p className="profile-help">{text.acceptanceElo}</p>}
       <SenseiCompanion mood={won ? "hype" : "happy"} line={won ? text.wonLine : text.lostLine} />
       <div className="action-row">
-        {won && <FlexButton card={{ kind: "duel", score, otherScore, elo: award, foxRank: previousElo === undefined ? undefined : getRankProgress(totalElo).currentRank.rank }} />}
+        {won && <FlexButton card={{ kind: "duel", score, otherScore, elo: award, foxRank: previousElo === undefined || estimated ? undefined : getRankProgress(totalElo).currentRank.rank }} />}
         {onRematch ? <Button variant="quiet" onClick={onRematch}>{text.rematch}</Button> : <ButtonLink href="/library" variant="quiet">{text.rematch}</ButtonLink>}
       </div>
       {!onRematch && <p className="profile-help">{text.rematchHint}</p>}

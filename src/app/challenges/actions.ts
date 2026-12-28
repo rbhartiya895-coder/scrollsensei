@@ -46,11 +46,12 @@ export type DuelView = {
   /** `opponent` is always the other player, whichever side is looking. */
   host:string; opponent:string|null; isHost:boolean; deadline?:string; serverTime?:string;
   prompt?:string; options?:string[]; position?:number; score?:number; otherScore?:number; award?:number;
-  // Display fields play_friend_duel does not return yet. The room hides each one until it arrives.
-  hostElo?:number; opponentElo?:number;
-  /** Seconds into the rival's own round at which each answer landed. Must never say which were right. */
+  /** Nickname and acceptance Elo of each seat, once a friend has joined. `opponentElo` is the guest's, whoever is looking. */
+  guest?:string; hostElo?:number; opponentElo?:number;
+  /** Seconds into the rival's own round at which each answer landed. Not returned yet. Must never say which were right. */
   otherPace?:number[];
   /** Per-question results, only once the duel is settled. Null means unanswered. */
   rounds?:{mine:(boolean|null)[]; theirs:(boolean|null)[]};
-  previousElo?:number;
+  /** This player's Elo around the award. "acceptance" marks older duels, where only the acceptance rating was saved. */
+  previousElo?:number; totalElo?:number; eloHistory?:"settlement"|"acceptance";
 };
