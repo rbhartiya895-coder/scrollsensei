@@ -1,0 +1,36 @@
+/* The account stores the value; CSS resolves System using the current device. */
+:root[data-appearance="light"] { color-scheme: light; }
+:root[data-appearance="dark"] { color-scheme: dark; }
+:root[data-appearance="system"] { color-scheme: light dark; }
+
+:root[data-appearance] {
+  --paper: light-dark(#fff7e6, #201710);
+  --card: light-dark(#ffffff, #302218);
+  --ink: light-dark(#111111, #fff7e6);
+  --muted: light-dark(#514539, #e5cbb6);
+  --border: light-dark(#111111, #cd9e78);
+  --brand-accent: light-dark(#ae3706, #ffad78);
+  --focus: light-dark(#111111, #ffad78);
+}
+
+:root[data-theme="ink-manga"][data-appearance] {
+  --paper: light-dark(#f4f4f5, #18181b);
+  --card: light-dark(#ffffff, #27272a);
+  --ink: light-dark(#18181b, #fafafa);
+  --muted: light-dark(#52525b, #d4d4d8);
+  --border: light-dark(#111111, #a1a1aa);
+  --primary: light-dark(#18181b, #d4d4d8);
+  --on-primary: light-dark(#ffffff, #18181b);
+  --brand-accent: light-dark(#52525b, #d4d4d8);
+  --focus: light-dark(#18181b, #f4f4f5);
+}
+
+:root[data-theme="shadow-hunter"][data-appearance] {
+  --paper: light-dark(#f6f0ff, #181329);
+  --card: light-dark(#ffffff, #251b3d);
+  --ink: light-dark(#251b3d, #f5f3ff);
+  --muted: light-dark(#574674, #d2c7e7);
+  --border: light-dark(#6947b1, #8b5cf6);
+  --brand-accent: light-dark(#6336a8, #c4b5fd);
+  --focus: light-dark(#6336a8, #c4b5fd);
+}

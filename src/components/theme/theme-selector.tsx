@@ -7,13 +7,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { isThemeUnlocked, themes } from "@/config/themes";
+import { appearanceSchema } from "@/lib/schemas/profile";
 import { useTheme } from "./theme-provider";
 
 const themeTriggerId = "theme-selector-trigger";
 
 export function ThemeSelector() {
-  const { activeTheme, demoMode, playerRank, selectTheme, setDemoMode } = useTheme();
-  const { saving } = useProfile();
+  const { activeTheme, appearance, selectAppearance, demoMode, playerRank, selectTheme, setDemoMode } = useTheme();
+  const { saving, state } = useProfile();
   const [error, setError] = useState<string | null>(null);
   const dialogId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -36,6 +37,18 @@ export function ThemeSelector() {
       </Button>
 
       <Dialog id={dialogId} title="Reading themes" dialogRef={dialog} onClose={() => trigger.current?.focus()}>
+        {state.status === "ready" && <label className="demo-toggle">
+          <strong>Appearance</strong>
+          <select aria-label="Appearance" value={appearance} disabled={saving || demoMode}
+            onChange={async (event) => {
+              const value = appearanceSchema.safeParse(event.currentTarget.value);
+              if (value.success) setError(await selectAppearance(value.data));
+            }}>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="system">System</option>
+          </select>
+        </label>}
         <label className="demo-toggle">
           <span>
             <strong id={`${dialogId}-demo-label`}>Demo Mode — Preview All Themes</strong>

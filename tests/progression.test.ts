@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { dailyProgress, learningDay } from "../src/lib/progression/daily";
 import { getRankProgress } from "../src/config/rank-progress";
+import { profileUpdateSchema } from "../src/lib/schemas/profile";
 import { isThemeUnlocked } from "../src/config/themes";
 
 test("rank boundaries and theme unlocks match the approved ladder", () => {
@@ -15,6 +16,15 @@ test("rank boundaries and theme unlocks match the approved ladder", () => {
     assert.equal(isThemeUnlocked(theme, getRankProgress(threshold - 1).currentRank.rank), false);
     assert.equal(isThemeUnlocked(theme, getRankProgress(threshold).currentRank.rank), true);
   }
+});
+
+test("appearance accepts only light, dark or system independently of ranked themes", () => {
+  for (const appearance of ["light", "dark", "system"]) {
+    assert.deepEqual(profileUpdateSchema.parse({ appearance }), { appearance });
+  }
+  assert.equal(profileUpdateSchema.safeParse({ appearance: "automatic" }).success, false);
+  assert.equal(profileUpdateSchema.safeParse({ selected_theme: "system" }).success, false);
+  assert.equal(profileUpdateSchema.safeParse({ appearance: "dark", elo: 1900 }).success, false);
 });
 
 test("daily status and displayed streak roll over at midnight in Kolkata", () => {

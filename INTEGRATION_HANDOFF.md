@@ -18,6 +18,12 @@ Both routes require a same-origin authenticated session and server-side access c
 - Migration `202612250014_prism_review_quota.sql` adds independent service-only reservations. Limits are three per player and 30 app-wide per rolling 24 hours, with at most one active per player and four globally. The transcript and result are transient.
 - There are no additional app routes, schemas, component contracts or production flags for the three investigations below.
 
+## Appearance contract for Claude
+
+Migration `202612250015_profile_appearance.sql` adds `profiles.appearance` with `light | dark | system` and defaults existing and new profiles to `system`. Write it through `saveProfile({ appearance })` or `useTheme().selectAppearance(value)`. The server action remains same-origin and owner-scoped. The profile response always includes the saved value. There are no environment changes.
+
+The System swatch at A-Rank on Claude's `c2b893d` attempts to write `selected_theme: "system"`, which the database rejects. Remove that option from the ranked skin list and put System beside Light and Dark in the appearance control. Keep `selected_theme` for the existing three unlocked skins. Keep locked-skin previews temporary. On the combined layout, preserve `data-theme` and put the persisted value in `data-appearance` on the root element in SSR and after a successful save. The functional branch includes a small reference selector and `appearance.css`; adapt them to your existing dialog and token CSS. System uses browser `color-scheme: light dark` with `light-dark()` tokens so it reacts to OS changes without writing the resolved device color back to the profile.
+
 ## Verified development usage
 
 One approved EmbeddingGemma 2 request returned four 768-dimensional vectors and ranked the expected synthetic chapter first. Three approved Prism requests produced one targeted recommendation and two abstentions. All used synthetic input. Production still has the six baseline Sarvam categories. The organizer has not confirmed scoring for the development additions. [Organizer rules](https://www.sarvam.ai/year-end-hackathon#points)
