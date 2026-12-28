@@ -9,6 +9,7 @@ import { themes } from "@/config/themes";
 import { avatars, languages, profilePreferencesSchema, type Profile } from "@/lib/schemas/profile";
 import { dailyProgress } from "@/lib/progression/daily";
 import { DailyProgress } from "./daily-progress";
+import { FlexCard } from "./flex-card";
 import { PlayerAvatar } from "./avatar";
 import { LogoutButton } from "./account-form";
 import { OnboardingDialog } from "./onboarding-dialog";
@@ -159,7 +160,7 @@ export function ProfileCard() {
         <PlayerProgress />
         <DailyProgress progress={dailyProgress(profile, new Date())} shields={profile.streak_shields} />
       </div>
-      <ProfilePreferences profile={profile} />
+      <div><ProfilePreferences profile={profile} /><FlexCard /></div>
     </div>
   );
 }

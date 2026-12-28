@@ -1,3 +1,4 @@
+import { FlexCard } from "@/components/profile/flex-card";
 import { Sparkles } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -29,6 +30,7 @@ export function BlitzRewardDetails({ reward }: { reward: BlitzReward }) {
         max={nextRank.minElo - currentRank.minElo} />
     </>}
     {unlocked.length > 0 && <p>Theme unlocked: {unlocked.map(({ name }) => name).join(", ")}</p>}
+    <FlexCard result={`Blitz · +${reward.earnedElo} Elo`}/>
     <ButtonLink href="/profile" variant="quiet">View player progress</ButtonLink>
   </div>;
 }
