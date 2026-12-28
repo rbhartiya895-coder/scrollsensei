@@ -30,6 +30,33 @@ The public demo can run without private credentials. Auth and persistence QA use
 - Public: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - Server only: `SUPABASE_SERVICE_ROLE_KEY`, `SARVAM_API_KEY`, `ENABLE_LIVE_AI`, `ENABLE_GOOGLE_AUTH`, optional `BULBUL_MODEL`. Keep production `ENABLE_LIVE_AI=false` and Google sign-in disabled until configured. The Turnstile secret stays in Supabase Auth. Each worktree has its own ignored environment file.
 
+## UI motion pass on design/claude-polish
+
+Awaiting product owner review. No API route, server action, schema, migration, dependency or AI setting changed.
+
+### Shared interfaces Codex should know about
+
+| Area | Change |
+| --- | --- |
+| `ButtonLink` | Uses `next/link` with `prefetch={false}`, so the root layout now stays mounted between pages. `#` anchors and `/auth` links still render a plain `<a>`. Optional `transitionTypes={["nav-back"]}` reverses the page turn. |
+| `PageStage` in the root layout | Runs the page turn. It also reloads `/lessons`, `/library` and `/challenges` pages on browser Back/Forward, because the router would restore answers and notes as they were on first load. |
+| `ProfileProvider` | Code unchanged, but its state now survives navigation. After a mutation that changes Elo, streak or theme outside `saveProfile`, call `router.refresh()` as Blitz, duels and practice do. |
+| `Progress` | Renders `<div role="progressbar">`. `value`, `max` and `label` are required. |
+| `LessonQuiz` | Shows one question at a time. Same props, endpoint and payload. Still refreshes once when the fifth answer is saved. |
+| `ChapterBlitz`, `DuelRoom` | New optional `request` / `play` props, defaulting to the real API route and server action. Only the motion lab passes them. |
+| `BlitzRewardDetails` | Optional `celebrate`, true only when the round was played during this visit. |
+| Theme preview | Cleared when the path changes, which full page loads used to do. |
+
+Motion styles live in `src/app/motion.css`, loaded after `globals.css`. Durations and easing are described at its top. All movement stops under `prefers-reduced-motion`.
+
+`/motion-lab` shows Blitz, a rank-up, a duel and the mascot with sample data for local review. It returns 404 in production builds.
+
+Captions are unchanged. They follow saved segment boundaries and make no word-level claim.
+
+### Still to verify with an isolated Supabase project
+
+Signed-in Blitz, duel, library and profile screens against real data, login and logout with the persistent layout, Turnstile guest signup, Safari and Firefox page turns, and a physical phone.
+
 ## Production and verification
 
 [Production app](https://scrollsensei.vercel.app) serves [Sprint E 3d9644f](https://github.com/rbhartiya895-coder/scrollsensei/commit/3d9644f9a44d8cfe397e0a38bddc1db8327471be). Supabase project `crdxdpdhxcgjpujlortk` has ledger entries `202612250005`–`202612250012`. In order, they cover lesson languages and AI, voice notes, onboarding, library, Blitz, Elo, daily progress and duels. The schema already has 001–004, which predate the ledger. Apply 001–012 to a fresh isolated database. Verify the production ledger and schema before applying any new migration.
