@@ -6,6 +6,8 @@ Three integrations are still pending live verification. The diagnostic pass used
 
 **Verified evidence.** The corrected synthetic fixture call began at 17:01:52 UTC on 28 Dec 2026. Analytics matched one `v2v` / `websocket` / `realtime` call on committed version 1, with 26.555 seconds of recorded audio. The recording is stereo PCM16 at 16 kHz. Its caller channel matches the local synthetic clip's peak and active time range (about 0.16–5.92 seconds). The transcript contains one assistant message and no user turn. The trace includes `ServerTTSEvent` and no ASR event. The probe previously sent its only utterance shortly after the first greeting chunk. These facts isolate the failure to the path between received caller audio and a recognized user turn. They do not establish why that path failed.
 
+**Latest approved call.** On 28 Dec 2026 at about 17:37:03 UTC, an SDK web call reached committed version 2 for 26.942 seconds. The probe did not start sending PCM while waiting for usable greeting completion. Analytics recorded zero messages (request ID `20261228_6b3b3701-dce4-4712-b232-7ad10782ea59`). The owner reported a successful Playground exchange. Please compare the two entry points for this app.
+
 **Ask Sarvam.**
 
 1. Can you correlate this interaction with the server-side ASR/VAD diagnostics? Did the listening stage receive the caller PCM? Was it gated by the initial greeting, the committed interruption setting, or a speech/endpointing threshold?
@@ -18,7 +20,7 @@ Three integrations are still pending live verification. The diagnostic pass used
 
 ## Content Studio — authorized recording never left the machine
 
-**Verified evidence.** The initial and replacement job records were created at 16:29:06 and 17:00:24 UTC on 28 Dec 2026. Both are still `not_started` at zero progress. Both create responses had an `upload_url` that failed the local destination checks before the PUT, and the status response for each record has no upload field. No transfer or start call occurred. The complete signed URL was intentionally not retained, so its exact hostname or rejected field cannot be recovered from our logs. The published API documents signed upload URLs from create and signed export URLs from export status, but does not document reissuing a source upload URL for an existing job.
+**Verified evidence.** The initial and replacement job records were created at 16:29:06 and 17:00:24 UTC on 28 Dec 2026. Both are still `not_started` at zero progress. Both create responses had an `upload_url` that failed the local destination checks before the PUT, and the status response for each record has no upload field. No transfer or start call occurred. The complete signed URL was intentionally not retained, so its exact hostname or rejected field cannot be recovered from our logs. The published API documents signed upload URLs from create and signed export URLs from export status, but does not document reissuing a source upload URL for an existing job. The official Python SDK helper uses an already issued signed URL and supplies the Azure upload and content-type headers. It does not obtain a fresh URL.
 
 **Ask Sarvam.**
 
