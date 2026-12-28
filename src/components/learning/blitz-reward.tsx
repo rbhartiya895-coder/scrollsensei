@@ -33,7 +33,7 @@ export function BlitzRewardDetails({ reward, result, celebrate = false }: {
     </dl>
     {promoted && <p className="promoted-line" role="status">{text.promoted(currentRank.rank)}, {currentRank.title}</p>}
     <div className="action-row">
-      {result.correct > 0 && <FlexButton card={{ kind: "blitz", ...result, elo: reward.earnedElo }} />}
+      {result.correct > 0 && <FlexButton card={{ kind: "blitz", ...result, elo: reward.earnedElo, foxRank: currentRank.rank }} />}
       <ButtonLink href="/profile" variant="quiet">{text.view}</ButtonLink>
     </div>
     {celebrate && promoted && settled && <PromotionModal previousElo={reward.previousElo} totalElo={reward.totalElo} />}

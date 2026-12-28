@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useLanguage, useText } from "@/components/i18n/language-provider";
 import { useProfile } from "@/components/profile/profile-provider";
 import { Button } from "@/components/ui/button";
+import { getRankProgress } from "@/config/rank-progress";
 import type { FlexCardData } from "@/lib/flex/card";
 import { drawFlexCard } from "@/lib/flex/draw-card";
 
@@ -13,12 +14,13 @@ export function FlexCardModal({ card, onClose }: { card: FlexCardData; onClose: 
   const text = useText().flex;
   const { state } = useProfile();
   const nickname = state.status === "ready" ? state.profile.nickname : null;
+  const playerRank = getRankProgress(state.status === "ready" ? state.profile.elo : 0).currentRank.rank;
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [image, setImage] = useState<{ file: File; url: string } | null>(null);
   const [message, setMessage] = useState("");
   // The card never changes while the modal is open, so draw what it opened with.
-  const [subject] = useState({ card, nickname });
+  const [subject] = useState({ card, nickname, playerRank });
 
   useEffect(() => {
     const element = dialog.current;
@@ -29,7 +31,7 @@ export function FlexCardModal({ card, onClose }: { card: FlexCardData; onClose: 
   useEffect(() => {
     let url = "";
     let active = true;
-    drawFlexCard(subject.card, subject.nickname).then((blob) => {
+    drawFlexCard(subject.card, subject.nickname, subject.playerRank).then((blob) => {
       if (!active) return;
       const file = new File([blob], `scrollsensei-${subject.card.kind}.png`, { type: "image/png" });
       url = URL.createObjectURL(file);

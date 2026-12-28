@@ -1,31 +1,36 @@
 @import "tailwindcss";
 
-/* System: the default dark HUD. Stored as "shonen-flame" so saved profiles keep working. */
+/* Shonen Flame: the default. Warm paper, ink outlines and round corners. */
 :root {
-  --paper: #070b14;
-  --solid: #0d1526;
-  --card: rgb(15 23 42 / 82%);
-  --field: #0a1220;
-  --ink: #e9f5ff;
-  --muted: #a3bace;
-  --primary: #00e5ff;
+  --paper: #fff7e6;
+  --solid: #ffffff;
+  --card: #ffffff;
+  --field: #fffbf2;
+  --ink: #111111;
+  --muted: #514539;
+  --primary: #f97316;
   --accent: #facc15;
-  --border: rgb(0 229 255 / 38%);
-  --edge: rgb(0 229 255 / 20%);
-  --on-primary: #03131a;
-  --on-accent: #191300;
-  --brand-accent: #ffc94d;
-  --focus: #ffffff;
-  --glow: rgb(0 229 255 / 26%);
-  --line: 1px;
-  --outline: 1px solid var(--border);
-  --hard-shadow: none;
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'90'%20height%3D'90'%3E%3Cpath%20d%3D'M14.5%20.5H89.5V75.5L75.5%2089.5H.5V14.5Z'%20fill%3D'rgba(15%2C23%2C42%2C.82)'%20stroke%3D'rgba(0%2C229%2C255%2C.4)'%2F%3E%3Cpath%20d%3D'M1.200%2031V14.800L14.800%201.200H31M89%2059V75.200L75.200%2089H59'%20fill%3D'none'%20stroke%3D'%2300E5FF'%20stroke-width%3D'2.4'%2F%3E%3C%2Fsvg%3E");
-  --page-glow: radial-gradient(60rem 34rem at 85% -8rem, rgb(0 140 190 / 24%), transparent 70%) no-repeat, radial-gradient(44rem 40rem at -10% 40rem, rgb(80 60 200 / 14%), transparent 70%) no-repeat;
-  --tint-accent: color-mix(in srgb, var(--accent) 13%, var(--solid));
-  --tint-primary: color-mix(in srgb, var(--primary) 11%, var(--solid));
-  --radius: 4px;
-  --heading-font: "Oxanium Variable", "Nirmala UI", "Noto Sans Devanagari", "Arial Black", sans-serif;
+  --border: #111111;
+  --edge: #111111;
+  --on-primary: #111111;
+  --on-accent: #111111;
+  --brand-accent: #ae3706;
+  --on-brand: #ffffff;
+  --link: #ae3706;
+  --focus: #111111;
+  --glow: rgb(249 115 22 / 30%);
+  --correct-text: #0b6b43;
+  --wrong-text: #b4232c;
+  --line: 2px;
+  --outline: 3px solid var(--border);
+  --hard-shadow: 4px 4px 0 var(--edge);
+  --page-glow: radial-gradient(44rem 28rem at 92% -6rem, rgb(250 204 21 / 26%), transparent 70%) no-repeat;
+  --tint-accent: color-mix(in srgb, var(--accent) 24%, var(--solid));
+  --tint-primary: color-mix(in srgb, var(--primary) 14%, var(--solid));
+  --radius: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --heading-font: "Outfit Variable", "Nirmala UI", "Noto Sans Devanagari", "Arial Black", sans-serif;
 }
 
 :root[data-theme="ink-manga"],
@@ -48,9 +53,9 @@
   --line: 2px;
   --outline: 3px solid var(--border);
   --hard-shadow: 4px 4px 0 var(--edge);
-  --frame: none;
   --page-glow: radial-gradient(rgb(17 17 17 / 9%) 1px, transparent 1.4px) 0 0 / 12px 12px;
-  --radius: 16px;
+  --radius: 18px;
+  --link: #18181b;
   --heading-font: "Outfit Variable", "Nirmala UI", "Noto Sans Devanagari", "Arial Black", sans-serif;
 }
 
@@ -71,18 +76,60 @@
   --brand-accent: #c4b5fd;
   --focus: #ffffff;
   --glow: rgb(139 92 246 / 34%);
-  --frame: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'90'%20height%3D'90'%3E%3Cpath%20d%3D'M14.5%20.5H89.5V75.5L75.5%2089.5H.5V14.5Z'%20fill%3D'rgba(28%2C17%2C52%2C.86)'%20stroke%3D'rgba(167%2C139%2C250%2C.45)'%2F%3E%3Cpath%20d%3D'M1.200%2031V14.800L14.800%201.200H31M89%2059V75.200L75.200%2089H59'%20fill%3D'none'%20stroke%3D'%23A78BFA'%20stroke-width%3D'2.4'%2F%3E%3C%2Fsvg%3E");
   --page-glow: radial-gradient(60rem 34rem at 85% -8rem, rgb(124 58 237 / 32%), transparent 70%) no-repeat, radial-gradient(44rem 40rem at -10% 40rem, rgb(190 40 160 / 14%), transparent 70%) no-repeat;
+  --link: #a78bfa;
+  --on-brand: #181329;
+  --correct-text: #34d399;
+  --wrong-text: #fb7185;
+  --line: 1px;
+  --outline: 1px solid var(--border);
+  --hard-shadow: none;
+  --tint-accent: color-mix(in srgb, var(--accent) 13%, var(--solid));
+  --tint-primary: color-mix(in srgb, var(--primary) 11%, var(--solid));
+  --radius: 18px;
+  --heading-font: "Oxanium Variable", "Nirmala UI", "Noto Sans Devanagari", "Arial Black", sans-serif;
+}
+
+/* System: the dark HUD, for A-Rank readers. */
+:root[data-theme="system"],
+[data-theme-swatch="system"] {
+  --paper: #070b14;
+  --solid: #0d1526;
+  --card: rgb(15 23 42 / 82%);
+  --field: #0a1220;
+  --ink: #e9f5ff;
+  --muted: #a3bace;
+  --primary: #00e5ff;
+  --accent: #facc15;
+  --border: rgb(0 229 255 / 38%);
+  --edge: rgb(0 229 255 / 20%);
+  --on-primary: #03131a;
+  --on-accent: #191300;
+  --brand-accent: #ffc94d;
+  --focus: #ffffff;
+  --glow: rgb(0 229 255 / 26%);
+  --line: 1px;
+  --outline: 1px solid var(--border);
+  --hard-shadow: none;
+  --page-glow: radial-gradient(60rem 34rem at 85% -8rem, rgb(0 140 190 / 24%), transparent 70%) no-repeat, radial-gradient(44rem 40rem at -10% 40rem, rgb(80 60 200 / 14%), transparent 70%) no-repeat;
+  --tint-accent: color-mix(in srgb, var(--accent) 13%, var(--solid));
+  --tint-primary: color-mix(in srgb, var(--primary) 11%, var(--solid));
+  --radius: 18px;
+  --link: var(--primary);
+  --on-brand: #191300;
+  --correct-text: #34d399;
+  --wrong-text: #fb7185;
+  --heading-font: "Oxanium Variable", "Nirmala UI", "Noto Sans Devanagari", "Arial Black", sans-serif;
 }
 
 [data-theme-swatch="shonen-flame"] {
-  --primary: #00e5ff;
+  --primary: #f97316;
   --accent: #facc15;
-  --paper: #070b14;
+  --paper: #fff7e6;
 }
 
-html { color-scheme: dark; }
-html[data-theme="ink-manga"] { color-scheme: light; }
+html { color-scheme: light; }
+html:is([data-theme="shadow-hunter"], [data-theme="system"]) { color-scheme: dark; }
 
 html {
   scroll-padding-top: 1rem;
@@ -140,20 +187,13 @@ textarea:focus-visible,
   box-shadow: var(--hard-shadow);
 }
 
-/* A single static frame image draws the notched corners, so panels cost nothing to animate or scroll. */
-html:not([data-theme="ink-manga"]) .panel {
-  border-color: transparent;
-  border-image: var(--frame) 32 fill / 32px;
-  background: none;
-}
-
 .ui-badge {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   padding: 0.3rem 0.55rem;
   border: var(--line) solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
   font-size: clamp(0.74rem, 2vw, 0.88rem);
@@ -172,7 +212,7 @@ html:not([data-theme="ink-manga"]) .panel {
   transform: translateY(-200%);
   padding: 0.5rem 0.85rem;
   border: var(--outline);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   background: var(--card);
   font-weight: 750;
 }
@@ -283,7 +323,7 @@ html:not([data-theme="ink-manga"]) .panel {
   aspect-ratio: 1;
   place-items: center;
   border: var(--line) solid var(--border);
-  border-radius: 0.7rem;
+  border-radius: var(--radius-sm);
   background: var(--tint-primary);
 }
 
@@ -318,7 +358,7 @@ html:not([data-theme="ink-manga"]) .panel {
   min-height: 2.75rem;
   padding: 0.4rem 0.6rem;
   border: var(--line) solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   background: var(--field);
   color: var(--ink);
 }
@@ -326,7 +366,7 @@ html:not([data-theme="ink-manga"]) .panel {
 .upload-form input::file-selector-button {
   margin-inline-end: 0.55rem;
   padding: 0.25rem 0.5rem;
-  border-radius: 0.3rem;
+  border-radius: 999px;
   background: var(--tint-primary);
   color: var(--ink);
   cursor: pointer;
@@ -385,7 +425,7 @@ html:not([data-theme="ink-manga"]) .panel {
   max-width: 52rem;
   padding: 0.65rem 0.8rem;
   border: var(--line) solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   background: var(--field);
   color: var(--ink);
 }
@@ -671,7 +711,7 @@ html:not([data-theme="ink-manga"]) .panel {
   height: 2.85rem;
   place-items: center;
   border: var(--line) solid var(--border);
-  border-radius: 0.7rem;
+  border-radius: var(--radius-sm);
   background: var(--accent);
   color: var(--on-accent);
   box-shadow: 2px 2px 0 var(--edge);
@@ -753,7 +793,7 @@ html:not([data-theme="ink-manga"]) .panel {
   min-height: 2.75rem;
   padding-inline: 0.45rem;
   border: var(--line) solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
 }
@@ -886,7 +926,7 @@ html:not([data-theme="ink-manga"]) .panel {
   min-width: 0;
   padding: 0.55rem 0.8rem;
   border: var(--line) solid var(--border);
-  border-radius: 0.7rem;
+  border-radius: var(--radius-sm);
   background: var(--paper);
 }
 
@@ -1275,7 +1315,7 @@ html:not([data-theme="ink-manga"]) .panel {
   min-height: 2.75rem;
   padding: 0.45rem 0.65rem;
   border: var(--line) solid var(--border);
-  border-radius: 0.6rem;
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
   font: inherit;

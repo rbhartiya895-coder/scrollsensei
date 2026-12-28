@@ -160,7 +160,7 @@ export function DuelRoom({ id, play = playDuel, onRematch }: { id: string; play?
       {previousElo !== undefined && <RankProgress previousElo={previousElo} totalElo={totalElo} play={played && award > 0} onSettled={settle} />}
       <SenseiCompanion mood={won ? "hype" : "happy"} line={won ? text.wonLine : text.lostLine} />
       <div className="action-row">
-        {won && <FlexButton card={{ kind: "duel", score, otherScore, elo: award }} />}
+        {won && <FlexButton card={{ kind: "duel", score, otherScore, elo: award, foxRank: previousElo === undefined ? undefined : getRankProgress(totalElo).currentRank.rank }} />}
         {onRematch ? <Button variant="quiet" onClick={onRematch}>{text.rematch}</Button> : <ButtonLink href="/library" variant="quiet">{text.rematch}</ButtonLink>}
       </div>
       {!onRematch && <p className="profile-help">{text.rematchHint}</p>}

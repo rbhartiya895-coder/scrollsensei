@@ -38,7 +38,7 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 - Unlockable cartoon sticker badges.
 - Asynchronous 1v1 friend duels.
 - Shareable PNG Flex Cards.
-- Three switchable anime-inspired themes and Demo Mode for previewing locked themes.
+- Four switchable anime-inspired themes and Demo Mode for previewing locked themes.
 
 ### Elo scoring
 
@@ -78,13 +78,14 @@ The Giant Slayer award replaces the standard winner award.
 
 | Theme | Availability |
 | --- | --- |
-| System (saved as `shonen-flame`) | Default |
+| Shonen Flame | Default |
 | Ink Manga | Unlocks at D-Rank |
 | Shadow Hunter | Unlocks at B-Rank |
+| System | Unlocks at A-Rank |
 
 ### Design
 
-Use an original anime-inspired fox mascot and a dark "System" HUD: obsidian surfaces, notched panels with 1px cyan borders, and one aura color per rank. Ink Manga keeps the light, hard-shadow look as an unlockable theme. Build responsive mobile-first layouts with playful microcopy and accessible controls.
+Use an original anime-inspired fox mascot that evolves through six forms, one per rank from E to S. Shonen Flame is the default look: warm paper, ink outlines, round corners. System is the dark HUD with cyan borders, unlocked at A-Rank. Keep corners round in every theme and one aura color per rank. Build responsive mobile-first layouts with playful microcopy and accessible controls.
 
 ## Local development
 
@@ -165,7 +166,7 @@ Apply [lesson languages and AI reservations](supabase/migrations/202612250005_le
 
 Keep the browser's cookies and site data to return to the same guest account. To use it on another device, open **Profile → Keep my guest progress**, verify an unused email, and set a password. Supabase retains the original user ID and its learning history. Clearing browser data before upgrading can make the guest profile inaccessible. An email already linked to a different account cannot be used for this upgrade.
 
-The Themes dialog saves unlocked selections to the guest profile after onboarding. System is the default and the sole unlocked theme at E-Rank. Demo Mode previews all three themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
+The Themes dialog saves unlocked selections to the guest profile after onboarding. Shonen Flame is the default and the sole unlocked theme at E-Rank. Demo Mode previews all four themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
 
 Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [server-side authentication](https://supabase.com/docs/guides/auth/server-side), and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
@@ -213,7 +214,7 @@ To verify Sprint B, register an account, open its email link, and check that hom
 1. In Supabase SQL Editor, paste and run the full [profile permissions test](supabase/tests/initial_profiles_permissions.sql). Check the messages for `ScrollSensei profile permission checks passed`. The tests create two temporary auth users, switch into the API roles, and roll back the fixtures. They verify row isolation, retries, zero defaults, column permissions, and theme constraints.
 2. In a browser, start a guest profile and check that it begins with zero Elo, zero streak and zero shields. Reload, edit the nickname and language, then reload again and check the saved values. Open onboarding in two tabs of the same browser and verify that a retry keeps the original profile.
 3. In a separate browser profile or private browser session, create a second guest. Compare the two anonymous user IDs in **Authentication → Users** and the corresponding rows in **Table Editor → profiles**.
-4. On an E-Rank account, preview Ink Manga and Shadow Hunter in Demo Mode. Check that **Saved theme** stays System on **Profile** and after a reload.
+4. On an E-Rank account, preview Ink Manga, Shadow Hunter and System in Demo Mode. Check that **Saved theme** stays Shonen Flame on **Profile** and after a reload.
 
 ## PDF text extraction
 

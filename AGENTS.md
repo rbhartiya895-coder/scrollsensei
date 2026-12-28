@@ -36,7 +36,7 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 - Unlockable cartoon sticker badges.
 - Asynchronous 1v1 friend duels.
 - Shareable PNG Flex Cards.
-- Three switchable anime-inspired themes and Demo Mode for previewing locked themes.
+- Four switchable anime-inspired themes and Demo Mode for previewing locked themes.
 
 ### Elo scoring
 
@@ -76,13 +76,14 @@ The Giant Slayer award replaces the standard winner award.
 
 | Theme | Availability |
 | --- | --- |
-| System (saved as `shonen-flame`) | Default |
+| Shonen Flame | Default |
 | Ink Manga | Unlocks at D-Rank |
 | Shadow Hunter | Unlocks at B-Rank |
+| System | Unlocks at A-Rank |
 
 ### Design
 
-Use an original anime-inspired fox mascot and a dark "System" HUD: obsidian surfaces, notched panels with 1px cyan borders, and one aura color per rank. Ink Manga keeps the light, hard-shadow look as an unlockable theme. Build responsive mobile-first layouts with playful microcopy and accessible controls.
+Use an original anime-inspired fox mascot that evolves through six forms, one per rank from E to S. Shonen Flame is the default look: warm paper, ink outlines, round corners. System is the dark HUD with cyan borders, unlocked at A-Rank. Keep corners round in every theme and one aura color per rank. Build responsive mobile-first layouts with playful microcopy and accessible controls.
 
 ## Agent rules
 

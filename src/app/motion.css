@@ -104,15 +104,25 @@ fieldset:not(:disabled) > .answer-tile:active { transform: scale(0.97); transiti
 .takeaway-card[aria-pressed="true"] { animation: pop-soft 180ms var(--snap); }
 .takeaway-card[aria-pressed="true"] .takeaway-stamp { animation: stamp 180ms var(--snap); }
 
-/* Rank-up alert ---------------------------------------------------------- */
+/* Evolution ---------------------------------------------------------------
+   The old form turns to light, trades places with the new shape, then the new form steps out. */
 .alert-badge { animation: rise 200ms var(--settle) both; }
-.promotion-crest .rank-crest { animation: crest-in 700ms var(--settle) 120ms both; }
-@keyframes crest-in { from { opacity: 0; transform: perspective(60rem) rotateY(170deg) scale(0.4); } 30% { opacity: 1; } to { transform: perspective(60rem) rotateY(0) scale(1); } }
+.promotion[data-stage="evolving"] [data-layer="old"] { animation: old-form 2.4s linear both; }
+.promotion[data-stage="evolving"] [data-layer="old-light"] { animation: old-light 2.4s linear both; }
+.promotion[data-stage="evolving"] [data-layer="new-light"] { animation: new-light 2.4s linear both; }
+.promotion[data-stage="evolving"] [data-layer="new"] { animation: new-form 2.4s linear both; }
+.promotion[data-stage="evolving"] .evolution-flash { animation: evolve-flash 2.4s ease-in both; }
+@keyframes old-form { 0% { opacity: 0; transform: scale(0.86); } 10%, 16% { opacity: 1; transform: scale(0.9); } 19% { transform: scale(0.9) translateX(-5px); } 22% { transform: scale(0.9) translateX(5px); } 25% { transform: scale(0.9) translateX(-5px); } 32% { opacity: 1; transform: scale(0.9); } 33%, 100% { opacity: 0; } }
+@keyframes old-light { 0%, 16% { opacity: 0; transform: scale(0.9); } 32%, 40% { opacity: 1; transform: scale(0.9); } 48% { opacity: 0; transform: scale(0.6); } 49% { opacity: 0; } 57% { opacity: 1; transform: scale(0.9); } 64% { opacity: 0; transform: scale(0.6); } 72% { opacity: 1; transform: scale(0.94); } 78%, 100% { opacity: 0; transform: scale(0.6); } }
+@keyframes new-light { 0%, 40% { opacity: 0; transform: scale(0.6); } 48% { opacity: 1; transform: scale(0.95); } 57% { opacity: 0; transform: scale(0.6); } 64% { opacity: 1; transform: scale(0.98); } 72% { opacity: 0; transform: scale(0.7); } 78%, 94% { opacity: 1; transform: scale(1.02); } 100% { opacity: 0; transform: scale(1); } }
+@keyframes new-form { 0%, 86% { opacity: 0; } 87%, 100% { opacity: 1; } }
+@keyframes evolve-flash { 0%, 76% { opacity: 0; transform: scale(0.2); } 88% { opacity: 1; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.7); } }
+.promotion[data-stage="done"] [data-layer="new"] { animation: power-up 700ms var(--settle), hover 5s ease-in-out 700ms infinite alternate; }
 .promotion .crest-ring { animation: orbit 22s linear infinite; }
 @keyframes orbit { to { transform: rotate(1turn); } }
-.promotion .ink-burst i { animation-delay: calc(var(--wait) + 480ms); }
-.promotion .hud-box { animation: rise 220ms var(--settle) 520ms both; }
-.promotion-actions { animation: rise 220ms var(--settle) 640ms both; }
+.promotion[data-stage="done"] .promotion-crest { animation: stamp 260ms var(--snap) 120ms both; }
+.promotion[data-stage="done"] .hud-box { animation: rise 220ms var(--settle) both; }
+.promotion[data-stage="done"] .promotion-actions { animation: rise 220ms var(--settle) 80ms both; }
 .flex-preview img { animation: rise 200ms var(--settle) both; }
 .streak-toast { animation: rise 200ms var(--settle) both; }
 .ui-dialog[open], .flex-modal[open] { animation: rise 180ms var(--settle); }

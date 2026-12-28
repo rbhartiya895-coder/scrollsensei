@@ -11,7 +11,7 @@ test("rank boundaries and theme unlocks match the approved ladder", () => {
   ] as const;
   for (const [elo, rank] of cases) assert.equal(getRankProgress(elo).currentRank.rank, rank);
   assert.equal(getRankProgress(1900).nextRank, null);
-  for (const [theme, threshold] of [["ink-manga", 150], ["shadow-hunter", 800]] as const) {
+  for (const [theme, threshold] of [["ink-manga", 150], ["shadow-hunter", 800], ["system", 1300]] as const) {
     assert.equal(isThemeUnlocked(theme, getRankProgress(threshold - 1).currentRank.rank), false);
     assert.equal(isThemeUnlocked(theme, getRankProgress(threshold).currentRank.rank), true);
   }

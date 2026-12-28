@@ -7,14 +7,25 @@ import rankC from "@/assets/system/card-rank-c.webp";
 import rankD from "@/assets/system/card-rank-d.webp";
 import rankE from "@/assets/system/card-rank-e.webp";
 import rankS from "@/assets/system/card-rank-s.webp";
+import crestA from "@/assets/system/crest-a.webp";
+import crestB from "@/assets/system/crest-b.webp";
+import crestC from "@/assets/system/crest-c.webp";
+import crestD from "@/assets/system/crest-d.webp";
+import crestE from "@/assets/system/crest-e.webp";
+import crestS from "@/assets/system/crest-s.webp";
 import streakArt from "@/assets/system/card-streak.webp";
 import { markShapes } from "@/components/layout/brand-mark";
+import { foxForm } from "@/config/mascot";
 import type { FlexCardData } from "./card";
+import { foxArt } from "./fox-art";
 
 const width = 1080;
 const height = 1920;
 const family = '"Oxanium Variable", "Nirmala UI", "Noto Sans Devanagari", sans-serif';
 const rankArt: Record<string, StaticImageData> = { E: rankE, D: rankD, C: rankC, B: rankB, A: rankA, S: rankS };
+const crests: Record<string, StaticImageData> = { E: crestE, D: crestD, C: crestC, B: crestB, A: crestA, S: crestS };
+/** Centre and width of the fox on each artwork. */
+const foxSpots = { rank: [540, 778, 690], duel: [520, 1225, 800], blitz: [540, 1325, 800], streak: [540, 935, 590] } as const;
 
 const steel = ["#ffffff", "#bfe6f7"];
 const chrome = ["#f4fcff", "#8fd6f5", "#f0fbff"];
@@ -122,17 +133,43 @@ function content(ctx: CanvasRenderingContext2D, card: FlexCardData) {
   }
 }
 
-export async function drawFlexCard(card: FlexCardData, nickname: string | null): Promise<Blob> {
-  const art = card.kind === "rank" ? rankArt[card.rank] ?? rankE : { duel: duelArt, blitz: blitzArt, streak: streakArt }[card.kind];
+async function load(art: StaticImageData) {
   const image = new Image();
   image.src = art.src;
-  await Promise.all([image.decode(), document.fonts.load(`800 80px ${family}`), document.fonts.load(`700 80px ${family}`)]);
+  await image.decode();
+  return image;
+}
+
+function fox(ctx: CanvasRenderingContext2D, card: FlexCardData, rank: string, art: HTMLImageElement, crest: HTMLImageElement) {
+  const [x, y, size] = foxSpots[card.kind];
+  const tall = size * art.naturalHeight / art.naturalWidth;
+  if (card.kind === "rank") {
+    // Push the painted crest back so it frames the fox. The crest returns as a badge.
+    const shade = ctx.createRadialGradient(x, y, 120, x, y, 340);
+    shade.addColorStop(0, "rgb(6 14 22 / 88%)");
+    shade.addColorStop(1, "transparent");
+    ctx.fillStyle = shade;
+    ctx.fillRect(x - 340, y - 340, 680, 680);
+  }
+  ctx.save();
+  ctx.shadowColor = foxForm(rank).mark;
+  ctx.shadowBlur = 40;
+  ctx.drawImage(art, x - size / 2, y - tall / 2, size, tall);
+  ctx.restore();
+  if (card.kind === "rank") ctx.drawImage(crest, x + 150, y + 90, 210, 210 * crest.naturalHeight / crest.naturalWidth);
+}
+
+export async function drawFlexCard(card: FlexCardData, nickname: string | null, playerRank: string): Promise<Blob> {
+  const art = card.kind === "rank" ? rankArt[card.rank] ?? rankE : { duel: duelArt, blitz: blitzArt, streak: streakArt }[card.kind];
+  const rank = card.kind === "rank" ? card.rank : card.foxRank ?? playerRank;
+  const [image, foxImage, crest] = await Promise.all([load(art), load(foxArt(rank)), load(crests[rank] ?? crestE), document.fonts.load(`800 80px ${family}`), document.fonts.load(`700 80px ${family}`)]);
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is unavailable.");
   ctx.drawImage(image, 0, 0, width, height);
+  fox(ctx, card, rank, foxImage, crest);
   content(ctx, card);
   footer(ctx, nickname);
   return new Promise((resolve, reject) => canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Export failed.")), "image/png"));

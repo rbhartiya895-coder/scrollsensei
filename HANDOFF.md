@@ -30,6 +30,32 @@ The public demo can run without private credentials. Auth and persistence QA use
 - Public: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - Server only: `SUPABASE_SERVICE_ROLE_KEY`, `SARVAM_API_KEY`, `ENABLE_LIVE_AI`, `ENABLE_GOOGLE_AUTH`, optional `BULBUL_MODEL`. Keep production `ENABLE_LIVE_AI=false` and Google sign-in disabled until configured. The Turnstile secret stays in Supabase Auth. Each worktree has its own ignored environment file.
 
+## Third UI pass on design/claude-polish: original theme, fox evolution
+
+Awaiting product owner review. No server code, SQL or migration changed. The validated theme list in `src/config/themes.ts` gained one id.
+
+### Needs Codex before release
+
+**Saving the System theme.** The new theme id `system` unlocks at A-Rank (1300 Elo). The database constraints on `profiles.selected_theme` still allow three ids, so an A-Rank player who equips System gets the normal "could not save" message and keeps their old theme. Previewing works. Migration 001 defines both checks. A new migration needs to:
+
+- add `'system'` to `profiles_theme_allowed`
+- add `or (selected_theme = 'system' and elo >= 1300)` to the unlock check that follows it
+- extend `supabase/tests/blitz_elo_permissions.sql` with 1299 refused and 1300 allowed
+
+The product owner said "after Shadow Hunter". A-Rank is the reading used here, because it is the next rank.
+
+### Shared interfaces changed
+
+| Area | Change |
+| --- | --- |
+| Theme `shonen-flame` | Named Shonen Flame again, with the original cream look. Still the default, so saved profiles need no change. |
+| Theme `system` | The dark look from the second pass, under its own id. |
+| `src/config/mascot.ts`, `src/assets/mascot` | Six fox forms, one per rank. `node scripts/build-mascot.mjs` rebuilds the artwork from `sensei-fox.webp`. |
+| `PromotionModal` | Plays the evolution from the old form to the new one, about 2.4 seconds. A tap skips it. Reduced motion shows the new form at once. |
+| `FlexCardData` | Optional `foxRank` on duel, Blitz and streak cards. Without it the card uses the player's saved rank. |
+
+The rank-up alert, and so the evolution, needs `previousElo` after a duel. See the table below.
+
 ## Second UI pass on design/claude-polish: System interface
 
 Awaiting product owner review. No API route, server action body, SQL, migration or AI setting changed. One dependency was added: `@fontsource-variable/oxanium` (OFL-1.1), the display font.
@@ -59,7 +85,6 @@ Demo question explanations exist in one language only, so a Hindi demo round sti
 
 | Area | Change |
 | --- | --- |
-| Theme `shonen-flame` | Same stored id and constraint. Its name is now System and it is the dark default. Ink Manga is the light unlock. |
 | `ranks.json` | New aura colors. Thresholds and titles are unchanged. |
 | `LanguageProvider`, `src/config/ui-text.ts` | Interface text in English and Hindi, chosen by the `scrollsensei.lang` cookie. Separate from `preferred_language`. Library, auth, profile and voice screens are still English. |
 | `QuizClock` | Owns its own ticks. Pass `clock` from `startClock(deadline, serverTime)`. |

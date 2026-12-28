@@ -58,7 +58,7 @@ const en = {
     progress: "Player progress", view: "View player progress", promoted: (rank: string) => `Promoted to ${rank}-Rank`,
   },
   promotion: {
-    alert: "System alert", title: "Rank promoted", unlocked: "Theme unlocked:", flex: "Flex this card", equip: (theme: string) => `Equip ${theme}`,
+    alert: "System alert", evolving: "Your fox is evolving…", evolved: (form: string) => `Your fox evolved into ${form}`, title: "Rank promoted", unlocked: "Theme unlocked:", flex: "Flex this card", equip: (theme: string) => `Equip ${theme}`,
     equipped: "Theme equipped", preview: "Previewing this theme. It saves once your new rank has synced.", close: "Continue",
   },
   flex: {
@@ -149,7 +149,7 @@ const hi: InterfaceText = {
     progress: "आपकी प्रगति", view: "अपनी प्रगति देखें", promoted: (rank) => `${rank}-रैंक मिली`,
   },
   promotion: {
-    alert: "सिस्टम अलर्ट", title: "रैंक बढ़ गई", unlocked: "नई थीम खुली:", flex: "कार्ड शेयर करें", equip: (theme) => `${theme} लगाएँ`,
+    alert: "सिस्टम अलर्ट", evolving: "आपकी लोमड़ी बदल रही है…", evolved: (form) => `आपकी लोमड़ी अब ${form} है`, title: "रैंक बढ़ गई", unlocked: "नई थीम खुली:", flex: "कार्ड शेयर करें", equip: (theme) => `${theme} लगाएँ`,
     equipped: "थीम लग गई", preview: "थीम का प्रीव्यू चल रहा है। नई रैंक सिंक होने पर यह सेव होगी।", close: "आगे बढ़ें",
   },
   flex: {
