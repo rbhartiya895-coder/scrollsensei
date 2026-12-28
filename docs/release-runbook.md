@@ -1,6 +1,19 @@
 # Production release runbook
 
-Status, 28 December 2026: **tested and ready for approval, not run.** Production still serves Sprint E `3d9644f` according to the handoff. Every step marked **Approval** waits for the product owner.
+Status, 29 December 2026, 01:10 IST: **database and app released, live AI off, paused by the product owner until morning.** All three production steps are approved.
+
+| Step | State |
+| --- | --- |
+| Backup | Snapshot in schema `release_backup_20261228`, same project, no API access. Does not protect against losing the project |
+| Migrations 013, 014, corrected 015, 016 | Applied, ledger `202612250005` to `0016`, player data unchanged |
+| App | `e63d505` on `main`, deployment `dpl_CNErCmR7ZmjES8PnnY6y36wiGYww`. Roll back to `dpl_GbP7YPb15Lf3nPpsiKq8L2yvCZYR` (`3d9644f`) |
+| Live checks passed | Signed-out pages at phone and desktop size, demo lesson, narration, Tamil, quiz, theme locks, refused signed-out and cross-site requests, password recovery up to setting the new password, guest creation |
+| Live checks open | Email sign-up, new-account onboarding, sign-in with the reset password, signed-in features, progress restoration |
+| Live AI, library search, Prism | Off. `SARVAM_API_KEY` is listed in Vercel. The two feature flags do not exist yet |
+
+**Do not push to `main` until the Supabase GitHub integration is confirmed off.** Each push made it try migration 001, which failed safely because the tables exist. The product owner says the setting is changed; this is not confirmed. Custom SMTP is also unconfirmed: without it, Supabase emails only team members.
+
+The sections below are the plan as written before the release.
 
 ## What is known about production
 
