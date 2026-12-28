@@ -3,7 +3,7 @@ import "server-only";
 import { createServiceClient } from "../supabase/service";
 import { LessonStoreError } from "./store";
 
-type Operation = "translation" | "recall" | "feedback" | "dictate";
+type Operation = "translation" | "recall" | "feedback" | "dictate" | "prism_review";
 type Reservation = { request_id: string | null; refusal: "lesson_unavailable" | "cached" | "active_job" | "daily_limit" | null };
 
 export function extendedLessonStore(ownerId: string, lessonId: string) {

@@ -57,3 +57,5 @@ The API review used documentation only. Account entitlements and candidate outco
 ## Functional worktree
 
 The [library search integration note](docs/library-semantic-search.md) records the current Sarvam audit, library search contract, front-end fixtures and verification. The production baseline above still applies.
+
+The [Prism recall review note](docs/prism-recall-review.md) records the opt-in review endpoint, synthetic fixtures, usage evidence and migration 014. No production rollout is implied.
