@@ -7,6 +7,8 @@ import { readPcm, sampleRate, writeWav } from "../src/lib/audio/wav";
 const runtime = "https://apps.sarvam.ai/api/app-runtime";
 const frameBytes = 960; // 30 ms of 16 kHz mono PCM16.
 const maxCallMs = 27_000;
+const greetingQuietMs = 900;
+const playbackMarginMs = 200;
 const maxOutputBytes = sampleRate * 2 * 18;
 const settingId = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
 const frameSchema = z.object({
@@ -68,6 +70,8 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
     const socket = new WebSocket(url);
     let sendStart: ReturnType<typeof setTimeout> | undefined;
     let greetingPlaybackEnd = 0;
+    let greetingFrames = 0;
+    let greetingCompleted = false;
     let sendFrames: ReturnType<typeof setInterval> | undefined;
     let responseIdle: ReturnType<typeof setTimeout> | undefined;
     let heard = "";
@@ -98,7 +102,7 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       if (!signal?.aborted && heard && reply && outputSize >= sampleRate / 2 && chunks.some((part) => part.some((byte) => byte !== 0))) {
         resolve({ heard, reply, wav: writeWav(chunks) });
       } else {
-        reject(new Error("Voice Agents did not return a complete spoken response (sent " + sent + " PCM bytes, received " + outputSize + " reply PCM bytes, heard=" + Boolean(heard) + ", reply=" + Boolean(reply) + ")."));
+        reject(new Error("Voice Agents did not return a complete spoken response (sent " + sent + " PCM bytes, received " + outputSize + " reply PCM bytes, heard=" + Boolean(heard) + ", reply=" + Boolean(reply) + ", greeting frames=" + greetingFrames + ", greeting completed=" + greetingCompleted + ")."));
       }
     }
 
@@ -135,14 +139,23 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       const audio = event.type === "server.media.audio_chunk" || event.type === "server.media.audio";
       const transcript = event.type === "server.event.transcription";
       if (audio && !sendFrames && event.status !== "failed") {
-        // Follow the SDK's playback drain estimate before sending the synthetic utterance.
-        clearTimeout(sendStart);
+        const pcmFrame = Buffer.from(event.audio_base64 ?? "", "base64");
         const now = performance.now();
-        const byteLength = Buffer.from(event.audio_base64 ?? "", "base64").length;
         const rate = event.sample_rate && event.sample_rate > 0 ? event.sample_rate : sampleRate;
-        greetingPlaybackEnd = Math.max(now, greetingPlaybackEnd) + byteLength * 500 / rate;
-        if (event.status === "completed") {
-          sendStart = setTimeout(beginInput, Math.max(0, greetingPlaybackEnd - now) + 200);
+        let energy = 0;
+        const samples = Math.floor(pcmFrame.length / 2);
+        for (let sample = 0; sample < samples; sample++) energy += pcmFrame.readInt16LE(sample * 2) ** 2;
+        const audible = samples > 0 && Math.sqrt(energy / samples) > 32768 * 0.01;
+        if (audible) {
+          greetingFrames++;
+          greetingPlaybackEnd = Math.max(now, greetingPlaybackEnd) + samples * 1000 / rate;
+        }
+        if (event.status === "completed" || audible) {
+          clearTimeout(sendStart);
+          greetingCompleted = event.status === "completed";
+          // Zero-energy keepalives must not cancel an input slot when the runtime omits completion.
+          const margin = greetingCompleted ? playbackMarginMs : greetingQuietMs;
+          sendStart = setTimeout(beginInput, Math.max(0, greetingPlaybackEnd - now) + margin);
         }
       }
 

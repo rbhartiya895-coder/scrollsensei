@@ -38,7 +38,7 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 - Unlockable cartoon sticker badges.
 - Asynchronous 1v1 friend duels.
 - Shareable PNG Flex Cards.
-- Three switchable anime-inspired themes and Demo Mode for previewing locked themes.
+- Four switchable anime-inspired themes and Demo Mode for previewing locked themes.
 
 ### Elo scoring
 
@@ -166,7 +166,7 @@ Apply [lesson languages and AI reservations](supabase/migrations/202612250005_le
 
 Keep the browser's cookies and site data to return to the same guest account. To use it on another device, open **Profile → Keep my guest progress**, verify an unused email, and set a password. Supabase retains the original user ID and its learning history. Clearing browser data before upgrading can make the guest profile inaccessible. An email already linked to a different account cannot be used for this upgrade.
 
-The Themes dialog saves unlocked selections to the guest profile after onboarding. Shonen Flame is the default and the sole unlocked theme at E-Rank. Demo Mode previews all three themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
+The Themes dialog saves unlocked selections to the player profile. Shonen Flame is the default and the sole unlocked theme at E-Rank. Demo Mode previews all four themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
 
 Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [server-side authentication](https://supabase.com/docs/guides/auth/server-side), and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 

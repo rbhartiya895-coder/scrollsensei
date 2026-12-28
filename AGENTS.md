@@ -36,7 +36,7 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 - Unlockable cartoon sticker badges.
 - Asynchronous 1v1 friend duels.
 - Shareable PNG Flex Cards.
-- Three switchable anime-inspired themes and Demo Mode for previewing locked themes.
+- Four switchable anime-inspired themes and Demo Mode for previewing locked themes.
 
 ### Elo scoring
 
