@@ -67,9 +67,17 @@ async function control<T>(path: string, schema: z.ZodType<T>, options: { method?
   }
 }
 
-function signedUrl(value: string, path: string) {
+function signedUrl(value: string, path: string, operation: "upload" | "download") {
   const url = new URL(value);
-  if (url.origin !== origin || url.username || url.password || url.pathname !== path || !url.search) {
+  const proxy = url.origin === origin && url.pathname === path && url.search;
+  // Sarvam assigns the Azure account and blob path in its authenticated control response.
+  const params = url.searchParams;
+  const permissions = params.get("sp") ?? "";
+  const azureBlob = /^[a-z0-9]{3,24}\.blob\.core\.windows\.net$/.test(url.hostname) &&
+    /^\/[^/]+\/.+/.test(url.pathname) && params.getAll("sig").length === 1 &&
+    params.get("sig") && params.get("sv") && params.get("se") && params.get("sr") === "b" &&
+    (operation === "upload" ? /^[cw]+$/.test(permissions) : permissions === "r");
+  if (url.protocol !== "https:" || url.port || url.username || url.password || url.hash || (!proxy && !azureBlob)) {
     throw new Error("Dubbing returned an unexpected transfer URL.");
   }
   return url;
@@ -86,7 +94,7 @@ export async function submitWalkthroughDub(source: Buffer, rememberJob: (id: str
     }),
   });
   await rememberJob(job.job_id);
-  const upload = await request(signedUrl(job.upload_url, "/dubbing/uploads/" + job.job_id), {
+  const upload = await request(signedUrl(job.upload_url, "/dubbing/uploads/" + job.job_id, "upload"), {
     method: "PUT", headers: { "content-type": "audio/wav", "x-ms-blob-type": "BlockBlob" },
     body: Uint8Array.from(source),
   });
@@ -128,9 +136,11 @@ export async function collectWalkthroughDub(jobId: string) {
   if (audio?.status !== "completed" || !audio.download_url || subtitles?.status !== "completed" || !subtitles.download_url) return null;
 
   const downloadPath = "/dubbing/exports/" + jobId + "/hi-IN/";
+  const audioUrl = signedUrl(audio.download_url, downloadPath + "audio", "download");
+  const subtitleUrl = signedUrl(subtitles.download_url, downloadPath + "srt", "download");
   const [wav, srt] = await Promise.all([
-    request(signedUrl(audio.download_url, downloadPath + "audio"), {}).then((r) => readBounded(r, maxClipBytes)),
-    request(signedUrl(subtitles.download_url, downloadPath + "srt"), {}).then((r) => readBounded(r, 32 * 1024)),
+    request(audioUrl, {}).then((r) => readBounded(r, maxClipBytes)),
+    request(subtitleUrl, {}).then((r) => readBounded(r, 32 * 1024)),
   ]);
   if (wav.length < 44 || wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE" ||
     wav.readUInt32LE(4) + 8 !== wav.length) throw new Error("Dubbing returned invalid WAV audio.");

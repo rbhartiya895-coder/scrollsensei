@@ -23,7 +23,8 @@
     "test:prism-review": "node --conditions=react-server --import tsx --test tests/prism-review.test.ts",
     "dub:walkthrough": "node --conditions=react-server --env-file-if-exists=.env --env-file-if-exists=.env.local --import tsx scripts/dub-walkthrough.ts",
     "test:walkthrough-dubbing": "node --conditions=react-server --import tsx --test tests/walkthrough-dubbing.test.ts",
-    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a && npm run test:progression && npm run test:library-search && npm run test:prism-review && npm run test:walkthrough-dubbing",
+    "test:voice-coach": "node --conditions=react-server --import tsx --test tests/voice-coach.test.ts",
+    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a && npm run test:progression && npm run test:library-search && npm run test:prism-review && npm run test:walkthrough-dubbing && npm run test:voice-coach",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit"
   },
