@@ -1,0 +1,27 @@
+{
+  "request": { "query": "keeping a reading habit when I am busy" },
+  "results": {
+    "status": 200,
+    "body": {
+      "matches": [
+        { "lessonId": "d3f0cd1a-1ce7-47b7-a7ab-bdd4801cfc19", "title": "A Small Reading Habit", "topic": "Habit formation" },
+        { "lessonId": "d549a506-d163-4b46-b772-006ed0bcfd21", "title": "Make Time for Deep Work", "topic": "Attention" }
+      ],
+      "searched": 9,
+      "scopeLimited": false
+    }
+  },
+  "empty": { "status": 200, "body": { "matches": [], "searched": 0, "scopeLimited": false } },
+  "paused": {
+    "status": 503,
+    "body": { "code": "paused", "message": "Search by meaning is paused. You can still browse saved lessons." }
+  },
+  "cooldown": {
+    "status": 429,
+    "body": { "code": "cooldown", "message": "Wait 30 seconds between searches." }
+  },
+  "dailyLimit": {
+    "status": 429,
+    "body": { "code": "daily_limit", "message": "Today's search limit has been reached." }
+  }
+}
