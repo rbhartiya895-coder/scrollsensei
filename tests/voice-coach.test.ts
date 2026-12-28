@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { writeWav, readPcm } from "../src/lib/audio/wav";
 import { requestVoiceCoach } from "../scripts/voice-coach-probe";
 
-test("hears synthetic input and returns spoken audio when the server greets without a connection event", async (t) => {
+test("hears synthetic input and returns spoken audio after the greeting completes, even without a connection event", async (t) => {
   for (const key of ["SAMVAAD_API_KEY", "SAMVAAD_ORG_ID", "SAMVAAD_WORKSPACE_ID", "SAMVAAD_APP_ID"]) {
     const previous = process.env[key];
     process.env[key] = "fixture";
@@ -14,6 +14,7 @@ test("hears synthetic input and returns spoken audio when the server greets with
   }
   let transfers = 0;
   let connections = 0;
+  let greetingCompleted = false;
   const greeting = Buffer.alloc(960, 1).toString("base64");
   const answer = Buffer.alloc(16000, 2).toString("base64");
   const original = globalThis.WebSocket;
@@ -30,9 +31,16 @@ test("hears synthetic input and returns spoken audio when the server greets with
     send(message: string) {
       const frame = JSON.parse(message);
       if (frame.type === "client.action.interaction_start") {
-        queueMicrotask(() => this.receive({ type: "server.media.audio_chunk", audio_base64: greeting }));
+        queueMicrotask(() => this.receive({
+          type: "server.media.audio_chunk", audio_base64: greeting, status: "pending",
+        }));
+        setTimeout(() => {
+          greetingCompleted = true;
+          this.receive({ type: "server.media.audio_chunk", status: "completed", audio_base64: "" });
+        }, 650);
       }
       if (frame.type === "client.media.audio_chunk" && ++transfers === 1) {
+        assert.equal(greetingCompleted, true);
         assert.equal(frame.format, "audio/wav");
         assert.equal(frame.sample_rate, 16000);
         assert.equal(Buffer.from(frame.audio_base64, "base64").length, 960);
