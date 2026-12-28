@@ -4,17 +4,22 @@ Status, 28 December 2026: **prepared, not run.** Production still serves Sprint 
 
 ## What is known about production
 
-Project `crdxdpdhxcgjpujlortk`, read on 28 December 2026 through the public API with the publishable key the live site already ships. No rows were read and nothing was written.
+Project `crdxdpdhxcgjpujlortk`, read on 28 December 2026. No player rows were read and nothing was written.
 
 | Sign | Result |
 | --- | --- |
-| `profiles.appearance` (withdrawn 015) | Column does not exist |
-| `library_search_*` tables (013) | Not found |
-| `duel_players.settlement_elo` (016) | Column does not exist |
-| 014, corrected 015, function bodies | Not visible this way |
-| Migration ledger | **Not read.** Needs project access |
+| `profiles.appearance` and its constraint (withdrawn 015) | Do not exist, and no public table has a dropped column |
+| Signs of 013, 014, corrected 015 and 016 | All absent |
+| Sprint E baseline (`friend_duels`) | Present |
+| Migration ledger | `202612250005` to `202612250012` only |
 
-So the withdrawn 015 is not in the current schema. The ledger must still be read, because a listed `202612250015` would make the corrected 015 be skipped.
+The missing 013, 015 and 016 objects were first seen through the public API. The ledger and full preflight were then read by a separate read-only session with project access, which reported these results.
+
+**Conclusion:** the withdrawn 015 is not recorded and left no trace. The path is 013, 014, corrected 015, 016. No 017 is needed.
+
+**001 to 004 are not in the ledger**, although their objects exist. `supabase db push` could treat them as missing and rerun them, so do not use it on production. Apply only the four new files, one at a time. Leave 001 to 004 unrecorded: `supabase migration repair` would write to the production ledger and is not needed for this release.
+
+After each file, check that the ledger holds the repository version, such as `202612250013`. Some tools record the time of application instead.
 
 ## 1. Preflight, read only
 
