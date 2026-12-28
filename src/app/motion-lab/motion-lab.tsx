@@ -12,6 +12,7 @@ import { SenseiCompanion, type SenseiMood } from "@/components/sensei/sensei-com
 import { Button } from "@/components/ui/button";
 import ranks from "@/config/ranks.json";
 import { getRankProgress } from "@/config/rank-progress";
+import { CodexFixtures } from "./codex-fixtures";
 import type { LessonQuestion } from "@/lib/lessons/contracts";
 import { gradeSample, sampleBlitz } from "@/lib/lessons/sample-rounds";
 
@@ -46,7 +47,7 @@ function sampleDuel(questions: LessonQuestion[], elo: number, onAward: (award: n
   };
 }
 
-export function MotionLab({ questions }: { questions: LessonQuestion[] }) {
+export function MotionLab({ questions, takeaways }: { questions: LessonQuestion[]; takeaways: string[] }) {
   const [elo, setElo] = useState(startElo);
   const [mood, setMood] = useState<SenseiMood>("idle");
   const [foxRank, setFoxRank] = useState("E");
@@ -74,6 +75,7 @@ export function MotionLab({ questions }: { questions: LessonQuestion[] }) {
     <ChapterBlitz key={`blitz-${blitz.number}`} lessonId="motion-lab" questions={questions} request={blitz.play} />
     <h2>Friend duel</h2>
     <DuelRoom key={`duel-${duel.number}`} id="motion-lab" play={duel.play} onRematch={() => setDuel({ number: duel.number + 1, play: newDuel(elo) })} />
+    <CodexFixtures takeaways={takeaways} />
     <h2>Flex Cards</h2>
     <div className="action-row">
       <FlexButton label="Rank" card={{ kind: "rank", rank: "D", title: "Page Flipper", elo: 321, promoted: true, theme: "Ink Manga" }} />

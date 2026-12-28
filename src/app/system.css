@@ -353,3 +353,24 @@ main.shell { box-sizing: content-box; padding-inline: 1rem; overflow-x: clip; }
 /* The evolution keeps its own layers only while it plays. Short phones get a smaller fox so the buttons stay in view. */
 .promotion[data-stage="evolving"] :is(.fox-form, .evolution-flash) { will-change: transform, opacity; }
 @media (max-height: 43rem) { .evolution { width: min(92vw, 30dvh); } .promotion-inner { gap: 0.6rem; padding-block: 0.75rem; } }
+
+/* Library search and recall review ---------------------------------------- */
+.library-search { display: grid; gap: 0.75rem; padding: clamp(1rem, 3vw, 1.4rem); }
+.library-search form { display: grid; gap: 0.5rem; }
+.library-search label { font-weight: 700; }
+.library-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+.library-search-row input { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.75rem; border: var(--line) solid var(--border); border-radius: var(--radius-md); background: var(--field); color: var(--ink); }
+.library-search-row input::placeholder { color: var(--muted); opacity: 1; }
+.library-search-row .ui-button { min-width: 8.5rem; font-variant-numeric: tabular-nums; }
+.library-search-note { color: var(--muted); font-size: 0.88rem; }
+.library-matches { display: grid; gap: 0.5rem; padding: 0; list-style: none; }
+.ui-button.library-match { width: 100%; min-height: 3.5rem; justify-content: flex-start; padding: 0.6rem 0.75rem; border-color: var(--border); background: var(--field); text-align: start; }
+.library-match > span:not(.link-pending) { display: grid; min-width: 0; flex: 1; gap: 0.15rem; overflow-wrap: anywhere; }
+.library-match > span > span { color: var(--muted); font-size: 0.92rem; font-weight: 500; }
+.recall-review { display: grid; min-width: 0; gap: 0.6rem; justify-items: start; padding-top: 0.9rem; border-top: var(--line) dashed var(--edge); }
+.recall-review h3 { display: flex; align-items: center; gap: 0.5rem; font-size: 1.15rem; line-height: 1.25; }
+.recall-review h3 svg { flex: none; }
+.review-exercise { display: grid; gap: 0.5rem; padding: 0.9rem 1rem; border: var(--line) solid var(--primary); border-radius: var(--radius-md); background: var(--tint-primary); }
+.review-exercise blockquote { margin: 0; font-family: var(--heading-font); font-size: 1.15rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { .library-search-row { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; } }
+.fixture-picker { min-height: 2.75rem; padding: 0.4rem 0.6rem; border: var(--line) solid var(--border); border-radius: var(--radius-sm); background: var(--field); color: var(--ink); }

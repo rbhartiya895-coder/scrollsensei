@@ -1,9 +1,10 @@
 import { FileText, LibraryBig } from "lucide-react";
 import { redirect } from "next/navigation";
+import { LibrarySearch } from "@/components/library/library-search";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { liveAiEnabled } from "@/lib/deployment";
+import { librarySearchEnabled, liveAiEnabled } from "@/lib/deployment";
 import { readLibrary } from "@/lib/library";
 import { getLearningAccess } from "@/lib/supabase/profiles";
 
@@ -32,6 +33,7 @@ export default async function LibraryPage() {
       <ButtonLink href="/demo" variant="quiet">Try the demo lesson</ButtonLink>
     </div>
     {!library ? <p role="alert">Your library could not be loaded. Try refreshing the page.</p> : <>
+      {librarySearchEnabled() && library.lessons.length > 0 && <LibrarySearch />}
       <section aria-labelledby="library-lessons">
         <h2 id="library-lessons">Saved lessons</h2>
         {library.lessons.length === 0 ? <p>Generated lessons will appear here.</p> : <ul className="lesson-cards">

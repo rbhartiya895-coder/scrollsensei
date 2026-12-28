@@ -127,6 +127,14 @@ fieldset:not(:disabled) > .answer-tile:active { transform: scale(0.97); transiti
 .streak-toast { animation: rise 200ms var(--settle) both; }
 .ui-dialog[open], .flex-modal[open] { animation: rise 180ms var(--settle); }
 
+/* Library search and recall review --------------------------------------- */
+.library-matches li { animation: rise 200ms var(--settle) both; }
+.library-matches li:nth-child(2) { animation-delay: 50ms; }
+.library-matches li:nth-child(3) { animation-delay: 100ms; }
+.library-matches li:nth-child(n + 4) { animation-delay: 150ms; }
+.review-exercise { animation: pop-in 240ms var(--snap) both; }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.94); } }
+
 /* Reduced motion keeps every state and colour, without movement. The clock and the rival's
    pace carry information, so they still change, in whole steps. */
 @media (prefers-reduced-motion: reduce) {

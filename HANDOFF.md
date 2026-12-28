@@ -30,6 +30,32 @@ The public demo can run without private credentials. Auth and persistence QA use
 - Public: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - Server only: `SUPABASE_SERVICE_ROLE_KEY`, `SARVAM_API_KEY`, `ENABLE_LIVE_AI`, `ENABLE_GOOGLE_AUTH`, optional `BULBUL_MODEL`. Keep production `ENABLE_LIVE_AI=false` and Google sign-in disabled until configured. The Turnstile secret stays in Supabase Auth. Each worktree has its own ignored environment file.
 
+## Codex integration on design/claude-polish
+
+Merges `feature/codex-integrations` at `1a8da1e` with no conflicts and adds the interface for its two features. No route, SQL or migration changed after the merge. Nothing is deployed and all three AI flags stay off.
+
+| Feature | Where | Behaviour |
+| --- | --- | --- |
+| Library search by meaning | `/library`, `src/components/library/library-search.tsx` | Runs only on submit. Up to five ranked links to lessons, a notice when only the newest 20 were searched, and a 30 second wait after each paid attempt. |
+| Targeted recall review | Voice Recall, `src/components/learning/recall-review.tsx` | Appears once a recall has text. Shows the chosen takeaway or a whole-chapter exercise. Never changes grades, Elo, streaks or completion. |
+
+`librarySearchEnabled()` and `recallReviewEnabled()` in `src/lib/deployment.ts` hide each feature unless its own flag and an explicit `ENABLE_LIVE_AI=true` are set. If a flag is turned off while a page is open, the page shows the paused message from the route. `/motion-lab` shows every state with sample data and returns 404 in production.
+
+### Verified on 28 December 2026
+
+- 32 automated tests in ten suites, typecheck, lint and production build.
+- All 14 migrations and 13 SQL permission suites on isolated PGlite with local Auth and Storage stand-ins.
+- Signed-in Chrome walks at 360, 390 (reduced motion) and 1280 pixels, in English and Hindi and in three saved themes. These used the real routes and migrations with local Supabase and Sarvam stand-ins.
+- In the same setup: a perfect Blitz, a two-player duel, their Elo awards and the rank-up evolution after each.
+- With the flags off, both features are hidden, both routes answer `paused` and no provider call is made.
+
+Not verified: real Sarvam answers and match quality, hosted Supabase, Turnstile, Safari, Firefox and physical phones.
+
+### Still open for Codex
+
+- **System theme cannot be saved.** Checked at 1500 Elo: `profiles_theme_allowed` refuses `system`. The migration it needs is described in the next section.
+- **`play_friend_duel` still returns no `previousElo`.** The evolution plays right after a live duel, but a reopened result has no rank bar.
+
 ## Third UI pass on design/claude-polish: original theme, fox evolution
 
 Awaiting product owner review. No server code, SQL or migration changed. The validated theme list in `src/config/themes.ts` gained one id.

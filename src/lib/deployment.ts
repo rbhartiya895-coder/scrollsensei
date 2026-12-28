@@ -22,3 +22,12 @@ export function liveAiEnabled() {
   }
   return enabled === undefined || enabled === "" || enabled === "true";
 }
+
+/** Both features also need live AI switched on explicitly, exactly as their routes check. */
+export function librarySearchEnabled() {
+  return process.env.ENABLE_LIVE_AI?.trim() === "true" && liveAiEnabled() && process.env.ENABLE_LIBRARY_SEMANTIC_SEARCH === "true";
+}
+
+export function recallReviewEnabled() {
+  return process.env.ENABLE_LIVE_AI?.trim() === "true" && liveAiEnabled() && process.env.ENABLE_PRISM_REVIEW === "true";
+}

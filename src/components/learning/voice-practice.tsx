@@ -1,11 +1,12 @@
 "use client";
 
 import { AudioLines, NotebookPen } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { LessonLanguage } from "@/lib/lessons/languages";
 import { voiceSeconds, voiceTextLimit, type RecallFeedback, type SavedVoiceNote } from "@/lib/lessons/voice-contracts";
+import { RecallReview } from "./recall-review";
 import { VoiceRecorder } from "./voice-recorder";
 
 export type VoiceExample = { transcript: string; dictated: string; feedback: RecallFeedback };
@@ -61,10 +62,11 @@ async function voiceRequest<T>(url: string, body: Blob | object, method: "POST" 
 }
 
 type Mode = "recall" | "dictate";
+type ReviewSource = { takeaways: string[]; lessonLanguage?: LessonLanguage };
 
-function Exercise({ mode, lessonId, liveEnabled, language, savedNote, notesUnavailable }: {
+function Exercise({ mode, lessonId, liveEnabled, language, savedNote, notesUnavailable, review }: {
   mode: Mode; lessonId: string; liveEnabled: boolean; language: LessonLanguage;
-  savedNote?: SavedVoiceNote | null; notesUnavailable?: boolean;
+  savedNote?: SavedVoiceNote | null; notesUnavailable?: boolean; review?: ReviewSource;
 }) {
   const [clip, setClip] = useState<Blob | null>(null);
   const [playback, setPlayback] = useState("");
@@ -74,6 +76,7 @@ function Exercise({ mode, lessonId, liveEnabled, language, savedNote, notesUnava
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState<string | null>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   const id = useId();
   const endpoint = `/api/lessons/${lessonId}/voice`;
   const note = mode === "dictate";
@@ -142,7 +145,7 @@ function Exercise({ mode, lessonId, liveEnabled, language, savedNote, notesUnava
       </> : <p>{note ? "Live dictation is paused. You can still type and save a note." : "Live transcription and feedback are paused. Try the example in the free demo."}</p>}
       {(note || liveEnabled) && <form className="voice-form" onSubmit={(event) => { event.preventDefault(); submit(); }}>
         <label htmlFor={id}>{note ? "Your reading note" : "Your recall transcript"}</label>
-        <textarea id={id} rows={4} maxLength={voiceTextLimit} value={text} required disabled={Boolean(pending)}
+        <textarea ref={field} id={id} rows={4} maxLength={voiceTextLimit} value={text} required disabled={Boolean(pending)}
           onChange={(event) => { setText(event.target.value); setMessage(""); setFeedback(null); }} />
         <Button type="submit" disabled={Boolean(pending) || !text.trim() || (note && text.trim() === lastSaved)}>
           {note ? "Save note" : "Confirm transcript and get feedback"}
@@ -151,15 +154,19 @@ function Exercise({ mode, lessonId, liveEnabled, language, savedNote, notesUnava
       <div role="status" className="voice-status" data-busy={Boolean(pending)}>{pending || message}</div>
       {error && <p role="alert">{error}</p>}
       {feedback && <Feedback feedback={feedback} />}
+      {review && liveEnabled && text.trim() && <RecallReview lessonId={lessonId} transcript={text} language={language} {...review}
+        disabled={Boolean(pending)} onPractise={() => field.current?.focus()} />}
     </>}
   </Card>;
 }
 
-export function VoicePractice({ lessonId, liveEnabled, language, savedNote, notesUnavailable }: {
+export function VoicePractice({ lessonId, liveEnabled, language, savedNote, notesUnavailable, review }: {
   lessonId: string; liveEnabled: boolean; language: LessonLanguage; savedNote: SavedVoiceNote | null; notesUnavailable: boolean;
+  /** Present only while targeted recall review is switched on. */
+  review?: ReviewSource;
 }) {
   return <div className="lesson-voice">
-    <Exercise key="recall" mode="recall" lessonId={lessonId} liveEnabled={liveEnabled} language={language} />
+    <Exercise key="recall" mode="recall" lessonId={lessonId} liveEnabled={liveEnabled} language={language} review={review} />
     <Exercise key="dictate" mode="dictate" lessonId={lessonId} liveEnabled={liveEnabled} language={language}
       savedNote={savedNote} notesUnavailable={notesUnavailable} />
   </div>;

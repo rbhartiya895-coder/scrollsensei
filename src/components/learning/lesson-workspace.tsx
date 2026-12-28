@@ -19,10 +19,11 @@ const learningModes = { Read: BookOpen, Visual: Shapes, Listen: Headphones } sat
 type Language = LessonLanguage | "original";
 type TranslationResult = { language: LessonLanguage; lesson: LessonView | null; error?: string };
 
-export function LessonWorkspace({ original, originalAudio, liveEnabled = false, answers, demo, note }: {
+export function LessonWorkspace({ original, originalAudio, liveEnabled = false, reviewEnabled = false, answers, demo, note }: {
   original: LessonView;
   originalAudio: LessonAudioSource;
   liveEnabled?: boolean;
+  reviewEnabled?: boolean;
   answers: Record<string, AnswerFeedback>;
   demo?: { lessons: Record<LessonLanguage, LessonView>; audio: Record<LessonLanguage, AudioTrack>; voice: VoiceExample };
   note?: { savedNote: SavedVoiceNote | null; notesUnavailable: boolean };
@@ -140,7 +141,8 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
         checkingAudio={checking} playOnLoad={playing} onPlaybackChange={setPlaying} />
     </div>
     {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
-      language={shownLanguage ?? "en"} liveEnabled={liveEnabled} {...note} />}
+      language={shownLanguage ?? "en"} liveEnabled={liveEnabled} {...note}
+      review={reviewEnabled ? { takeaways: lesson.takeaways, lessonLanguage: shownLanguage } : undefined} />}
     <LessonQuiz lesson={lesson} answers={answers} language={shownLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
   </>;
 }
