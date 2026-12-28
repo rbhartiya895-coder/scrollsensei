@@ -50,6 +50,38 @@
   --focus: #c4b5fd;
 }
 
+/* System: the dark HUD, for A-Rank readers. */
+:root[data-theme="system"],
+[data-theme-swatch="system"] {
+  --paper: #070b14;
+  --solid: #0d1526;
+  --card: rgb(15 23 42 / 82%);
+  --field: #0a1220;
+  --ink: #e9f5ff;
+  --muted: #a3bace;
+  --primary: #00e5ff;
+  --accent: #facc15;
+  --border: rgb(0 229 255 / 38%);
+  --edge: rgb(0 229 255 / 20%);
+  --on-primary: #03131a;
+  --on-accent: #191300;
+  --brand-accent: #ffc94d;
+  --focus: #ffffff;
+  --glow: rgb(0 229 255 / 26%);
+  --line: 1px;
+  --outline: 1px solid var(--border);
+  --hard-shadow: none;
+  --page-glow: radial-gradient(60rem 34rem at 85% -8rem, rgb(0 140 190 / 24%), transparent 70%) no-repeat, radial-gradient(44rem 40rem at -10% 40rem, rgb(80 60 200 / 14%), transparent 70%) no-repeat;
+  --tint-accent: color-mix(in srgb, var(--accent) 13%, var(--solid));
+  --tint-primary: color-mix(in srgb, var(--primary) 11%, var(--solid));
+  --radius: 18px;
+  --link: var(--primary);
+  --on-brand: #191300;
+  --correct-text: #34d399;
+  --wrong-text: #fb7185;
+  --heading-font: "Oxanium Variable", "Nirmala UI", "Noto Sans Devanagari", "Arial Black", sans-serif;
+}
+
 [data-theme-swatch="shonen-flame"] {
   --primary: #f97316;
   --accent: #facc15;
@@ -61,7 +93,7 @@ html {
   scrollbar-gutter: stable;
 }
 
-html[data-theme="shadow-hunter"] {
+html:is([data-theme="shadow-hunter"], [data-theme="system"]) {
   color-scheme: dark;
 }
 

@@ -45,7 +45,7 @@ export async function createGuestProfile(nickname: unknown): Promise<ProfileActi
 export async function updatePlayerProfile(input: unknown): Promise<ProfileActionResult> {
   if (!isSameOriginRequest(await headers())) return originFailure;
   const parsed = profileUpdateSchema.safeParse(input);
-  if (!parsed.success) return { status: "error", message: "Check the nickname, language, theme or appearance and try again." };
+  if (!parsed.success) return { status: "error", message: "Check the nickname, language or theme and try again." };
 
   const access = await getLearningAccess();
   if (access.status === "guest") return { status: "session-required" };

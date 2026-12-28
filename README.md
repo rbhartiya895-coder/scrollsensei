@@ -81,6 +81,7 @@ The Giant Slayer award replaces the standard winner award.
 | Shonen Flame | Default |
 | Ink Manga | Unlocks at D-Rank |
 | Shadow Hunter | Unlocks at B-Rank |
+| System | Unlocks at A-Rank (1300 Elo) |
 
 ### Design
 

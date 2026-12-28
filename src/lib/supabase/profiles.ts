@@ -3,7 +3,7 @@ import { profileSchema, type ProfileState } from "@/lib/schemas/profile";
 import { createClient } from "./server";
 
 export const profileColumns =
-  "nickname,elo,streak_days,longest_streak,streak_shields,last_learning_date,perfect_blitz,preferred_language,selected_theme,appearance,avatar";
+  "nickname,elo,streak_days,longest_streak,streak_shields,last_learning_date,perfect_blitz,preferred_language,selected_theme,avatar";
 
 export async function getProfileAccess() {
   try {

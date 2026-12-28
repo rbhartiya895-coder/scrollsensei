@@ -18,11 +18,11 @@ Both routes require a same-origin authenticated session and server-side access c
 - Migration `202612250014_prism_review_quota.sql` adds independent service-only reservations. Limits are three per player and 30 app-wide per rolling 24 hours, with at most one active per player and four globally. The transcript and result are transient.
 - The remaining Sarvam investigations below add no app routes or production flags.
 
-## Appearance contract for Claude
+## Ranked System theme contract for Claude
 
-Migration `202612250015_profile_appearance.sql` adds `profiles.appearance` with `light | dark | system` and defaults existing and new profiles to `system`. Write it through `saveProfile({ appearance })` or `useTheme().selectAppearance(value)`. The server action remains same-origin and owner-scoped. The profile response always includes the saved value. There are no environment changes.
+Use `202612250015_ranked_system_theme.sql` as the sole migration 015, followed by the existing `202612250016_duel_result_history.sql`. The earlier unreleased appearance migration is superseded. In a disposable database that already ran the old 015, rebuild from the corrected sequence before using it for verification.
 
-The System swatch at A-Rank on Claude's `c2b893d` attempts to write `selected_theme: "system"`, which the database rejects. Remove that option from the ranked skin list and put System beside Light and Dark in the appearance control. Keep `selected_theme` for the existing three unlocked skins. Keep locked-skin previews temporary. On the combined layout, preserve `data-theme` and put the persisted value in `data-appearance` on the root element in SSR and after a successful save. The functional branch includes a small reference selector and `appearance.css`; adapt them to your existing dialog and token CSS. System uses browser `color-scheme: light dark` with `light-dark()` tokens so it reacts to OS changes without writing the resolved device color back to the profile.
+Keep Claude’s existing dark System skin and `selected_theme: "system"` contract. The existing owner-scoped profile action validates System using A-Rank, and both database checks accept it only at 1300 Elo or higher. Shonen Flame remains the cream default at every OS setting. Keep temporary demo previews and the existing other rank thresholds. Claude already has the System CSS and selector. Retain those copies in the combined UI. There are no new profile fields, routes or environment variables.
 
 ## Completed duel contract for Claude
 
@@ -71,6 +71,6 @@ The isolated Samvaad probe uses a private `synthetic.wav`, `ENABLE_SAMVAAD_QA=tr
 
 ## Verification and combined release checks
 
-This functional branch passed 33 automated tests, lint, typecheck and the production build with live AI off. All 16 migrations and 14 SQL permission suites passed on isolated PGlite using local Auth and Storage stand-ins. An isolated Edge fixture verified OS changes while using System, fixed Light and Dark overrides, and independent ranked skins. Hosted re-login and cross-device UI checks remain for the combined release.
+This functional branch passed 33 automated tests, lint, typecheck and the production build with live AI off. All 16 migrations and 14 SQL permission suites passed on isolated PGlite using local Auth and Storage stand-ins. Ranked System coverage checks the default, the 1299/1300 Elo boundary, persistence, invalid themes and cross-owner access. Headless Edge confirmed the cream Shonen Flame and dark System palettes under both OS preferences. Hosted re-login and cross-device UI checks remain for the combined release.
 
 Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` and all SQL permission suites against the migrated isolated database. Check guest and permanent sessions, cross-owner isolation and paused states in the combined UI. After the combined branch is reviewed, verify Supabase production project `crdxdpdhxcgjpujlortk` and its migration ledger. Apply 013, 014, 015 and 016 in order after 012. Production baseline is Sprint E `3d9644f`. Codex handles the final security review, migration and Vercel smoke tests. Keep paid operations paused.

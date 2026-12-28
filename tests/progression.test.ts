@@ -3,7 +3,7 @@ import test from "node:test";
 import { dailyProgress, learningDay } from "../src/lib/progression/daily";
 import { getRankProgress } from "../src/config/rank-progress";
 import { profileUpdateSchema } from "../src/lib/schemas/profile";
-import { isThemeUnlocked } from "../src/config/themes";
+import { defaultTheme, isThemeUnlocked } from "../src/config/themes";
 
 test("rank boundaries and theme unlocks match the approved ladder", () => {
   const cases = [
@@ -18,13 +18,13 @@ test("rank boundaries and theme unlocks match the approved ladder", () => {
   }
 });
 
-test("appearance accepts only light, dark or system independently of ranked themes", () => {
-  for (const appearance of ["light", "dark", "system"]) {
-    assert.deepEqual(profileUpdateSchema.parse({ appearance }), { appearance });
-  }
-  assert.equal(profileUpdateSchema.safeParse({ appearance: "automatic" }).success, false);
-  assert.equal(profileUpdateSchema.safeParse({ selected_theme: "system" }).success, false);
-  assert.equal(profileUpdateSchema.safeParse({ appearance: "dark", elo: 1900 }).success, false);
+test("System is a ranked theme with a 1300 Elo unlock and Shonen Flame stays the default", () => {
+  assert.equal(defaultTheme, "shonen-flame");
+  assert.equal(isThemeUnlocked("system", getRankProgress(1299).currentRank.rank), false);
+  assert.equal(isThemeUnlocked("system", getRankProgress(1300).currentRank.rank), true);
+  assert.equal(isThemeUnlocked("unknown-theme", "S"), false);
+  assert.deepEqual(profileUpdateSchema.parse({ selected_theme: "system" }), { selected_theme: "system" });
+  assert.equal(profileUpdateSchema.safeParse({ selected_theme: "unknown-theme" }).success, false);
 });
 
 test("daily status and displayed streak roll over at midnight in Kolkata", () => {

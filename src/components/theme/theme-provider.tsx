@@ -3,7 +3,7 @@
 import { createContext, useContext, useLayoutEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useProfile } from "@/components/profile/profile-provider";
 import { getRankProgress } from "@/config/rank-progress";
-import { defaultAppearance, defaultTheme, isThemeUnlocked, type Appearance, type ThemeId } from "@/config/themes";
+import { defaultTheme, isThemeUnlocked, type ThemeId } from "@/config/themes";
 
 const storageKey = "scrollsensei.theme";
 const preferenceChange = "scrollsensei:theme-change";
@@ -40,8 +40,6 @@ function subscribe(onChange: () => void) {
 
 type ThemeContextValue = {
   activeTheme: ThemeId;
-  appearance: Appearance;
-  selectAppearance: (value: Appearance) => Promise<string | null>;
   demoMode: boolean;
   playerRank: string;
   selectTheme: (id: ThemeId) => Promise<string | null>;
@@ -60,20 +58,10 @@ export function ThemeProvider({ children, initialTheme }: { children: ReactNode;
   const unlockedTheme = isThemeUnlocked(savedTheme, playerRank) ? savedTheme : defaultTheme;
   const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
   const activeTheme = previewTheme ?? unlockedTheme;
-  const appearance = profile?.appearance ?? defaultAppearance;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = activeTheme;
   }, [activeTheme]);
-
-  useLayoutEffect(() => {
-    document.documentElement.dataset.appearance = appearance;
-  }, [appearance]);
-
-  async function selectAppearance(value: Appearance) {
-    if (!profile || value === appearance) return null;
-    return saveProfile({ appearance: value });
-  }
 
   async function selectTheme(id: ThemeId) {
     if (previewTheme !== null) {
@@ -91,7 +79,7 @@ export function ThemeProvider({ children, initialTheme }: { children: ReactNode;
   }
 
   return (
-    <ThemeContext value={{ activeTheme, appearance, selectAppearance, demoMode: previewTheme !== null, playerRank, selectTheme, setDemoMode }}>
+    <ThemeContext value={{ activeTheme, demoMode: previewTheme !== null, playerRank, selectTheme, setDemoMode }}>
       {children}
     </ThemeContext>
   );

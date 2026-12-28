@@ -4,13 +4,10 @@ export const themes = [
   { id: "shonen-flame", name: "Shonen Flame", unlockRank: "E" },
   { id: "ink-manga", name: "Ink Manga", unlockRank: "D" },
   { id: "shadow-hunter", name: "Shadow Hunter", unlockRank: "B" },
+  { id: "system", name: "System", unlockRank: "A" },
 ] as const;
 
 export type ThemeId = (typeof themes)[number]["id"];
-
-export const appearances = ["light", "dark", "system"] as const;
-export type Appearance = (typeof appearances)[number];
-export const defaultAppearance: Appearance = "system";
 
 export const defaultTheme = themes[0].id;
 
