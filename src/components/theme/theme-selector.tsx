@@ -38,7 +38,7 @@ export function ThemeSelector() {
       <Dialog id={dialogId} title="Reading themes" dialogRef={dialog} onClose={() => trigger.current?.focus()}>
         <label className="demo-toggle">
           <span>
-            <strong id={`${dialogId}-demo-label`}>Demo Mode — Preview All Themes</strong>
+            <strong id={`${dialogId}-demo-label`}>Demo Mode: preview all themes</strong>
             <span id={`${dialogId}-demo-help`}>Try locked themes temporarily. Your rank stays the same.</span>
           </span>
           <input

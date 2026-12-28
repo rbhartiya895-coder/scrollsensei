@@ -14,7 +14,8 @@ export type BlitzReward = z.infer<typeof reward>;
 export const blitzState = z.discriminatedUnion("state", [
   z.object({ state: z.literal("ready") }),
   z.object({ state: z.literal("ineligible"), reason: z.enum(["practice_revealed", "missing_questions", "already_attempted"]) }),
-  z.object({ state: z.literal("active"), ...timing }),
+  // `verdicts` is optional: it lets the round flash right or wrong for answers already locked in.
+  z.object({ state: z.literal("active"), ...timing, verdicts: z.record(z.uuid(), z.boolean()).optional() }),
   z.object({
     state: z.literal("finished"), ...timing, correct: z.int().min(0).max(5), remainingSeconds: z.int().min(0).max(60),
     reward: reward.nullable().optional(), timedOut: z.boolean(), review: z.record(z.uuid(), z.object({ correctIndex: index, explanation: z.string() })),

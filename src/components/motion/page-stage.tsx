@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, ViewTransition, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 // These pages show saved answers, notes and statuses. The router restores an old copy on
 // Back/Forward, so load them again as full page visits always have.
@@ -23,9 +23,5 @@ export function PageStage({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("popstate", onReturn, true);
   }, []);
 
-  return <ViewTransition key={pathname} default="none"
-    enter={{ default: "page-in", "nav-back": "page-in-back" }}
-    exit={{ default: "page-out", "nav-back": "page-out-back" }}>
-    {children}
-  </ViewTransition>;
+  return <div key={pathname} className="page-stage">{children}</div>;
 }

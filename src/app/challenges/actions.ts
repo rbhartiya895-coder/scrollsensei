@@ -45,4 +45,11 @@ export type DuelView = {
   state:"invitation"|"waiting"|"accepted"|"active"|"submitted"|"completed"|"expired";
   host:string; opponent:string|null; isHost:boolean; deadline?:string; serverTime?:string;
   prompt?:string; options?:string[]; position?:number; score?:number; otherScore?:number; award?:number;
+  // Display fields play_friend_duel does not return yet. The room hides each one until it arrives.
+  hostElo?:number; opponentElo?:number;
+  /** Seconds into the rival's own round at which each answer landed. Must never say which were right. */
+  otherPace?:number[];
+  /** Per-question results, only once the duel is settled. Null means unanswered. */
+  rounds?:{mine:(boolean|null)[]; theirs:(boolean|null)[]};
+  previousElo?:number;
 };

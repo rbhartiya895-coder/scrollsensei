@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { DuelView, playDuel } from "@/app/challenges/actions";
+import { FlexButton } from "@/components/flex/flex-button";
 import { RankCard } from "@/components/gamification/rank-card";
 import { ChapterBlitz } from "@/components/learning/chapter-blitz";
 import { DuelRoom } from "@/components/learning/duel-room";
@@ -9,85 +10,71 @@ import { DailyProgress } from "@/components/profile/daily-progress";
 import { SenseiCompanion, type SenseiMood } from "@/components/sensei/sensei-companion";
 import { Button } from "@/components/ui/button";
 import { getRankProgress } from "@/config/rank-progress";
-import type { BlitzAction } from "@/lib/lessons/blitz";
-import type { AnswerFeedback, LessonQuestion } from "@/lib/lessons/contracts";
+import type { LessonQuestion } from "@/lib/lessons/contracts";
+import { gradeSample, sampleBlitz } from "@/lib/lessons/sample-rounds";
 
-const samplePreviousElo = 120;
-const moods: SenseiMood[] = ["idle", "think", "happy", "oops", "panic", "hype"];
+const startElo = 120;
+const rivalElo = 460;
+const moods: SenseiMood[] = ["idle", "think", "happy", "oops", "panic", "hype", "sensei"];
 
-async function grade(questionId: string, choiceIndex: number): Promise<AnswerFeedback> {
-  const response = await fetch("/api/demo/answer", {
-    method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ questionId, choiceIndex }),
-  });
-  if (!response.ok) throw new Error("The demo grader did not respond.");
-  return response.json();
-}
-
-/** Stands in for the Blitz API in this browser tab. Real rounds are timed and scored on the server. */
-function sampleBlitz(questions: LessonQuestion[]) {
-  let deadline = 0;
-  const selections: Record<string, number> = {};
-  return async (_endpoint: string, action?: BlitzAction) => {
-    if (action?.action === "start") deadline = Date.now() + 60_000;
-    if (action?.action === "save") selections[action.questionId] = action.choiceIndex;
-    if (!deadline) return { state: "ready" };
-    const timing = { selections: { ...selections }, deadline: new Date(deadline).toISOString(), serverTime: new Date().toISOString() };
-    const left = Math.max(0, Math.floor((deadline - Date.now()) / 1000));
-    if (action?.action !== "finish" && left > 0) return { state: "active", ...timing };
-    const graded = await Promise.all(questions.map(async ({ id }) => [id, await grade(id, selections[id] ?? 0)] as const));
-    const correct = graded.filter(([id, { correctIndex }]) => selections[id] === correctIndex).length;
-    const basePoints = correct * 20, speedBonus = correct >= 3 ? left : 0, perfectBonus = correct === 5 ? 25 : 0;
-    const earnedElo = Math.round((basePoints + speedBonus + perfectBonus) * 1.15);
-    return {
-      state: "finished", ...timing, correct, remainingSeconds: left, timedOut: left === 0,
-      review: Object.fromEntries(graded.map(([id, { correctIndex, explanation }]) => [id, { correctIndex, explanation }])),
-      reward: { basePoints, speedBonus, perfectBonus, multiplier: 1.15, earnedElo, previousElo: samplePreviousElo, totalElo: samplePreviousElo + earnedElo },
-    };
-  };
-}
-
-function sampleDuel(questions: LessonQuestion[]): typeof playDuel {
-  let deadline = 0, position = 0, score = 0;
+/** Stands in for the server. Every value here is made up, including fields the real duel does not send yet. */
+function sampleDuel(questions: LessonQuestion[], elo: number, onAward: (award: number) => void): typeof playDuel {
+  let deadline = 0, position = 0;
+  const mine: boolean[] = [];
+  const theirs = [true, false, true, false, false];
   let state: DuelView["state"] = "accepted";
   return async (_id, input) => {
     if (input.action === "start") { state = "active"; deadline = Date.now() + 60_000; }
     if (input.action === "answer" && state === "active") {
-      const feedback = await grade(questions[position].id, input.choice);
-      if (feedback.correctIndex === input.choice) score++;
+      const asked = Date.now();
+      const { correctIndex } = await gradeSample(questions[position].id, input.choice);
+      mine.push(correctIndex === input.choice);
       position++;
+      deadline += Date.now() - asked;
     }
-    if (state === "active" && (position === questions.length || Date.now() >= deadline)) state = "completed";
-    const base = { state, host: "Sample Meera", opponent: "You", isHost: false };
+    const score = mine.filter(Boolean).length, otherScore = theirs.filter(Boolean).length;
+    const award = score > otherScore ? 60 : score === otherScore ? 0 : 15;
+    if (state === "active" && (position === questions.length || Date.now() >= deadline)) { state = "completed"; onAward(award); }
+    const base = { state, host: "Sample Meera", opponent: "Sample Player", isHost: false, hostElo: rivalElo, opponentElo: elo };
     if (state === "active") return { duel: { ...base, deadline: new Date(deadline).toISOString(), serverTime: new Date().toISOString(),
-      position, prompt: questions[position].prompt, options: questions[position].choices } };
-    if (state === "completed") return { duel: { ...base, score, otherScore: 3, award: score > 3 ? 60 : score === 3 ? 0 : 15 } };
+      otherPace: [3, 7, 12, 18, 25], position, prompt: questions[position].prompt, options: questions[position].choices } };
+    if (state === "completed") return { duel: { ...base, score, otherScore, award, previousElo: elo,
+      rounds: { mine: questions.map((_, index) => mine[index] ?? null), theirs } } };
     return { duel: base };
   };
 }
 
 export function MotionLab({ questions }: { questions: LessonQuestion[] }) {
-  const [round, setRound] = useState(0);
-  const [blitz, setBlitz] = useState(() => sampleBlitz(questions));
-  const [duel, setDuel] = useState(() => sampleDuel(questions));
+  const [elo, setElo] = useState(startElo);
   const [mood, setMood] = useState<SenseiMood>("idle");
-  const { currentRank, nextRank } = getRankProgress(samplePreviousElo);
-
-  function restart() {
-    setBlitz(() => sampleBlitz(questions));
-    setDuel(() => sampleDuel(questions));
-    setRound((current) => current + 1);
-  }
+  const newBlitz = () => sampleBlitz(questions, (correct, left) => {
+    const basePoints = correct * 20, speedBonus = correct >= 3 ? left : 0, perfectBonus = correct === 5 ? 25 : 0;
+    const earnedElo = Math.round((basePoints + speedBonus + perfectBonus) * 1.15);
+    setElo(startElo + earnedElo);
+    return { basePoints, speedBonus, perfectBonus, multiplier: 1.15, earnedElo, previousElo: startElo, totalElo: startElo + earnedElo };
+  });
+  const newDuel = (from: number) => sampleDuel(questions, from, (award) => setElo(from + award));
+  const [blitz, setBlitz] = useState(() => ({ number: 0, play: newBlitz() }));
+  const [duel, setDuel] = useState(() => ({ number: 0, play: newDuel(startElo) }));
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <h1>Motion lab</h1>
     <p>Sample data for local review. Scores, Elo and opponents here are made up and nothing is saved.</p>
-    <Button onClick={restart}>Restart both rounds</Button>
-    <h2>Chapter Blitz</h2>
-    <ChapterBlitz key={`blitz-${round}`} lessonId="motion-lab" questions={questions} request={blitz} />
-    <h2>Friend duel</h2>
-    <DuelRoom key={`duel-${round}`} id="motion-lab" play={duel} />
+    <Button onClick={() => { setElo(startElo); setBlitz({ number: blitz.number + 1, play: newBlitz() }); setDuel({ number: duel.number + 1, play: newDuel(startElo) }); }}>Restart both rounds</Button>
     <h2>Player progress</h2>
-    <RankCard {...{ currentRank, nextRank }} elo={samplePreviousElo} streakDays={3} />
+    <RankCard {...getRankProgress(elo)} elo={elo} streakDays={3} />
+    <h2>Chapter Blitz</h2>
+    <ChapterBlitz key={`blitz-${blitz.number}`} lessonId="motion-lab" questions={questions} request={blitz.play} />
+    <h2>Friend duel</h2>
+    <DuelRoom key={`duel-${duel.number}`} id="motion-lab" play={duel.play} onRematch={() => setDuel({ number: duel.number + 1, play: newDuel(elo) })} />
+    <h2>Flex Cards</h2>
+    <div className="action-row">
+      <FlexButton label="Rank" card={{ kind: "rank", rank: "D", title: "Page Flipper", elo: 321, promoted: true, theme: "Ink Manga" }} />
+      <FlexButton label="Duel" card={{ kind: "duel", score: 5, otherScore: 2, elo: 60 }} />
+      <FlexButton label="Blitz" card={{ kind: "blitz", correct: 5, seconds: 25, elo: 201 }} />
+      <FlexButton label="Streak" card={{ kind: "streak", days: 7, shields: 1, longest: 9 }} />
+      <FlexButton label="S-Rank" card={{ kind: "rank", rank: "S", title: "Grand Sensei", elo: 1984, promoted: true }} />
+    </div>
     <DailyProgress shields={1} progress={{ done: true, streak: 3, achievements: [
       { name: "First Chapter", description: "Complete a qualifying activity.", earned: true },
       { name: "Three-Day Reader", description: "Reach a three-day streak.", earned: true },

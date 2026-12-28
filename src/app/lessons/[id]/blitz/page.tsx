@@ -19,7 +19,7 @@ export default async function BlitzPage({ params }: { params: Promise<{ id: stri
   if (opened === null) notFound();
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
-    <ButtonLink href={`/lessons/${id}`} variant="quiet" transitionTypes={["nav-back"]}>Back to lesson and practice</ButtonLink>
+    <ButtonLink href={`/lessons/${id}`} variant="quiet">Back to lesson and practice</ButtonLink>
     <h1>Chapter Blitz</h1>
     {opened ? <>
       <p>{opened.lesson.title}</p>

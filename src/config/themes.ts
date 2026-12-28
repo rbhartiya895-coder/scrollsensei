@@ -1,7 +1,7 @@
 import ranks from "./ranks.json";
 
 export const themes = [
-  { id: "shonen-flame", name: "Shonen Flame", unlockRank: "E" },
+  { id: "shonen-flame", name: "System", unlockRank: "E" },
   { id: "ink-manga", name: "Ink Manga", unlockRank: "D" },
   { id: "shadow-hunter", name: "Shadow Hunter", unlockRank: "B" },
 ] as const;

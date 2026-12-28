@@ -30,16 +30,51 @@ The public demo can run without private credentials. Auth and persistence QA use
 - Public: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY`.
 - Server only: `SUPABASE_SERVICE_ROLE_KEY`, `SARVAM_API_KEY`, `ENABLE_LIVE_AI`, `ENABLE_GOOGLE_AUTH`, optional `BULBUL_MODEL`. Keep production `ENABLE_LIVE_AI=false` and Google sign-in disabled until configured. The Turnstile secret stays in Supabase Auth. Each worktree has its own ignored environment file.
 
-## UI motion pass on design/claude-polish
+## Second UI pass on design/claude-polish: System interface
 
-Awaiting product owner review. No API route, server action, schema, migration, dependency or AI setting changed.
+Awaiting product owner review. No API route, server action body, SQL, migration or AI setting changed. One dependency was added: `@fontsource-variable/oxanium` (OFL-1.1), the display font.
+
+What the owner asked for and is done in the interface: isolated round clock, transform/opacity-only motion, dark System theme, new Home and top bar, EN/HI interface switch, one-tap Blitz answers with automatic finish, correct opponent name, Elo bar that moves after a round, full-screen rank-up alert, practice combo tiers and four 1080×1920 Flex Cards.
+
+### Needs Codex, in priority order
+
+The interface already reads every optional field below and hides that part until the field arrives. Only the motion lab and the public demo round supply them today.
+
+| Request from the owner | What is missing | Suggested contract |
+| --- | --- | --- |
+| Pause the 60 seconds between questions | The server owns the deadline. The page can only hold the displayed clock while an answer is saving, then it corrects itself to the server's time. | Credit a small, capped allowance per saved answer (about 300ms) to the Blitz and duel deadline in the same transaction that saves the answer. |
+| Right or wrong flash in a scored Blitz | AGENTS.md says to reveal results only after finalization, so the API returns none and the page shows a neutral lock. **This is a rule change for the owner to confirm.** | `verdicts?: Record<questionId, boolean>` in the `active` state of `blitzState`, only for answers already saved. Never send the correct option early. |
+| Rival's rank in the VS header | `play_friend_duel` returns names only | `hostElo`, `opponentElo` in `DuelView`, from the acceptance snapshot |
+| Ghost pace bar | No answer timing is returned | `otherPace: number[]`, seconds into the rival's own round for each answer. Must not say which were right. |
+| Round-by-round comparison | Only totals are returned | `rounds: { mine, theirs }` of `(boolean \| null)[]`, once the duel is settled |
+| Exact Elo movement after a duel | The page uses the profile Elo it held during the round, so a reopened result has no bar | `previousElo` from the reward receipt |
+| Rematch | One attempt per source, so the button opens the library to pick a fresh chapter | A rematch invitation on a new source, if wanted |
+| XP | Not stored. The page counts it for the visit and says so. | A stored, idempotent XP total, if XP should last |
+| Clear time with a decimal | `remainingSeconds` is whole seconds, so cards show whole seconds | Tenths in the finished state |
+| "Top 5% this week" on the streak card | No weekly ranking exists. The card shows the saved best streak instead. | A real weekly percentile |
+
+Demo question explanations exist in one language only, so a Hindi demo round still explains some answers in English.
+
+### Shared interfaces changed
+
+| Area | Change |
+| --- | --- |
+| Theme `shonen-flame` | Same stored id and constraint. Its name is now System and it is the dark default. Ink Manga is the light unlock. |
+| `ranks.json` | New aura colors. Thresholds and titles are unchanged. |
+| `LanguageProvider`, `src/config/ui-text.ts` | Interface text in English and Hindi, chosen by the `scrollsensei.lang` cookie. Separate from `preferred_language`. Library, auth, profile and voice screens are still English. |
+| `QuizClock` | Owns its own ticks. Pass `clock` from `startClock(deadline, serverTime)`. |
+| Home | Reads `readLibrary` for signed-in players to offer Continue. The PDF workspace appears only when `ENABLE_LIVE_AI=true`. |
+| `/demo/blitz` | New public round graded by `/api/demo/answer`. Timed in the browser, never saved, no Elo. |
+| `FlexButton`, `src/lib/flex` | Card data is a union of rank, duel, blitz and streak. The canvas code and artwork load only when a card opens. |
+
+## First UI motion pass
 
 ### Shared interfaces Codex should know about
 
 | Area | Change |
 | --- | --- |
-| `ButtonLink` | Uses `next/link` with `prefetch={false}`, so the root layout now stays mounted between pages. `#` anchors and `/auth` links still render a plain `<a>`. Optional `transitionTypes={["nav-back"]}` reverses the page turn. |
-| `PageStage` in the root layout | Runs the page turn. It also reloads `/lessons`, `/library` and `/challenges` pages on browser Back/Forward, because the router would restore answers and notes as they were on first load. |
+| `ButtonLink` | Uses `next/link` with `prefetch={false}`, so the root layout now stays mounted between pages. `#` anchors and `/auth` links still render a plain `<a>`. |
+| `PageStage` in the root layout | Plays a short entrance on each page. It also reloads `/lessons`, `/library` and `/challenges` pages on browser Back/Forward, because the router would restore answers and notes as they were on first load. |
 | `ProfileProvider` | Code unchanged, but its state now survives navigation. After a mutation that changes Elo, streak or theme outside `saveProfile`, call `router.refresh()` as Blitz, duels and practice do. |
 | `Progress` | Renders `<div role="progressbar">`. `value`, `max` and `label` are required. |
 | `LessonQuiz` | Shows one question at a time. Same props, endpoint and payload. Still refreshes once when the fifth answer is saved. |
@@ -47,15 +82,15 @@ Awaiting product owner review. No API route, server action, schema, migration, d
 | `BlitzRewardDetails` | Optional `celebrate`, true only when the round was played during this visit. |
 | Theme preview | Cleared when the path changes, which full page loads used to do. |
 
-Motion styles live in `src/app/motion.css`, loaded after `globals.css`. Durations and easing are described at its top. All movement stops under `prefers-reduced-motion`.
+Tokens live in `src/app/globals.css`, component styles in `src/app/system.css` and movement in `src/app/motion.css`, loaded in that order. Durations and easing are described at its top. All movement stops under `prefers-reduced-motion`.
 
-`/motion-lab` shows Blitz, a rank-up, a duel and the mascot with sample data for local review. It returns 404 in production builds.
+`/motion-lab` shows Blitz, a rank-up, a duel, every Flex Card and the mascot with sample data for local review. It returns 404 in production builds.
 
 Captions are unchanged. They follow saved segment boundaries and make no word-level claim.
 
 ### Still to verify with an isolated Supabase project
 
-Signed-in Blitz, duel, library and profile screens against real data, login and logout with the persistent layout, Turnstile guest signup, Safari and Firefox page turns, and a physical phone.
+Signed-in Blitz, duel, library and profile screens against real data, login and logout with the persistent layout, Turnstile guest signup, Safari and Firefox, and a physical phone.
 
 ## Production and verification
 

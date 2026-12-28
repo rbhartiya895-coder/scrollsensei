@@ -20,7 +20,7 @@ export default async function SavedPdfPage({ params }: { params: Promise<{ id: s
   if (!document) notFound();
 
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
-    <ButtonLink href="/library" variant="quiet" transitionTypes={["nav-back"]}>Back to my library</ButtonLink>
+    <ButtonLink href="/library" variant="quiet">Back to my library</ButtonLink>
     <Card as="article" className="lesson-card">
       <h1>{document.original_name || "PDF chapter"}</h1>
       {document.original_saved && <a href={`/api/documents/${document.id}/file`}>Download original PDF</a>}

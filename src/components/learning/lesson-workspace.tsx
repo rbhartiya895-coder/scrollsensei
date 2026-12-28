@@ -2,6 +2,7 @@
 
 import { BookOpen, Headphones, Languages, Shapes } from "lucide-react";
 import { useEffect, useId, useState } from "react";
+import { useLanguage } from "@/components/i18n/language-provider";
 import { useProfile } from "@/components/profile/profile-provider";
 import { Button } from "@/components/ui/button";
 import type { AudioTrack } from "@/lib/audio/contracts";
@@ -30,7 +31,11 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
   const preferred = profile.state.status === "ready" ? profile.state.profile.preferred_language : "hinglish";
   const [mode, setMode] = useState<LearningMode>("Read");
   const [playing, setPlaying] = useState(false);
-  const [language, setLanguage] = useState<Language>(demo || preferred === "hinglish" ? "original" : preferred);
+  const { language: interfaceLanguage } = useLanguage();
+  const [chosen, setLanguage] = useState<Language | null>(null);
+  // The demo follows the EN/HI switch until the reader picks a lesson language here.
+  const [initial] = useState<Language>(preferred === "hinglish" ? "original" : preferred);
+  const language = chosen ?? (demo ? interfaceLanguage === "hi" ? "hi" : "original" : initial);
   const [remote, setRemote] = useState<TranslationResult | null>(null);
   const [making, setMaking] = useState(false);
   const [saveMessage, setSaveMessage] = useState("");

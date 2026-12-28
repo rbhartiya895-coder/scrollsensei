@@ -68,23 +68,23 @@ The Giant Slayer award replaces the standard winner award.
 | Rank | Elo | Title | Color |
 | --- | ---: | --- | --- |
 | E | 0–149 | Back-Cover Skimmer | `#94A3B8` |
-| D | 150–399 | Page Flipper | `#22C55E` |
-| C | 400–799 | Chapter Hunter | `#3B82F6` |
-| B | 800–1299 | Plot Weaver | `#8B5CF6` |
-| A | 1300–1899 | Lore Sage | `#F59E0B` |
-| S | 1900+ | Grand Sensei | `#EF4444` |
+| D | 150–399 | Page Flipper | `#10B981` |
+| C | 400–799 | Chapter Hunter | `#00E5FF` |
+| B | 800–1299 | Plot Weaver | `#FF6B1A` |
+| A | 1300–1899 | Lore Sage | `#FACC15` |
+| S | 1900+ | Grand Sensei | `#8B5CF6` |
 
 ### Themes
 
 | Theme | Availability |
 | --- | --- |
-| Shonen Flame | Default |
+| System (saved as `shonen-flame`) | Default |
 | Ink Manga | Unlocks at D-Rank |
 | Shadow Hunter | Unlocks at B-Rank |
 
 ### Design
 
-Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with 3px black borders and 4px hard shadows, and halftone accents. Build responsive mobile-first layouts with playful microcopy and accessible controls.
+Use an original anime-inspired fox mascot and a dark "System" HUD: obsidian surfaces, notched panels with 1px cyan borders, and one aura color per rank. Ink Manga keeps the light, hard-shadow look as an unlockable theme. Build responsive mobile-first layouts with playful microcopy and accessible controls.
 
 ## Local development
 
@@ -165,7 +165,7 @@ Apply [lesson languages and AI reservations](supabase/migrations/202612250005_le
 
 Keep the browser's cookies and site data to return to the same guest account. To use it on another device, open **Profile → Keep my guest progress**, verify an unused email, and set a password. Supabase retains the original user ID and its learning history. Clearing browser data before upgrading can make the guest profile inaccessible. An email already linked to a different account cannot be used for this upgrade.
 
-The Themes dialog saves unlocked selections to the guest profile after onboarding. Shonen Flame is the default and the sole unlocked theme at E-Rank. Demo Mode previews all three themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
+The Themes dialog saves unlocked selections to the guest profile after onboarding. System is the default and the sole unlocked theme at E-Rank. Demo Mode previews all three themes until you exit, navigate away, or reload. The profile's saved theme and progression are unaffected by previews.
 
 Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/guides/auth/auth-anonymous), [server-side authentication](https://supabase.com/docs/guides/auth/server-side), and [Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security).
 
@@ -213,7 +213,7 @@ To verify Sprint B, register an account, open its email link, and check that hom
 1. In Supabase SQL Editor, paste and run the full [profile permissions test](supabase/tests/initial_profiles_permissions.sql). Check the messages for `ScrollSensei profile permission checks passed`. The tests create two temporary auth users, switch into the API roles, and roll back the fixtures. They verify row isolation, retries, zero defaults, column permissions, and theme constraints.
 2. In a browser, start a guest profile and check that it begins with zero Elo, zero streak and zero shields. Reload, edit the nickname and language, then reload again and check the saved values. Open onboarding in two tabs of the same browser and verify that a retry keeps the original profile.
 3. In a separate browser profile or private browser session, create a second guest. Compare the two anonymous user IDs in **Authentication → Users** and the corresponding rows in **Table Editor → profiles**.
-4. On an E-Rank account, preview Ink Manga and Shadow Hunter in Demo Mode. Check that **Saved theme** stays Shonen Flame on **Profile** and after a reload.
+4. On an E-Rank account, preview Ink Manga and Shadow Hunter in Demo Mode. Check that **Saved theme** stays System on **Profile** and after a reload.
 
 ## PDF text extraction
 
@@ -259,7 +259,7 @@ Run `npm run check:bulbul` to synthesize two short original samples and report c
 
 Friend duels use migration 012, applied in production after verifying ledger entries 005–011. Invitations share only the five question prompts and answer options after the owner explicitly confirms. Both players need permanent accounts with completed profiles. Each accepted player starts a separate server-enforced 60-second round. Ratings are snapshotted for both players at acceptance. A win against an opponent at least 300 Elo higher earns 85 Elo, replacing the normal 60. Ties earn zero. Both players must save an answer for rewards. Empty rounds earn zero. Invitations expire after 48 hours. Each saved source permits one duel participation per player. Practice or Blitz exposure disqualifies participation.
 
-The local Flex Card implementation exports a PNG with nickname, rank and saved profile results using browser Canvas. Browser checks verified the PNG signature and 1080×1080 dimensions, download fallback, and simulated native share success and cancellation. Device-native share sheets require hands-on testing. Profile rendering, original mascot idle animation, button feedback, learning-card entrances and segment captions are present locally. The reference video has been inspected for interaction pacing. This is the first visual pass for hands-on review. Further motion refinement can follow user feedback.
+Flex Cards export as 1080×1920 PNGs drawn with browser Canvas, in four designs: rank, duel victory, Blitz and streak. They show only the nickname, rank and saved results. Sharing uses the native share sheet and falls back to a download. Device-native share sheets require hands-on testing. Profile rendering, original mascot idle animation, button feedback, learning-card entrances and segment captions are present locally. The reference video has been inspected for interaction pacing. This is the first visual pass for hands-on review. Further motion refinement can follow user feedback.
 
 Captions use the exact narration text and existing audio segment starts, driven by playback time. No word timestamps have been generated. Segment timing is available for all 11 bundled demo languages and the original bilingual recording. Personal narration uses its saved segment metadata. Smaller phrase or word alignment remains unsupported. No paid development API calls were made.
 

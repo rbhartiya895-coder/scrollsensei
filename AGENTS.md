@@ -66,23 +66,23 @@ The Giant Slayer award replaces the standard winner award.
 | Rank | Elo | Title | Color |
 | --- | ---: | --- | --- |
 | E | 0–149 | Back-Cover Skimmer | `#94A3B8` |
-| D | 150–399 | Page Flipper | `#22C55E` |
-| C | 400–799 | Chapter Hunter | `#3B82F6` |
-| B | 800–1299 | Plot Weaver | `#8B5CF6` |
-| A | 1300–1899 | Lore Sage | `#F59E0B` |
-| S | 1900+ | Grand Sensei | `#EF4444` |
+| D | 150–399 | Page Flipper | `#10B981` |
+| C | 400–799 | Chapter Hunter | `#00E5FF` |
+| B | 800–1299 | Plot Weaver | `#FF6B1A` |
+| A | 1300–1899 | Lore Sage | `#FACC15` |
+| S | 1900+ | Grand Sensei | `#8B5CF6` |
 
 ### Themes
 
 | Theme | Availability |
 | --- | --- |
-| Shonen Flame | Default |
+| System (saved as `shonen-flame`) | Default |
 | Ink Manga | Unlocks at D-Rank |
 | Shadow Hunter | Unlocks at B-Rank |
 
 ### Design
 
-Use an original Gen-Z cartoon and anime-inspired mascot, a neo-brutalist UI with 3px black borders and 4px hard shadows, and halftone accents. Build responsive mobile-first layouts with playful microcopy and accessible controls.
+Use an original anime-inspired fox mascot and a dark "System" HUD: obsidian surfaces, notched panels with 1px cyan borders, and one aura color per rank. Ink Manga keeps the light, hard-shadow look as an unlockable theme. Build responsive mobile-first layouts with playful microcopy and accessible controls.
 
 ## Agent rules
 

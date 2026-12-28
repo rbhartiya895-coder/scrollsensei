@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { FlexButton } from "@/components/flex/flex-button";
 import { RankCard } from "@/components/gamification/rank-card";
+import { RankCrest } from "@/components/gamification/rank-crest";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getRankProgress } from "@/config/rank-progress";
@@ -9,7 +11,6 @@ import { themes } from "@/config/themes";
 import { avatars, languages, profilePreferencesSchema, type Profile } from "@/lib/schemas/profile";
 import { dailyProgress } from "@/lib/progression/daily";
 import { DailyProgress } from "./daily-progress";
-import { FlexCard } from "./flex-card";
 import { PlayerAvatar } from "./avatar";
 import { LogoutButton } from "./account-form";
 import { OnboardingDialog } from "./onboarding-dialog";
@@ -37,19 +38,19 @@ export function PlayerProgress({ detailed = false }: { detailed?: boolean }) {
   }
 
   const unavailable = state.status === "unconfigured" || state.status === "unavailable";
-  let description = "Create a guest profile to start saving your progress in this browser.";
+  let description = unavailable ? "Everyone starts at E-Rank. Sign in to keep your Elo, streak and lessons on every device." :
+    "Create a guest profile to start saving your progress in this browser.";
   if (state.status === "pending") description = "Your guest session is active. Choose a nickname to finish setup.";
   if (state.status === "guest" && state.expired) description = "Your guest session expired. You can start a new profile.";
-  if (state.status === "unconfigured") description = "Guest profiles are unavailable until Supabase is configured.";
-  if (state.status === "unavailable") description = state.message;
 
   return (
     <Card as="section" className="rank-card guest-card" aria-labelledby="player-progress-title">
       <h2 className="section-label" id="player-progress-title" tabIndex={-1}>Player progress</h2>
-      <p className="rank-name">{unavailable ? "Profile unavailable" : "Guest journey"}</p>
+      <div className="rank-summary"><RankCrest rank="E" size={56} /><div><p className="rank-name">Guest Hunter Pass</p><p>E-Rank, 0 Elo</p></div></div>
       <p>{description}</p>
       {!unavailable && <OnboardingDialog />}
-      {state.status === "unavailable" && <Button onClick={() => window.location.reload()}>Retry</Button>}
+      {unavailable && <ButtonLink href="/auth/login" className="cta">Sign in to sync</ButtonLink>}
+      {state.status === "unavailable" && <Button variant="quiet" onClick={() => window.location.reload()}>Retry</Button>}
       {detailed && !unavailable && <p className="profile-help">Keep this browser’s site data to return to your guest account.</p>}
     </Card>
   );
@@ -141,6 +142,8 @@ export function ProfileCard() {
   if (state.status !== "ready") return <PlayerProgress detailed />;
 
   const { profile } = state;
+  const { currentRank } = getRankProgress(profile.elo);
+  const { streak } = dailyProgress(profile, new Date());
   const themeName = themes.find(({ id }) => id === profile.selected_theme)?.name;
   return (
     <div className="profile-grid">
@@ -160,7 +163,16 @@ export function ProfileCard() {
         <PlayerProgress />
         <DailyProgress progress={dailyProgress(profile, new Date())} shields={profile.streak_shields} />
       </div>
-      <div><ProfilePreferences profile={profile} /><FlexCard /></div>
+      <div className="profile-overview"><ProfilePreferences profile={profile} />
+        <Card as="section" className="profile-panel" aria-labelledby="flex-title">
+          <h2 id="flex-title">Flex Cards</h2>
+          <p>Share your rank or streak as a story-size picture.</p>
+          <div className="action-row">
+            <FlexButton label="Rank card" card={{ kind: "rank", rank: currentRank.rank, title: currentRank.title, elo: profile.elo, promoted: false }} />
+            {streak > 0 && <FlexButton label="Streak card" card={{ kind: "streak", days: streak, shields: profile.streak_shields, longest: profile.longest_streak }} />}
+          </div>
+        </Card>
+      </div>
     </div>
   );
 }

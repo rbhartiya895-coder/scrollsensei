@@ -45,6 +45,8 @@ type ThemeContextValue = {
   playerRank: string;
   selectTheme: (id: ThemeId) => Promise<string | null>;
   setDemoMode: (enabled: boolean) => void;
+  /** Shows a theme until the reader leaves the page. Nothing is saved. */
+  previewTheme: (id: ThemeId) => void;
 };
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -57,23 +59,23 @@ export function ThemeProvider({ children, initialTheme }: { children: ReactNode;
   const preference = useSyncExternalStore(subscribe, readPreference, () => initialTheme);
   const savedTheme = profile ? profile.selected_theme : preference;
   const unlockedTheme = isThemeUnlocked(savedTheme, playerRank) ? savedTheme : defaultTheme;
-  const [previewTheme, setPreviewTheme] = useState<ThemeId | null>(null);
+  const [preview, setPreview] = useState<ThemeId | null>(null);
   // Previews end when the reader leaves the page.
   const pathname = usePathname();
   const [previewPath, setPreviewPath] = useState(pathname);
   if (pathname !== previewPath) {
     setPreviewPath(pathname);
-    setPreviewTheme(null);
+    setPreview(null);
   }
-  const activeTheme = previewTheme ?? unlockedTheme;
+  const activeTheme = preview ?? unlockedTheme;
 
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = activeTheme;
   }, [activeTheme]);
 
   async function selectTheme(id: ThemeId) {
-    if (previewTheme !== null) {
-      setPreviewTheme(id);
+    if (preview !== null) {
+      setPreview(id);
       return null;
     }
     if (!isThemeUnlocked(id, playerRank) || id === unlockedTheme) return null;
@@ -83,11 +85,11 @@ export function ThemeProvider({ children, initialTheme }: { children: ReactNode;
   }
 
   function setDemoMode(enabled: boolean) {
-    setPreviewTheme(enabled ? unlockedTheme : null);
+    setPreview(enabled ? unlockedTheme : null);
   }
 
   return (
-    <ThemeContext value={{ activeTheme, demoMode: previewTheme !== null, playerRank, selectTheme, setDemoMode }}>
+    <ThemeContext value={{ activeTheme, demoMode: preview !== null, playerRank, selectTheme, setDemoMode, previewTheme: setPreview }}>
       {children}
     </ThemeContext>
   );

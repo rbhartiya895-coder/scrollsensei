@@ -1,7 +1,11 @@
+"use client";
+
 import type { CSSProperties } from "react";
+import { CountUp } from "@/components/motion/count-up";
 import type ranks from "@/config/ranks.json";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { RankCrest } from "./rank-crest";
 import { StreakFlame } from "./streak-flame";
 
 type Rank = (typeof ranks)[number];
@@ -15,20 +19,19 @@ type RankCardProps = {
 
 export function RankCard({ currentRank, nextRank, elo, streakDays }: RankCardProps) {
   return (
-    <Card as="section" className="rank-card" aria-labelledby="player-progress-title">
+    <Card as="section" className="rank-card" style={{ "--rank-color": currentRank.color } as CSSProperties} aria-labelledby="player-progress-title">
       <h2 className="section-label" id="player-progress-title" tabIndex={-1}>Player progress</h2>
 
       <div className="rank-summary">
-        <span className="rank-emblem" style={{ "--rank-color": currentRank.color } as CSSProperties}>
-          <span className="sr-only">Rank </span>{currentRank.rank}
-        </span>
+        <RankCrest rank={currentRank.rank} size={72} />
+        <span className="sr-only">{currentRank.rank}-Rank</span>
         <div>
           <p className="rank-name">{currentRank.title}</p>
           <p className="rank-stats">
-            <span>{elo} Elo</span>
+            <span><CountUp value={elo} /> Elo</span>
             <span className="rank-streak">
               <StreakFlame lit={streakDays > 0} size={26} />
-              {streakDays} {streakDays === 1 ? "day" : "days"} streak
+              {streakDays} day streak
             </span>
           </p>
         </div>

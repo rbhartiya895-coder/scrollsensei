@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { liveAiEnabled } from "@/lib/deployment";
 import { readLibrary } from "@/lib/library";
 import { getLearningAccess } from "@/lib/supabase/profiles";
 
@@ -27,7 +28,7 @@ export default async function LibraryPage() {
       <h1>My library</h1>
     </header>
     <div className="library-actions">
-      <ButtonLink href="/#upload-title" variant="quiet">Open PDF workspace</ButtonLink>
+      {liveAiEnabled() && <ButtonLink href="/#upload-title" variant="quiet">Open PDF workspace</ButtonLink>}
       <ButtonLink href="/demo" variant="quiet">Try the demo lesson</ButtonLink>
     </div>
     {!library ? <p role="alert">Your library could not be loaded. Try refreshing the page.</p> : <>
