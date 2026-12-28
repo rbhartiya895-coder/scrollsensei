@@ -1,6 +1,6 @@
 # Production release runbook
 
-Status, 28 December 2026: **prepared, not run.** Production still serves Sprint E `3d9644f` according to the handoff. Every step marked **Approval** waits for the product owner.
+Status, 28 December 2026: **tested and ready for approval, not run.** Production still serves Sprint E `3d9644f` according to the handoff. Every step marked **Approval** waits for the product owner.
 
 ## What is known about production
 
@@ -40,11 +40,11 @@ A separate Supabase project with migrations 001-016, email and anonymous sign-in
 2. Apply the missing migrations in order, one at a time. Each file is its own transaction.
 3. Rerun the preflight. Compare profile count and total Elo before and after.
 
-Migrations go before the app. They add to the Sprint E schema and widen existing checks. Sprint E running on the migrated database has not been tested yet.
+Migrations go before the app. They add to the Sprint E schema and widen existing checks. The Sprint E build was run against the migrated test database: sign-in, profile, library, Blitz and a two-account duel all work.
 
 ## 4. Production app. **Approval**
 
-1. Check Vercel variables by name. `ENABLE_LIVE_AI`, `ENABLE_LIBRARY_SEMANTIC_SEARCH` and `ENABLE_PRISM_REVIEW` stay `false`.
+1. Check Vercel variables by name. `SARVAM_API_KEY` is not listed there yet and is needed before step 5. `ENABLE_LIVE_AI`, `ENABLE_LIBRARY_SEMANTIC_SEARCH` and `ENABLE_PRISM_REVIEW` stay `false`.
 2. Push the reviewed commit to `main`, which Vercel deploys.
 3. Confirm the deployed commit, then check Home, demo, sign-in, a saved lesson, Profile themes and a duel.
 
@@ -78,4 +78,28 @@ Production build of `design/claude-polish` on localhost, connected to the hosted
 | Changing Elo or another profile, reading private tables, calling server functions from a browser | Refused |
 | PDF upload, lesson, search and recall review with live AI off | Paused |
 
-Not tested yet: guest sign-in and upgrade, email sign-up and recovery, Turnstile, Google sign-in, Sarvam features, Safari, Firefox and physical phones.
+| Guest sign-in, saved session, own library, and no access to another lesson | Pass |
+| All 14 SQL permission suites on the hosted test project | Pass, run by a separate session |
+
+Not tested: sending the guest upgrade email, email sign-up and recovery, Turnstile with this build, Google sign-in, Safari, Firefox and physical phones.
+
+## Live Sarvam evidence, 28 December 2026
+
+Same build with live AI on locally, using original text, a bundled synthetic voice clip and `scrollsensei-test`. No provider call failed.
+
+| Category | Check | Result |
+| --- | --- | --- |
+| Document AI | English and Hindi PDFs, 2 pages each | Text extracted in about 9 seconds |
+| Sarvam 105B | One lesson from each PDF, and recall feedback | Valid lessons with five questions, feedback caught the planted mistake |
+| Mayura | English and Hindi lessons into Tamil and Bengali | Pass |
+| Bulbul v4 Flash | Two original and two translated tracks | Play in the browser, 78 to 103 seconds long |
+| Saaras v4 | Clip through the browser recorder | Exact expected transcript |
+| Dictate | Same clip | Cleaned text, saved note survives reload |
+| Token Factory | One English and one Hindi search | Hindi query put the matching English chapter first |
+| Prism | Mixed and single-gap recalls | General advice, then the correct takeaway |
+
+**Usage: about ₹24 before GST**, calculated from saved usage and published prices, not read from the Sarvam dashboard. Translation ₹11.27 (5,636 characters), Bulbul ₹10.46 (5,230 characters), Document AI ₹2.00 (4 pages), everything else about ₹0.35.
+
+Fixed during this run: the narration Play and Pause label was unreadable in Ink Manga, Shadow Hunter and System. A contrast scan of six pages in all four themes found no other failure.
+
+Minor: narration runs 78 to 103 seconds, shorter than the two minutes the product describes. One refused lesson request took about 21 seconds to show its limit message. Four direct database checks of the same limit answered in under 0.4 seconds, so it was not reproduced.

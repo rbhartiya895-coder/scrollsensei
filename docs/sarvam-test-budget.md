@@ -1,6 +1,6 @@
 # Sarvam test budget
 
-Estimate for one full signed-in test run on `scrollsensei-test`. Pay-as-you-go rates from the [Sarvam pricing page](https://docs.sarvam.ai/api/getting-started/pricing), read 28 December 2026, excluding GST. Character counts are estimates, not measured usage. **No paid call has been made. Approval pending.**
+Estimate for one full signed-in test run on `scrollsensei-test`. Pay-as-you-go rates from the [Sarvam pricing page](https://docs.sarvam.ai/api/getting-started/pricing), read 28 December 2026, excluding GST. Character counts are estimates, not measured usage. **Approved on 28 December 2026 with a hard limit of ₹100. The run used about ₹24 before GST**, see the [runbook](release-runbook.md).
 
 | Step | Assumed usage | Rate | Estimate |
 | --- | --- | --- | ---: |
