@@ -54,7 +54,7 @@ The product owner said "after Shadow Hunter". A-Rank is the reading used here, b
 | `PromotionModal` | Plays the evolution from the old form to the new one, about 2.4 seconds. A tap skips it. Reduced motion shows the new form at once. |
 | `FlexCardData` | Optional `foxRank` on duel, Blitz and streak cards. Without it the card uses the player's saved rank. |
 
-The rank-up alert, and so the evolution, needs `previousElo` after a duel. See the table below.
+After a duel the evolution uses the Elo the page held during the round, until `previousElo` arrives. See the table below.
 
 ## Second UI pass on design/claude-polish: System interface
 
