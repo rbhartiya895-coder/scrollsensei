@@ -53,3 +53,7 @@ The project reported seven integrations. Repo evidence maps to six organizer cat
 | Cowork | The workspace product supports agents, skills and connectors. Public Cowork app invocation from ScrollSensei is unverified. A reader-triggered book club briefing using explicitly selected notes could be useful if approved workspace access and a supported code path exist. Confirm eligibility with organizers before treating Managed Agents as Cowork. [Cowork use cases](https://docs.sarvam.ai/cowork/use-cases/overview) · [Managed Agents distinction](https://docs.sarvam.ai/managed-agents/cli/commands) |
 
 The API review used documentation only. Account entitlements and candidate outcomes remain untested. Document layout translation belongs to the existing Document AI family in the organizer list. A new integration needs a distinct user benefit, documented access and representative verification before reporting it.
+
+## Functional worktree
+
+The [library search integration note](docs/library-semantic-search.md) records the current Sarvam audit, library search contract, front-end fixtures and verification. The production baseline above still applies.

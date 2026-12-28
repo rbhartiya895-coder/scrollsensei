@@ -19,7 +19,8 @@
     "test:audio": "node --conditions=react-server --import tsx --test tests/audio.test.ts",
     "test:sprint-a": "node --conditions=react-server --import tsx --test tests/sprint-a.test.ts",
     "test:progression": "node --import tsx --test tests/progression.test.ts",
-    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a && npm run test:progression",
+    "test:library-search": "node --conditions=react-server --import tsx --test tests/library-search.test.ts",
+    "test": "npm run test:documents && npm run test:lessons && npm run test:deployment && npm run test:audio && npm run test:sprint-a && npm run test:progression && npm run test:library-search",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit"
   },
