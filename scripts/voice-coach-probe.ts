@@ -16,6 +16,7 @@ const frameSchema = z.object({
   content: z.string().trim().min(1).max(2500).optional(),
   audio_base64: z.string().max(128 * 1024).optional(),
   sample_rate: z.number().optional(),
+  status: z.enum(["pending", "completed", "failed"]).optional(),
 });
 
 export function validateCoachAudio(wav: Buffer) {
@@ -66,7 +67,7 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
   return new Promise<{ heard: string; reply: string; wav: Buffer }>((resolve, reject) => {
     const socket = new WebSocket(url);
     let sendStart: ReturnType<typeof setTimeout> | undefined;
-    let greeted = false;
+    let greetingPlaybackEnd = 0;
     let sendFrames: ReturnType<typeof setInterval> | undefined;
     let responseIdle: ReturnType<typeof setTimeout> | undefined;
     let heard = "";
@@ -105,7 +106,7 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       if (sendFrames || finished) return;
       clearTimeout(sendStart);
       sendFrames = setInterval(() => {
-        if (sent >= input.length) {
+        if (socket.readyState !== WebSocket.OPEN || sent >= input.length) {
           clearInterval(sendFrames);
           return;
         }
@@ -119,8 +120,8 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
 
     socket.addEventListener("open", () => {
       send("client.action.interaction_start");
-      // Some deployed web agents greet without emitting interaction_connected.
-      sendStart = setTimeout(beginInput, 2200);
+      // A server that starts by listening does not send greeting audio.
+      sendStart = setTimeout(beginInput, 4500);
     });
     socket.addEventListener("message", ({ data }) => {
       if (finished || typeof data !== "string" || data.length > 160 * 1024) return;
@@ -133,12 +134,18 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       if (event.type === "server.action.interaction_end") return finish();
       const audio = event.type === "server.media.audio_chunk" || event.type === "server.media.audio";
       const transcript = event.type === "server.event.transcription";
-      // Begin on early greeting audio even on agents that omit the connection event.
-      if (audio && !greeted && !sendFrames && sendStart) {
-        greeted = true;
+      if (audio && !sendFrames && event.status !== "failed") {
+        // Follow the SDK's playback drain estimate before sending the synthetic utterance.
         clearTimeout(sendStart);
-        sendStart = setTimeout(beginInput, 550);
+        const now = performance.now();
+        const byteLength = Buffer.from(event.audio_base64 ?? "", "base64").length;
+        const rate = event.sample_rate && event.sample_rate > 0 ? event.sample_rate : sampleRate;
+        greetingPlaybackEnd = Math.max(now, greetingPlaybackEnd) + byteLength * 500 / rate;
+        if (event.status === "completed") {
+          sendStart = setTimeout(beginInput, Math.max(0, greetingPlaybackEnd - now) + 200);
+        }
       }
+
       if (transcript && event.role === "user" && sent > 0 && event.content) heard = event.content;
       if (transcript && event.role === "bot" && heard && event.content) {
         reply = [reply, event.content].filter(Boolean).join(" ").slice(0, 2500);
