@@ -11,12 +11,12 @@ Sarvam Year-End Hackathon 2026
 
 The app supports guest and permanent player profiles, PDF extraction, multilingual lessons, Bulbul narration, voice exercises, and server-graded practice and Chapter Blitz. The [free demo lesson](#free-demo-lesson) works without an account or Sarvam credits. The rest of this section describes the product roadmap.
 
-ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute bilingual summary leads into a 60-second Chapter Blitz.
+ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute summary in English, Hindi or both leads into a 60-second Chapter Blitz.
 
 ### Mandatory Sarvam products
 
 1. **Document AI** extracts text from PDF chapters.
-2. **Sarvam 105B** turns the extracted text into JSON containing a two-minute conversational bilingual summary, three takeaways, one practical action, and five multiple-choice questions.
+2. **Sarvam 105B** turns the extracted text into JSON containing a two-minute conversational summary in English, Hindi or both, three takeaways, one practical action, and five multiple-choice questions.
 3. **Bulbul TTS** generates natural Indian-accented audio from the conversational summary.
 
 ### Technology stack
@@ -31,7 +31,8 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 ### Core features
 
 - PDF upload and three preloaded sample chapters.
-- Bilingual audio and text summaries.
+- Audio and text summaries in English only, Hindi only or alternating English and Hindi.
+- A three-line menu for every destination and a replayable tour for new players.
 - A 60-second, five-question Chapter Blitz.
 - An Elo-based anime rank ladder with promotion animations and confetti.
 - Daily streaks that roll over at midnight IST, plus streak shields.
@@ -214,7 +215,7 @@ To verify Sprint B, register an account, enter its emailed code, and check that 
 
 Apply the [document jobs migration](supabase/migrations/202612250002_document_jobs.sql) after the profiles migration. Set `SARVAM_API_KEY` and `SUPABASE_SERVICE_ROLE_KEY` in the server environment and restart Next.js. The existing Supabase URL and publishable key still handle player sign-in. Keep the service-role key in `.env` or your deployment's server secrets.
 
-Create a guest profile, then upload an English or Hindi PDF from the home page. Each PDF can be up to 4 MiB and 20 pages. The app allows one active job per player, three new jobs per player and 60 across the app in a rolling 24-hour window. Each job has five minutes to finish. Reloading the home page restores the latest upload for the signed-in player. Selecting the same file and language again resumes or returns the original job when it is still reserved. Uploads go to Sarvam for processing. ScrollSensei stores the job and extracted Markdown in Supabase under the player's profile.
+Create a guest profile, then upload an English or Hindi PDF from the home page. Each PDF can be up to 4 MiB and 20 pages. One press uploads the file, reads it and writes the lesson in the chosen language. A chapter over 12,000 characters is split at sentence ends, and the player picks the part to start with. The writer gets up to three tries, and every question must quote words found in the source. The app allows one active job per player, three new jobs per player and 60 across the app in a rolling 24-hour window. Each job has five minutes to finish. Reloading the home page restores the latest upload for the signed-in player. Selecting the same file and language again resumes or returns the original job when it is still reserved. Uploads go to Sarvam for processing. ScrollSensei stores the job and extracted Markdown in Supabase under the player's profile.
 
 `GET /api/documents/{id}` returns `text` and `pages` on a completed job owned by the signed-in player. The `text` field is untrusted Markdown and the app displays it as plain text. Partial and empty results do not produce lesson input. A timed-out or unconfirmed submission keeps its reservation so retrying the same file cannot create a second provider job.
 

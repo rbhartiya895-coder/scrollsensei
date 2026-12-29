@@ -117,3 +117,15 @@ Same build with live AI on locally, using original text, a bundled synthetic voi
 Fixed during this run: the narration Play and Pause label was unreadable in Ink Manga, Shadow Hunter and System. A contrast scan of six pages in all four themes found no other failure.
 
 Minor: narration runs 78 to 103 seconds, shorter than the two minutes the product describes. One refused lesson request took about 21 seconds to show its limit message. Four direct database checks of the same limit answered in under 0.4 seconds, so it was not reproduced.
+
+## Pending update after ce871e8
+
+Branch `design/claude-polish`, not deployed. It needs the product owner's yes. No migration and no new environment variable.
+
+- One-language lessons. `lessonVersions` stores English as version 2 and Hindi as version 3 of the same source, so Blitz and duel limits still count the source once.
+- A lesson without a translation shows a notice and never plays its original audio under another language's name.
+- Lesson writing: first-try acceptance rose from 3 of 9 (English) and 3 of 7 (English and Hindi) to 25 of 27 across the three formats, measured with sarvam-105b on 29 December 2026 with three short passages. Each paid lesson can now use up to three model calls instead of two.
+- New Home, menu, library, avatars, Elo guide and app tour.
+- Known limit: translating an older English and Hindi lesson into English can repeat points, because both halves often tell the same facts. A new English lesson reads better.
+
+Rollback: `dpl_FsQQTC4PZd3hAyyzzwFUmA4XyXbS`. Lessons saved as version 2 or 3 stay readable there, though its page treats every lesson as bilingual.

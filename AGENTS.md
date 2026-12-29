@@ -9,12 +9,12 @@ Sarvam Year-End Hackathon 2026
 
 ## MVP architecture
 
-ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute bilingual summary leads into a 60-second Chapter Blitz.
+ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute summary in English, Hindi or both leads into a 60-second Chapter Blitz.
 
 ### Mandatory Sarvam products
 
 1. **Document AI** extracts text from PDF chapters.
-2. **Sarvam 105B** turns the extracted text into JSON containing a two-minute conversational bilingual summary, three takeaways, one practical action, and five multiple-choice questions.
+2. **Sarvam 105B** turns the extracted text into JSON containing a two-minute conversational summary in English, Hindi or both, three takeaways, one practical action, and five multiple-choice questions.
 3. **Bulbul TTS** generates natural Indian-accented audio from the conversational summary.
 
 ### Technology stack
@@ -29,7 +29,8 @@ ScrollSensei is an original anime-inspired gamified reading app that transforms 
 ### Core features
 
 - PDF upload and three preloaded sample chapters.
-- Bilingual audio and text summaries.
+- Audio and text summaries in English only, Hindi only or alternating English and Hindi.
+- A three-line menu for every destination and a replayable tour for new players.
 - A 60-second, five-question Chapter Blitz.
 - An Elo-based anime rank ladder with promotion animations and confetti.
 - Daily streaks that roll over at midnight IST, plus streak shields.
