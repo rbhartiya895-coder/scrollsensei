@@ -6,6 +6,7 @@ import habits from "@/assets/chapter-habits.webp";
 import focus from "@/assets/chapter-focus.webp";
 import resilience from "@/assets/chapter-resilience.webp";
 import { RankCrest } from "@/components/gamification/rank-crest";
+import { HindiWalkthrough } from "@/components/home/hindi-walkthrough";
 import { useLanguage, useText } from "@/components/i18n/language-provider";
 import { ChapterCard } from "@/components/learning/chapter-card";
 import { useProfile } from "@/components/profile/profile-provider";
@@ -74,6 +75,8 @@ export function HomeView({ lesson, maker }: { lesson: { id: string; title: strin
         {done ? text.again : lesson?.answered ? text.resume : text.start} <ChevronRight size={20} aria-hidden="true" />
       </ButtonLink>
     </Card>
+
+    <HindiWalkthrough />
 
     <PlayerPass />
 

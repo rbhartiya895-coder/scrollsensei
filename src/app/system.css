@@ -124,6 +124,20 @@
 [data-theme="shonen-flame"] .mode-card { background: linear-gradient(100deg, color-mix(in srgb, var(--tone) 20%, var(--solid)), var(--solid) 62%); }
 :is([data-theme="shonen-flame"], [data-theme="ink-manga"]) .ui-button.mode-card { border-color: var(--border); box-shadow: 3px 3px 0 var(--edge); }
 [data-theme="shonen-flame"] .mode-icon { border-color: var(--border); background: var(--tone); color: #111111; }
+.hindi-dub { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem; }
+.ui-button.hindi-dub-play { flex: none; width: 3.25rem; height: 3.25rem; padding: 0; border-radius: 50%; }
+.hindi-dub-body { display: grid; flex: 1; min-width: 0; gap: 0.5rem; }
+.hindi-dub h2 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+.hindi-dub-line { min-height: 4.5em; line-height: 1.5; }
+.hindi-dub-line[data-playing="true"] { color: var(--link); font-weight: 700; }
+.hindi-dub-line > span { display: block; }
+.hindi-dub .progress-meter { height: 0.4rem; }
+.hindi-dub summary { width: fit-content; padding-block: 0.6rem; color: var(--link); cursor: pointer; }
+.hindi-dub ol { display: grid; gap: 0.35rem; }
+.hindi-dub li { padding-inline-start: 0.6rem; border-inline-start: 3px solid transparent; }
+.hindi-dub li[aria-current="true"] { border-color: var(--primary); background: var(--tint-primary); font-weight: 700; }
+.hindi-dub-credit { color: var(--muted); font-size: 0.82rem; }
+@media (min-width: 48rem) { .hindi-dub-line { min-height: 1.5em; } }
 .roadmap summary { display: flex; min-height: 2.75rem; align-items: center; justify-content: center; gap: 0.5rem; color: var(--muted); font-size: 0.92rem; cursor: pointer; }
 .roadmap summary svg { flex: none; }
 .chapter-card { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem; border: var(--line) solid var(--edge); border-radius: var(--radius); }

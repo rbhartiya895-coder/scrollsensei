@@ -1,6 +1,6 @@
 # Sarvam support questions for ScrollSensei
 
-Voice Agents was resolved on 29 December 2026. The other two integrations are still pending live verification. The diagnostic pass used the earlier authorized attempts and read-only requests. These drafts are for [Sarvam API support](https://docs.sarvam.ai/api/getting-started/help). Include the identified job or interaction ID privately from its local receipt. Do not attach API keys, signed URLs, audio, learner data, or raw logs.
+Voice Agents and Content Studio were resolved on 29 December 2026. Cowork is still pending live verification. The diagnostic pass used the earlier authorized attempts and read-only requests. These drafts are for [Sarvam API support](https://docs.sarvam.ai/api/getting-started/help). Include the identified job or interaction ID privately from its local receipt. Do not attach API keys, signed URLs, audio, learner data, or raw logs.
 
 ## Voice Agents — input reached Sarvam without a recognized turn (resolved)
 
@@ -18,19 +18,11 @@ Voice Agents was resolved on 29 December 2026. The other two integrations are st
 
 **Next verification.** The local QA probe now waits for the SDK-style greeting completion and playback drain before sending speech. A fake-socket fixture exercises this case. With fresh approval, run one development call with a hard cutoff, no retries, and require a recognizable user transcript followed by a relevant spoken reply in the client. Correlate the same call in Analytics before claiming the integration. [Web SDK](https://docs.sarvam.ai/voice-agents/deploy/sdks/web) · [Conversation settings](https://docs.sarvam.ai/voice-agents/build/conversation-settings) · [Dual-channel call recordings](https://docs.sarvam.ai/voice-agents/monitor/call-recordings)
 
-## Content Studio — authorized recording never left the machine
+## Content Studio — resolved on 29 Dec 2026
 
-**Verified evidence.** The initial and replacement job records were created at 16:29:06 and 17:00:24 UTC on 28 Dec 2026. Both are still `not_started` at zero progress. Both create responses had an `upload_url` that failed the local destination checks before the PUT, and the status response for each record has no upload field. No transfer or start call occurred. The complete signed URL was intentionally not retained, so its exact hostname or rejected field cannot be recovered from our logs. The published API documents signed upload URLs from create and signed export URLs from export status, but does not document reissuing a source upload URL for an existing job.
+**Verified evidence.** A new job returned a signed upload address on `saas-prod-studio-app.s3.amazonaws.com`. The local check had only accepted Azure Blob Storage and the Sarvam API origin, which is why the recording was held back. After the owner approved the upload, the client accepted that exact host with a complete signature. One 19.41-second recording was uploaded and processed once, with voice cloning off. The Hindi audio and subtitles were collected and are bundled as static files.
 
-**Ask Sarvam.**
-
-1. For these job records, what exact upload and export hostnames, path templates and signature parameter names should the client allowlist? Please include a redacted response example for this workspace. If the source upload URL uses an alternative hostname or Azure SAS scope, how can the client validate that the destination and grant are intended for this specific job and operation?
-2. Can you reissue a short-lived source upload URL for the replacement record or point to a documented per-job recovery endpoint? We can supply the private job ID through support. We want to recover the existing record without another create.
-3. Were either of the two unstarted jobs billed or reserved against quota? Please confirm the billable duration and rate for the 19.41-second English-to-Hindi job, preset Ishita, one speaker, no voice cloning, with WAV and SRT exports.
-
-**Correlation.** Private job IDs are in the local `job-id.txt` receipts under `scrollsensei-approved-walkthrough-dec28` and `scrollsensei-approved-walkthrough-replacement-dec28`. Latest status request IDs are `20261228_9ff15532-9bd0-4ceb-961e-526f7a5590ca` and `20261228_74a60267-a530-4d78-9315-f4c06fdac27e`.
-
-**Next verification.** Confirm the exact destination and scope with Sarvam before changing any URL rule. Use HTTPS, reject redirects, keep credentials off transfers, and require explicit authorization before any processing that could incur spend. Verify both the Hindi audio and the synchronized Hindi subtitles before bundling. [Dubbing lifecycle](https://docs.sarvam.ai/creative/api/dubbing/job-lifecycle) · [Dubbing FAQ](https://docs.sarvam.ai/creative/api/dubbing/faq)
+**Still open.** Sarvam has not confirmed the storage host in its documentation. The earlier two job records were never uploaded or started, their upload hosts were not recorded, and workspace billing was not checked.
 
 ## Cowork — direct read works and session creation fails
 

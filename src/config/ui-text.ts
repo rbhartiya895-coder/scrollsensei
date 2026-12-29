@@ -54,6 +54,11 @@ const en = {
     lost: "The connection was interrupted. Nothing is lost, try again.",
     joinFirst: "Bring any chapter", join: "Sign in to make a lesson", guest: "Start as a guest", sample: "See a sample lesson",
   },
+  hindiDub: {
+    title: ["ScrollSensei in Hindi", "हिंदी में सुनो"], play: "Play the Hindi introduction", pause: "Pause the Hindi introduction",
+    progress: "Seconds played", transcript: "Read the transcript", credit: "AI Hindi dub by Sarvam Content Studio",
+    failed: "The audio couldn’t load. Check your connection and press play again.",
+  },
   tour: {
     open: "Take the tour", label: "App tour", skip: "Skip the tour", back: "Back", next: "Next", begin: "Show me around",
     finish: "Start mission", switchLanguage: "हिन्दी में देखें",
@@ -230,6 +235,11 @@ const hi: InterfaceText = {
     shortText: "थोड़ा लंबा अंश पेस्ट करें। कुछ पूरे वाक्य काफ़ी हैं।", unreadable: "इस PDF में पढ़ने लायक टेक्स्ट कम है। साफ़ कॉपी आज़माएँ।",
     lost: "कनेक्शन टूट गया। कुछ खोया नहीं है, फिर कोशिश करें।",
     joinFirst: "कोई भी चैप्टर लाएँ", join: "लेसन बनाने के लिए साइन इन करें", guest: "मेहमान बनकर शुरू करें", sample: "सैंपल लेसन देखें",
+  },
+  hindiDub: {
+    title: ["ScrollSensei in Hindi", "हिंदी में सुनो"], play: "हिंदी परिचय चलाएँ", pause: "हिंदी परिचय रोकें",
+    progress: "कितने सेकंड चला", transcript: "पूरा टेक्स्ट पढ़ें", credit: "Sarvam Content Studio से बनी AI हिंदी डबिंग",
+    failed: "ऑडियो लोड नहीं हुआ। कनेक्शन देखें और फिर से प्ले दबाएँ।",
   },
   tour: {
     open: "ऐप टूर देखें", label: "ऐप टूर", skip: "टूर छोड़ें", back: "पीछे", next: "आगे", begin: "चलो, दिखाओ",

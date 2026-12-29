@@ -33,6 +33,7 @@ The [sample lesson](https://scrollsensei.vercel.app/demo) and [demo Blitz](https
 | **Voice Agents** | Powers Explain it back, a live conversation about the chapter | [voice-agent.ts](src/lib/sarvam/voice-agent.ts), [coach-session.ts](src/lib/lessons/coach-session.ts) |
 | **Sarvam Prism** (`sarvam-prism`) | Chooses which takeaway to revisit after a recall | [prism-review.ts](src/lib/sarvam/prism-review.ts) |
 | **Token Factory** (`embeddinggemma-2`) | Searches the reader's library by meaning | [embeddings.ts](src/lib/sarvam/embeddings.ts) |
+| **Content Studio** (Dubbing API) | Dubbed the 19-second app walkthrough on Home from English into Hindi. This was done once, offline, with voice cloning off. The app plays the saved file with Hindi subtitles and makes no live dubbing calls | [walkthrough-dubbing.ts](src/lib/sarvam/walkthrough-dubbing.ts) |
 
 Sarvam keys stay on the server. For Explain it back, the browser streams audio to Sarvam through a single-use address that the server requests.
 

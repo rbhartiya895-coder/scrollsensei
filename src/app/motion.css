@@ -134,6 +134,10 @@ fieldset:not(:disabled) > .answer-tile:active { transform: scale(0.97); transiti
 .review-exercise { animation: pop-in 240ms var(--snap) both; }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.94); } }
 
+/* Hindi introduction ----------------------------------------------------- */
+.hindi-dub-line[data-playing="true"] > span { animation: rise 200ms var(--settle) both; }
+.hindi-dub .progress-meter > span { transition: transform 300ms linear; }
+
 /* App tour --------------------------------------------------------------- */
 .tour-light { transition: transform 420ms var(--settle), width 420ms var(--settle), height 420ms var(--settle), outline-color 200ms ease-out; }
 .tour[open] .tour-light { animation: tour-dim 220ms ease-out both; }
