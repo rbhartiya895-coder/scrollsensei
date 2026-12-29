@@ -1,8 +1,10 @@
 # Sarvam support questions for ScrollSensei
 
-Three integrations are still pending live verification. The diagnostic pass used the earlier authorized attempts and read-only requests. These drafts are for [Sarvam API support](https://docs.sarvam.ai/api/getting-started/help). Include the identified job or interaction ID privately from its local receipt. Do not attach API keys, signed URLs, audio, learner data, or raw logs.
+Voice Agents was resolved on 29 December 2026. The other two integrations are still pending live verification. The diagnostic pass used the earlier authorized attempts and read-only requests. These drafts are for [Sarvam API support](https://docs.sarvam.ai/api/getting-started/help). Include the identified job or interaction ID privately from its local receipt. Do not attach API keys, signed URLs, audio, learner data, or raw logs.
 
-## Voice Agents — input reached Sarvam without a recognized turn
+## Voice Agents — input reached Sarvam without a recognized turn (resolved)
+
+**Resolved.** The probe now streams continuous audio, including silence, for the whole call. A synthetic call and a real microphone conversation were both transcribed and answered on 29 December 2026. The notes below are kept as history.
 
 **Verified evidence.** The corrected synthetic fixture call began at 17:01:52 UTC on 28 Dec 2026. Analytics matched one `v2v` / `websocket` / `realtime` call on committed version 1, with 26.555 seconds of recorded audio. The recording is stereo PCM16 at 16 kHz. Its caller channel matches the local synthetic clip's peak and active time range (about 0.16–5.92 seconds). The transcript contains one assistant message and no user turn. The trace includes `ServerTTSEvent` and no ASR event. The probe previously sent its only utterance shortly after the first greeting chunk. These facts isolate the failure to the path between received caller audio and a recognized user turn. They do not establish why that path failed.
 
