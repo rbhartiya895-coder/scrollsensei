@@ -14,7 +14,7 @@ async function main() {
   if (error) throw new Error("Could not read test players.");
   const [guest] = data.users.filter((user) => user.is_anonymous)
     .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-  if (!guest || Date.now() - Date.parse(guest.created_at) > 86_400_000) throw new Error("Continue as a guest in the app first, then run this again.");
+  if (!guest || Date.now() - Date.parse(guest.created_at) > 3_600_000) throw new Error("Continue as a guest in the app first, then run this again.");
 
   const store = lessonStore(guest.id);
   const hash = createHash("sha256").update("voice coach sample lesson").digest("hex");
