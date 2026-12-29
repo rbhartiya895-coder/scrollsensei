@@ -118,9 +118,9 @@ Fixed during this run: the narration Play and Pause label was unreadable in Ink 
 
 Minor: narration runs 78 to 103 seconds, shorter than the two minutes the product describes. One refused lesson request took about 21 seconds to show its limit message. Four direct database checks of the same limit answered in under 0.4 seconds, so it was not reproduced.
 
-## Pending update after ce871e8
+## Update 260c806, live 29 December 2026
 
-Branch `design/claude-polish`, not deployed. It needs the product owner's yes. No migration and no new environment variable.
+Deployment `dpl_eVqRVj9UGBPsZU9ys61ZX9rDTTMD`, approved by the product owner. No migration and no new environment variable. Signed-out pages, menu, tour, sample lesson and refused signed-out requests passed live at 390 and 1280 pixels. A signed-in lesson on production is not yet checked.
 
 - One-language lessons. `lessonVersions` stores English as version 2 and Hindi as version 3 of the same source, so Blitz and duel limits still count the source once.
 - A lesson without a translation shows a notice and never plays its original audio under another language's name.
