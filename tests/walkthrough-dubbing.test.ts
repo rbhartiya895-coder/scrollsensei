@@ -88,3 +88,36 @@ test("describes a transfer URL without its signature, path or parameter values",
   });
   assert.doesNotMatch(text, /SECRETSIG|private|2030/);
 });
+
+test("uploads to the exact Studio bucket only, and refuses lookalikes before any request", async (t) => {
+  const key = process.env.SARVAM_API_KEY;
+  process.env.SARVAM_API_KEY = "dev-fixture";
+  t.after(() => {
+    if (key === undefined) delete process.env.SARVAM_API_KEY;
+    else process.env.SARVAM_API_KEY = key;
+  });
+  const requests: string[] = [];
+  t.mock.method(globalThis, "fetch", async (url: string | URL, init: RequestInit) => {
+    const { hostname } = new URL(url);
+    requests.push(hostname);
+    assert.equal(new Headers(init.headers).has("api-subscription-key"), hostname === "api.sarvam.ai");
+    return new Response(null, { status: 200 });
+  });
+  const bucket = "saas-prod-studio-app.s3.amazonaws.com";
+  const unsigned = "?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=fixture&X-Amz-Date=20300101T000000Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host";
+  const signed = unsigned + "&X-Amz-Signature=fixture";
+  const refused = [
+    "https://another-bucket.s3.amazonaws.com/jobs/source.wav" + signed,
+    "https://s3.amazonaws.com/saas-prod-studio-app/jobs/source.wav" + signed,
+    "https://" + bucket + ".invalid.example/jobs/source.wav" + signed,
+    "http://" + bucket + "/jobs/source.wav" + signed,
+    "https://" + bucket + "/jobs/source.wav" + unsigned,
+    "https://" + bucket + "/jobs/source.wav" + unsigned + "&X-Amz-Signature=",
+  ];
+  for (const uploadUrl of refused) {
+    await assert.rejects(processWalkthroughDub(wav, { jobId: id, uploadUrl }, async () => assert.fail("Unexpected start")), /unexpected transfer URL/);
+  }
+  assert.deepEqual(requests, []);
+  await processWalkthroughDub(wav, { jobId: id, uploadUrl: "https://" + bucket + "/jobs/source.wav" + signed }, async () => {});
+  assert.deepEqual(requests, [bucket, "api.sarvam.ai"]);
+});

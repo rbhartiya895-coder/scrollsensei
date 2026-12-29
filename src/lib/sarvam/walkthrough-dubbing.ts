@@ -4,6 +4,8 @@ import { z } from "zod";
 import { maxClipBytes, readPcm, sampleRate } from "../audio/wav";
 
 const origin = "https://api.sarvam.ai";
+// Observed in an authenticated create response. No Sarvam page naming it was found.
+const studioBucket = "saas-prod-studio-app.s3.amazonaws.com";
 const statusSchema = z.enum(["not_started", "queued", "in_progress", "completed", "partial_failure", "failed", "deleted"]);
 export const dubJobId = z.string().regex(/^[a-zA-Z0-9_-]{1,96}$/);
 const jobSchema = z.object({ job_id: dubJobId, upload_url: z.url(), voice_cloning: z.literal(false).optional() });
@@ -77,8 +79,12 @@ function signedUrl(value: string, path: string, operation: "upload" | "download"
     /^\/[^/]+\/.+/.test(url.pathname) && params.getAll("sig").length === 1 &&
     params.get("sig") && params.get("sv") && params.get("se") && params.get("sr") === "b" &&
     (operation === "upload" ? /^[cw]+$/.test(permissions) : permissions === "r");
-  if (url.protocol !== "https:" || url.port || url.username || url.password || url.hash || (!proxy && !azureBlob)) {
-    throw new Error("Dubbing returned an unexpected transfer URL.");
+  const one = (name: string) => params.getAll(name).length === 1 && Boolean(params.get(name));
+  const s3Object = url.hostname === studioBucket && /^\/[^/]+\/.+/.test(url.pathname) &&
+    params.get("X-Amz-Algorithm") === "AWS4-HMAC-SHA256" &&
+    ["X-Amz-Algorithm", "X-Amz-Credential", "X-Amz-Date", "X-Amz-Expires", "X-Amz-SignedHeaders", "X-Amz-Signature"].every(one);
+  if (url.protocol !== "https:" || url.port || url.username || url.password || url.hash || (!proxy && !azureBlob && !s3Object)) {
+    throw new Error("Dubbing returned an unexpected transfer URL (host " + url.hostname + ").");
   }
   return url;
 }
