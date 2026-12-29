@@ -1,17 +1,18 @@
 # Production release runbook
 
-Status, 29 December 2026, 01:10 IST: **database and app released, live AI off, paused by the product owner until morning.** All three production steps are approved.
+Status, 29 December 2026, 13:50 IST: **database, app and email codes released, live AI switched on, first paid run not yet checked.** All three production steps are approved.
 
 | Step | State |
 | --- | --- |
 | Backup | Snapshot in schema `release_backup_20261228`, same project, no API access. Does not protect against losing the project |
 | Migrations 013, 014, corrected 015, 016 | Applied, ledger `202612250005` to `0016`, player data unchanged |
-| App | `e63d505` on `main`, deployment `dpl_CNErCmR7ZmjES8PnnY6y36wiGYww`. Roll back to `dpl_GbP7YPb15Lf3nPpsiKq8L2yvCZYR` (`3d9644f`) |
-| Live checks passed | Signed-out pages at phone and desktop size, demo lesson, narration, Tamil, quiz, theme locks, refused signed-out and cross-site requests, password recovery up to setting the new password, guest creation |
-| Live checks open | Email sign-up, new-account onboarding, sign-in with the reset password, signed-in features, progress restoration |
-| Live AI, library search, Prism | Off. `SARVAM_API_KEY` is listed in Vercel. The two feature flags do not exist yet |
+| App | `fba7aac` on `main`, deployment `dpl_G2A6R1VQBR6x8FknFLXsACnxJJPi` with live AI on. To pause AI, roll back to `dpl_HUKSo8DvC6DBUXvtTdWnziAt9M7q` (same commit, AI off) and set `ENABLE_LIVE_AI=false` |
+| Email | Custom SMTP is on, per the product owner. The three templates send a code. The product owner was asked to set 8 digits and 900 seconds; the saved values are not confirmed |
+| Passed live | Signed-out pages, demo lesson, narration, Tamil, quiz, theme locks, refused signed-out and cross-site requests. In production records: sign-up by code with a completed profile, reset code accepted, guest creation, guest upgrade by the earlier email link |
+| Open | First paid upload, lesson and narration; guest upgrade by code; saving a new password after a reset code; signed-in features and progress restoration; Safari, Firefox and physical phones |
+| Library search, Prism | Off. Their flags do not exist yet |
 
-**Do not push to `main` until the Supabase GitHub integration is confirmed off.** Each push made it try migration 001, which failed safely because the tables exist. The product owner says the setting is changed; this is not confirmed. Custom SMTP is also unconfirmed: without it, Supabase emails only team members.
+The product owner says "Deploy to production" is off in the Supabase GitHub integration. The push of `fba7aac` started no migration run, which agrees. Before that, each push tried migration 001 and failed safely.
 
 The sections below are the plan as written before the release.
 

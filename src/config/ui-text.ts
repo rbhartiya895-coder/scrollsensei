@@ -28,7 +28,7 @@ const en = {
     modes: "Choose your mode",
     learn: ["Learn", "Read, see or listen"], blitz: ["Chapter Blitz", "Five questions, 60 seconds"], duel: ["Friend Duel", "Same quiz, two players"],
     demoRound: "Demo round", signInTag: "Sign in",
-    roadmap: "Coming soon: more chapters and your own PDFs", soon: "Coming soon",
+    roadmap: "Coming soon: more sample chapters", soon: "Coming soon",
   },
   clock: { remaining: "Time remaining", left: "left", paused: "Locking in" },
   quiz: {
@@ -147,7 +147,7 @@ const hi: InterfaceText = {
     modes: "अपना मोड चुनें",
     learn: ["सीखें", "पढ़ें, देखें या सुनें"], blitz: ["चैप्टर ब्लिट्ज़", "पाँच सवाल, 60 सेकंड"], duel: ["फ़्रेंड ड्यूल", "एक क्विज़, दो खिलाड़ी"],
     demoRound: "डेमो राउंड", signInTag: "साइन इन",
-    roadmap: "जल्द आ रहा है: नए चैप्टर और आपके PDF", soon: "जल्द आ रहा है",
+    roadmap: "जल्द आ रहे हैं: और सैंपल चैप्टर", soon: "जल्द आ रहा है",
   },
   clock: { remaining: "बचा हुआ समय", left: "बाकी", paused: "लॉक हो रहा है" },
   quiz: {
