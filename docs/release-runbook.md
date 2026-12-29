@@ -143,9 +143,9 @@ The push to `main` started no production build, and the cause is unknown. The de
 
 After a rollback to `260c806`, a translation saved by this version with fewer than four passages shows an error until the app is updated again. Originals are not affected.
 
-## Pending update: Elo for finishing a chapter
+## Live update 4bf9237: Elo for finishing a chapter
 
-Not deployed. It needs the product owner's yes for the migration and the app.
+Live since 29 December 2026 as `dpl_ANhxUhAARrTJn2PubtM3wi1FGyed`, on the product owner's yes. Migration 017 was applied first and all 14 profiles were unchanged. Undo the app: `dpl_B7j8VzyfaXthVVR14AShUfVrsZCh`. A real payment on production has not been seen yet.
 
 - Migration `202612250017_chapter_completion_elo.sql` adds `chapter_completions` and replaces `record_practice_completion()`. The fifth practice answer pays a flat 25 Elo once per player and source, in the same transaction.
 - Chapters finished earlier get a zero receipt and pay nothing. The product owner chose this. No profile changes.
