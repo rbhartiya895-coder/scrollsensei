@@ -1,24 +1,20 @@
 import type { Metadata } from "next";
-import { EmailLinkForm } from "@/components/profile/account-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { emailLink } from "@/lib/auth/contracts";
-import { getProfileAccess } from "@/lib/supabase/profiles";
 
-export const metadata: Metadata = { title: "Confirm email | ScrollSensei", referrer: "no-referrer" };
+export const metadata: Metadata = { title: "Use your email code | ScrollSensei", referrer: "no-referrer" };
 
-export default async function ConfirmEmailPage({ searchParams }: {
-  searchParams: Promise<{ type?: string; token_hash?: string }>;
-}) {
-  const link = emailLink.safeParse(await searchParams);
-  const access = await getProfileAccess();
-  const switchingGuest = access.status === "authenticated" && access.anonymous;
+/** Emails used to carry a link to this page. It never signs anyone in. */
+export default function RetiredEmailLinkPage() {
   return <main id="main-content" className="shell profile-page auth-page" tabIndex={-1}>
-    <h1>{link.data?.type === "recovery" ? "Confirm password reset" : "Confirm your email"}</h1>
+    <h1>We use codes now</h1>
     <Card className="profile-panel auth-panel">
-      {link.success ? <EmailLinkForm type={link.data.type} tokenHash={link.data.token_hash} switchingGuest={switchingGuest} /> :
-        <p role="alert">This link is invalid. Open the full link from your email.</p>}
-      <ButtonLink href="/auth/login" variant="quiet">Back to sign in</ButtonLink>
+      <p>This email link no longer works. Request a new email and type its code on the device where you started.</p>
+      <nav className="auth-links" aria-label="Account options">
+        <ButtonLink href="/auth/signup">Create an account</ButtonLink>
+        <ButtonLink href="/auth/forgot-password" variant="quiet">Reset my password</ButtonLink>
+        <ButtonLink href="/auth/login" variant="quiet">Sign in</ButtonLink>
+      </nav>
     </Card>
   </main>;
 }

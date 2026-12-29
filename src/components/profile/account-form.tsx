@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useState } from "react";
-import { confirmEmailLink, logOut, requestGuestUpgrade, restartEmailCode, startGoogleLogin, submitAccountForm, verifyEmailCode } from "@/app/auth/actions";
+import { logOut, requestGuestUpgrade, restartEmailCode, startGoogleLogin, submitAccountForm, verifyEmailCode } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
 import type { AuthFeedback, AuthMode } from "@/lib/auth/contracts";
 import { GuestCaptcha } from "./guest-captcha";
@@ -82,19 +82,6 @@ export function EmailCodeForm({ email, switchingGuest }: { email: string; switch
     </form>
     <form action={restartEmailCode}><Button type="submit" variant="quiet">Send a new code or change email</Button></form>
   </>;
-}
-
-export function EmailLinkForm({ type, tokenHash, switchingGuest }: {
-  type: string; tokenHash: string; switchingGuest: boolean;
-}) {
-  const [result, submit, pending] = useActionState(confirmEmailLink, initialFeedback);
-  return <form className="profile-form" action={submit}>
-    <input type="hidden" name="type" value={type} />
-    <input type="hidden" name="token_hash" value={tokenHash} />
-    {switchingGuest && <SwitchGuest confirmingEmail />}
-    <Button type="submit" disabled={pending}>{pending ? "Checking link…" : "Continue"}</Button>
-    {result.message && <p role="alert">{result.message}</p>}
-  </form>;
 }
 
 export function GuestUpgradeForm() {

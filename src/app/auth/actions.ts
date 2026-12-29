@@ -3,9 +3,9 @@
 import { randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { authEmail, emailCode, emailLink, loginPassword, newPassword, type AuthFeedback, type AuthMode } from "@/lib/auth/contracts";
+import { authEmail, emailCode, loginPassword, newPassword, type AuthFeedback, type AuthMode } from "@/lib/auth/contracts";
 import { clearPendingEmailCode, getPendingEmailCode, rememberEmailCode } from "@/lib/auth/pending-code";
-import { authorizePasswordSetup, clearPasswordSetup, passwordSetupSource } from "@/lib/auth/recovery";
+import { authorizePasswordSetup, canSetPassword, clearPasswordSetup } from "@/lib/auth/recovery";
 import { guestCaptchaRequired, guestCaptchaSiteKey } from "@/lib/deployment";
 import { getConfiguredAppOrigin, isSameOriginRequest } from "@/lib/http/origin";
 import { getProfileAccess } from "@/lib/supabase/profiles";
@@ -30,19 +30,14 @@ export async function submitAccountForm(mode: AuthMode, _previous: AuthFeedback,
   let destination: string;
   try {
     if (mode === "reset-password") {
-      const source = await passwordSetupSource(supabase);
-      if (!source) return feedback("Request a new code to set your password.");
+      if (!await canSetPassword(supabase)) return feedback("Request a new code to set your password.");
       const password = newPassword.safeParse(form.get("password"));
       if (!password.success) return feedback("Choose a password with at least 8 characters and at most 72 bytes.");
       if (password.data !== form.get("confirmPassword")) return feedback("The passwords do not match.");
       const { error } = await supabase.auth.updateUser({ password: password.data });
       if (error) return feedback("Could not set this password. Choose a different password or request a new code.");
       await clearPasswordSetup();
-      if (source === "link") {
-        const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
-        if (signOutError) return feedback("Your password is set. Sign out on this device if it isn’t yours.", true);
-      }
-      destination = source === "link" ? "/auth/login?notice=password-set" : "/profile";
+      destination = "/profile";
     } else {
       if (!["login", "signup", "forgot-password"].includes(mode)) return feedback(denied);
       const email = authEmail.safeParse(form.get("email"));
@@ -77,7 +72,7 @@ export async function submitAccountForm(mode: AuthMode, _previous: AuthFeedback,
         const origin = getConfiguredAppOrigin();
         if (!origin) return feedback(unavailable);
         const { error } = await supabase.auth.signUp({
-          email: email.data, password: placeholderPassword(), options: { ...options, emailRedirectTo: `${origin}/auth/confirm` },
+          email: email.data, password: placeholderPassword(), options: { ...options },
         });
         if (error?.code === "captcha_failed") return feedback("Complete a fresh security check and try again.");
         if (error?.code === "signup_disabled" || error?.code === "email_provider_disabled") return feedback(unavailable);
@@ -129,10 +124,10 @@ export async function verifyEmailCode(_previous: AuthFeedback, form: FormData): 
       await checker.auth.signOut({ scope: "global" });
       return feedback(wrongCode);
     }
-    if (pending.type === "email") {
-      // Someone else may have registered this address first with a password they know.
-      const { error: resetError } = await checker.auth.updateUser({ password: placeholderPassword() });
-      if (resetError) {
+    if (pending.type !== "email_change") {
+      // Someone else may have registered this address first, so the old password ends here even if setup is abandoned.
+      const replacePassword = async () => (await checker.auth.updateUser({ password: placeholderPassword() })).error;
+      if (await replacePassword() && await replacePassword()) {
         await checker.auth.signOut({ scope: "global" });
         return feedback(unavailable);
       }
@@ -140,7 +135,7 @@ export async function verifyEmailCode(_previous: AuthFeedback, form: FormData): 
     const { data: { session } } = await checker.auth.getSession();
     if (!session) return feedback(unavailable);
     const { error: sessionError } = await supabase.auth.setSession(session);
-    if (sessionError || !await authorizePasswordSetup(supabase, "code")) return feedback(unavailable);
+    if (sessionError || !await authorizePasswordSetup(supabase)) return feedback(unavailable);
     await clearPendingEmailCode();
   } catch {
     return feedback(unavailable);
@@ -150,35 +145,6 @@ export async function verifyEmailCode(_previous: AuthFeedback, form: FormData): 
 
 export async function restartEmailCode() {
   if (isSameOriginRequest(await headers())) await clearPendingEmailCode();
-}
-
-export async function confirmEmailLink(_previous: AuthFeedback, form: FormData): Promise<AuthFeedback> {
-  if (!isSameOriginRequest(await headers())) return feedback(denied);
-  const link = emailLink.safeParse({ type: form.get("type"), token_hash: form.get("token_hash") });
-  const expired = "This link is invalid or expired. Request a fresh link and try again.";
-  if (!link.success) return feedback(expired);
-  const supabase = await createClient();
-  if (!supabase) return feedback(unavailable);
-  try {
-    const access = await getProfileAccess();
-    if (access.status === "unavailable") return feedback(unavailable);
-    if (access.status === "authenticated" && access.anonymous && form.get("switchGuest") !== "yes") {
-      return feedback("Confirm that you want to continue with the account linked in this email.");
-    }
-    const { data, error } = await supabase.auth.verifyOtp(link.data);
-    if (error || !data.session) return feedback(expired);
-    if (link.data.type === "email") {
-      const { error: resetError } = await supabase.auth.updateUser({ password: placeholderPassword() });
-      if (resetError) {
-        await supabase.auth.signOut({ scope: "global" });
-        return feedback(unavailable);
-      }
-    }
-    if (!await authorizePasswordSetup(supabase, "link")) return feedback(unavailable);
-  } catch {
-    return feedback(unavailable);
-  }
-  redirect("/auth/reset-password");
 }
 
 export async function requestGuestUpgrade(_previous: AuthFeedback, form: FormData): Promise<AuthFeedback> {
