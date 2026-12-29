@@ -25,6 +25,7 @@ export function ProfileAccountActions() {
         <ButtonLink href="/auth/upgrade">Keep my guest progress</ButtonLink>
         <ButtonLink variant="quiet" href="/auth/login">Sign in to another account</ButtonLink>
       </> : <LogoutButton />}
+    <ButtonLink variant="quiet" href="/?tour=1">Take the app tour</ButtonLink>
   </div>;
 }
 

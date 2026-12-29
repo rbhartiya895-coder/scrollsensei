@@ -88,7 +88,7 @@
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.25rem 1rem; }
 .hero h1 { grid-column: 1 / -1; font-size: clamp(1.9rem, 9.2vw, 2.6rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.04; }
 .hero h1 span { display: block; }
-.hero > p { color: var(--muted); font-size: 1.05rem; }
+
 .mascot-stage { position: relative; width: 6rem; }
 .mascot-button { position: relative; display: block; width: 100%; border-radius: 50%; cursor: pointer; touch-action: manipulation; }
 .mascot-hop { display: block; }
@@ -134,7 +134,7 @@
   .home { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1.5rem 2rem; align-items: start; padding-block: 2rem 4rem; }
   .hero { align-self: center; gap: 0.75rem 1.5rem; }
   .hero h1 { grid-column: 1; align-self: end; font-size: clamp(2.2rem, 4vw, 3.4rem); }
-  .hero > p { align-self: start; }
+  .hero-lead { align-self: start; }
   .mascot-stage { width: clamp(9rem, 16vw, 13rem); grid-area: 1 / 2 / 3; }
   .player-pass, .home > section:not(.hero, .mission, .player-pass), .roadmap { grid-column: 1 / -1; }
   .mode-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -380,3 +380,31 @@ main.shell { box-sizing: content-box; padding-inline: 1rem; overflow-x: clip; }
 .profile-form .email-code { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.22em; font-variant-numeric: tabular-nums; }
 .no-code { display: grid; gap: 0.6rem; margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed var(--border); }
 .captcha-problem { display: grid; gap: 0.6rem; justify-items: start; }
+
+/* App tour --------------------------------------------------------------- */
+.hero-lead { display: grid; justify-items: start; gap: 0.5rem; }
+.hero-lead > p { color: var(--muted); font-size: 1.05rem; }
+.ui-button.tour-start { margin-inline-start: -0.75rem; padding-inline: 0.75rem; color: var(--link); }
+.tour { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; overflow: hidden; border: 0; background: transparent; color: var(--ink); }
+/* Room to lift the last items on the page above the card. */
+body:has(.tour[open]) { padding-bottom: 70vh; }
+.tour::backdrop { background: transparent; }
+/* The dimmed page is the light's own shadow, so one element cuts the hole and darkens the rest. */
+.tour-light { position: absolute; top: 0; left: 0; width: 0; height: 0; border-radius: var(--radius); box-shadow: 0 0 0 200vmax rgb(10 8 6 / 0.68); outline: 3px solid transparent; transform: translate(50vw, 40vh); }
+.tour-light[data-on="true"] { outline-color: var(--primary); }
+.tour-card { position: absolute; inset: auto 0.75rem calc(4.9rem + env(safe-area-inset-bottom)); display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.6rem 0.9rem; max-width: 32rem; margin-inline: auto; padding: 1rem; border: var(--line) solid var(--border); border-radius: var(--radius); background: var(--solid); }
+:is([data-theme="shonen-flame"], [data-theme="ink-manga"]) .tour-card { box-shadow: 4px 4px 0 var(--edge); }
+.tour-card > .companion { align-self: start; min-height: 0; }
+.tour-card > .dialog-close { position: absolute; top: 0.25rem; right: 0.25rem; z-index: 1; }
+.tour-copy h2 { padding-inline-end: 2rem; font-size: 1.3rem; line-height: 1.2; }
+.tour-copy p { margin-top: 0.35rem; line-height: 1.45; }
+.ui-button.tour-language { grid-column: 2; justify-self: start; margin-inline-start: -0.75rem; padding-inline: 0.75rem; color: var(--link); }
+.tour-ranks { display: flex; grid-column: 1 / -1; justify-content: space-between; }
+.tour-moves { display: flex; grid-column: 1 / -1; align-items: center; gap: 0.75rem; }
+.tour-count { flex: 1; }
+.tour-count > span[aria-hidden] { display: flex; gap: 0.3rem; }
+.tour-count i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--edge); opacity: 0.25; }
+.tour-count i[data-on="true"] { background: var(--primary); opacity: 1; }
+.ui-button.tour-back { min-width: 2.75rem; padding: 0; }
+@media (min-width: 62.01rem) { .tour-card { bottom: 2rem; padding: 1.25rem; } }
+@media (max-height: 40rem) { .tour-card { gap: 0.4rem 0.7rem; padding: 0.7rem; font-size: 0.92rem; } .tour-card .companion-fox { width: 3.25rem; } .tour-copy h2 { font-size: 1.1rem; } }

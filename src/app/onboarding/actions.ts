@@ -30,5 +30,5 @@ export async function completeOnboarding(previous: AuthFeedback, form: FormData)
     return fail(failure);
   }
   revalidatePath("/", "layout");
-  redirect("/profile");
+  redirect("/");
 }

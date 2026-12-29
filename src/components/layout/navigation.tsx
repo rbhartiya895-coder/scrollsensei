@@ -20,6 +20,7 @@ export function Navigation() {
   return (
     <nav className="primary-nav" aria-label={text.label}>
       {tabs.map(({ key, href, icon: Icon }, index) => <ButtonLink key={key} variant="quiet" href={href}
+        data-tour={key === "library" || key === "profile" ? key : undefined}
         aria-current={index === current ? "page" : undefined}>
         <Icon size={20} aria-hidden="true" /> {text[key]}
       </ButtonLink>)}

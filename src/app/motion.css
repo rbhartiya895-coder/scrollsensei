@@ -135,6 +135,16 @@ fieldset:not(:disabled) > .answer-tile:active { transform: scale(0.97); transiti
 .review-exercise { animation: pop-in 240ms var(--snap) both; }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.94); } }
 
+/* App tour --------------------------------------------------------------- */
+.tour-light { transition: transform 420ms var(--settle), width 420ms var(--settle), height 420ms var(--settle), outline-color 200ms ease-out; }
+.tour[open] .tour-light { animation: tour-dim 220ms ease-out both; }
+@keyframes tour-dim { from { opacity: 0; } }
+.tour[open] .tour-card { animation: rise 260ms var(--settle) both; }
+.tour-copy > div { animation: tour-turn 240ms var(--settle) both; }
+@keyframes tour-turn { from { opacity: 0; transform: translateX(14px); } }
+.tour-ranks li { animation: pop-in 260ms var(--snap) calc(var(--order) * 90ms + 200ms) both; }
+.tour-count i { transition: background-color 200ms ease-out, opacity 200ms ease-out; }
+
 /* Reduced motion keeps every state and colour, without movement. The clock and the rival's
    pace carry information, so they still change, in whole steps. */
 @media (prefers-reduced-motion: reduce) {

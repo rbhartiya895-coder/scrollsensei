@@ -34,7 +34,7 @@ export function Header() {
 
         <Navigation />
 
-        <div className="header-stats">
+        <div className="header-stats" data-tour="streak">
           <p className="stat" style={{ "--rank-color": currentRank.color } as CSSProperties}>
             <RankCrest rank={currentRank.rank} size={28} />
             <span aria-hidden="true">{elo}</span><span className="sr-only">{text.rank(currentRank.rank, elo)}</span>

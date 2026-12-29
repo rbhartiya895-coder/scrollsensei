@@ -10,7 +10,9 @@ export const metadata: Metadata = { title: "Set up your profile | ScrollSensei" 
 export default async function OnboardingPage() {
   const state = await getProfileState();
   if (state.status === "guest") redirect("/auth/login");
-  if (state.status === "pending" || state.status === "ready") redirect("/profile");
+  // New players land on Home, where the app tour starts.
+  if (state.status === "ready") redirect("/");
+  if (state.status === "pending") redirect("/profile");
   return <main id="main-content" className="shell profile-page auth-page" tabIndex={-1}>
     <h1>Set up your player profile</h1>
     <Card className="profile-panel auth-panel">

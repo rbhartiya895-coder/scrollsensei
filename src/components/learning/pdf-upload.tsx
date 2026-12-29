@@ -188,7 +188,7 @@ export function PdfUpload({ onDocumentReady, liveEnabled }: {
   const { state } = useProfile();
 
   return (
-    <Card as="section" className="upload-preview" aria-labelledby="upload-title">
+    <Card as="section" className="upload-preview" data-tour="upload" aria-labelledby="upload-title">
       <div className="upload-icon" aria-hidden="true"><FileUp size={27} /></div>
       <div>
         <h2 id="upload-title">Bring your own PDF</h2>
