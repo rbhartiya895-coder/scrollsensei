@@ -6,11 +6,11 @@ Status, 29 December 2026, 13:50 IST: **database, app and email codes released, l
 | --- | --- |
 | Backup | Snapshot in schema `release_backup_20261228`, same project, no API access. Does not protect against losing the project |
 | Migrations 013, 014, corrected 015, 016 | Applied, ledger `202612250005` to `0016`, player data unchanged |
-| App | `fba7aac` on `main`, deployment `dpl_G2A6R1VQBR6x8FknFLXsACnxJJPi` with live AI on. To pause AI, roll back to `dpl_HUKSo8DvC6DBUXvtTdWnziAt9M7q` (same commit, AI off) and set `ENABLE_LIVE_AI=false` |
+| App | `260c806` on `main` with live AI, library search and Prism on. To pause all AI, roll back to `dpl_HUKSo8DvC6DBUXvtTdWnziAt9M7q` (`fba7aac`, older layout) and set `ENABLE_LIVE_AI=false` |
 | Email | Custom SMTP is on, per the product owner. The three templates send a code. The product owner was asked to set 8 digits and 900 seconds; the saved values are not confirmed |
 | Passed live | Signed-out pages, demo lesson, narration, Tamil, quiz, theme locks, refused signed-out and cross-site requests. In production records: sign-up by code with a completed profile, reset code accepted, guest creation, guest upgrade by the earlier email link |
 | Open | First paid upload, lesson and narration; guest upgrade by code; saving a new password after a reset code; signed-in features and progress restoration; Safari, Firefox and physical phones |
-| Library search, Prism | Off. Their flags do not exist yet |
+| Library search, Prism | On since 29 December 2026, 10:18 UTC, deployment `dpl_CUh57ucVyLYK6pjmhGe1UFf8VxNW` (`260c806`). The product owner approved this knowing that the Sarvam retention period for the workspace and Model APIs is unconfirmed. Both passed on the test project with the new layout; a signed-in run on production is not yet checked. To undo, roll back to `dpl_eVqRVj9UGBPsZU9ys61ZX9rDTTMD` and set both flags to false |
 
 The product owner says "Deploy to production" is off in the Supabase GitHub integration. The push of `fba7aac` started no migration run, which agrees. Before that, each push tried migration 001 and failed safely.
 
