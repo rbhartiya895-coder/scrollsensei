@@ -1,7 +1,7 @@
 import "server-only";
 
 import { z } from "zod";
-import { maxClipBytes, readPcm, sampleRate } from "../audio/wav";
+import { maxAudioBytes, readPcm, sampleRate } from "../audio/wav";
 
 const origin = "https://api.sarvam.ai";
 // Observed in an authenticated create response. No Sarvam page naming it was found.
@@ -169,7 +169,7 @@ export async function collectWalkthroughDub(jobId: string) {
   const audioUrl = signedUrl(audio.download_url, downloadPath + "audio", "download");
   const subtitleUrl = signedUrl(subtitles.download_url, downloadPath + "srt", "download");
   const [wav, srt] = await Promise.all([
-    request(audioUrl, {}).then((r) => readBounded(r, maxClipBytes)),
+    request(audioUrl, {}).then((r) => readBounded(r, maxAudioBytes)),
     request(subtitleUrl, {}).then((r) => readBounded(r, 32 * 1024)),
   ]);
   if (wav.length < 44 || wav.toString("ascii", 0, 4) !== "RIFF" || wav.toString("ascii", 8, 12) !== "WAVE" ||

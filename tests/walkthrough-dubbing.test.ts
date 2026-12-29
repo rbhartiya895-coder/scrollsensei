@@ -7,6 +7,8 @@ const id = "dub_fixture";
 const base = "https://dubfixture.blob.core.windows.net";
 const sas = "?sv=2024-01-01&se=2030-01-01&sr=b&sig=fixture&sp=";
 const wav = writeWav([Buffer.alloc(32_000, 1)]);
+// Studio exports are 44.1 kHz stereo 24-bit, so a 20-second dub is larger than a source clip.
+const dubbedWav = writeWav([Buffer.alloc(5_300_000, 1)]);
 
 test("validates the source, submits one paid job, and separates signed transfers from API credentials", async (t) => {
   const key = process.env.SARVAM_API_KEY;
@@ -31,7 +33,7 @@ test("validates the source, submits one paid job, and separates signed transfers
     }
     if (path.includes("/exports/")) {
       assert.equal(headers.has("api-subscription-key"), false);
-      return new Response(path.endsWith("/audio") ? Uint8Array.from(wav) : "1\r\n00:00:00,000 --> 00:00:01,000\r\nपढ़ें <अब> & सोचें\r\n");
+      return new Response(path.endsWith("/audio") ? Uint8Array.from(dubbedWav) : "1\r\n00:00:00,000 --> 00:00:01,000\r\nपढ़ें <अब> & सोचें\r\n");
     }
     assert.equal(headers.get("api-subscription-key"), "dev-fixture");
     if (path.endsWith("/start")) return Response.json({ status: "success", data: { project_id: id } });
@@ -76,7 +78,7 @@ test("validates the source, submits one paid job, and separates signed transfers
   assert.equal(sequence.some((path) => path.includes("/exports/")), false);
   wrongOrigin = false;
   const output = await collectWalkthroughDub(id);
-  assert.deepEqual(output?.wav, wav);
+  assert.equal(output?.wav.equals(dubbedWav), true);
   assert.equal(output?.vtt, "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nपढ़ें &lt;अब&gt; &amp; सोचें\n");
 });
 
