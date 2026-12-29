@@ -6,6 +6,7 @@ import { SarvamError } from "../sarvam/client";
 import { translateText, translationModel } from "../sarvam/sprint-rest";
 import { difficulty, type LessonView } from "./contracts";
 import { hasLessonScript, lessonLanguageSchema, readsAsEnglish, writtenLanguage, type LessonLanguage } from "./languages";
+import { mergeNarration } from "./merge-narration";
 
 const nonempty = z.string().trim().min(1).max(2_400);
 const uniqueChoices = z.array(nonempty).length(4).refine((choices) =>
@@ -14,7 +15,7 @@ const localizedLesson = z.strictObject({
   id: z.string().min(1),
   title: nonempty,
   topic: nonempty,
-  narration: z.array(z.strictObject({ language: lessonLanguageSchema, text: nonempty })).min(4).max(6),
+  narration: z.array(z.strictObject({ language: lessonLanguageSchema, text: nonempty })).min(2).max(6),
   takeaways: z.array(nonempty).length(3),
   practicalAction: nonempty,
   questions: z.array(z.strictObject({
@@ -23,13 +24,17 @@ const localizedLesson = z.strictObject({
 });
 
 export function translationKey(lesson: LessonView, language: LessonLanguage) {
-  return createHash("sha256").update(JSON.stringify([1, translationModel, language, lesson])).digest("hex");
+  // Version 1 joined both halves of a bilingual lesson into English, which told everything twice. Other saved translations stay valid.
+  const version = language === "en" && writtenLanguage(lesson.narration) === null ? 2 : 1;
+  return createHash("sha256").update(JSON.stringify([version, translationModel, language, lesson])).digest("hex");
 }
 
 function validate(original: LessonView, raw: unknown, language: LessonLanguage): LessonView {
   const localized = localizedLesson.safeParse(raw);
   if (!localized.success || Buffer.byteLength(JSON.stringify(localized.data)) > 92_000 || localized.data.id !== original.id ||
-      localized.data.narration.length !== original.narration.length ||
+      !(localized.data.narration.length === original.narration.length ||
+        // Merging a bilingual lesson can take fewer passages than its two halves had together.
+        (writtenLanguage(original.narration) === null && localized.data.narration.length < original.narration.length)) ||
       !localized.data.narration.every((segment) => segment.language === language && hasLessonScript(language, segment.text)) ||
       !localized.data.questions.every((question, index) => question.id === original.questions[index].id &&
         question.difficulty === original.questions[index].difficulty)) throw new SarvamError("invalid_response");
@@ -61,7 +66,7 @@ function split(text: string, source: LessonLanguage | "auto") {
   return chunks;
 }
 
-export async function translateLesson(original: LessonView, language: LessonLanguage, provider = translateText): Promise<LessonView> {
+export async function translateLesson(original: LessonView, language: LessonLanguage, provider = translateText, merge = mergeNarration): Promise<LessonView> {
   const cancellation = new AbortController();
   const signal = AbortSignal.any([cancellation.signal, AbortSignal.timeout(102_000)]);
   const queue: Array<() => Promise<void>> = [];
@@ -82,12 +87,16 @@ export async function translateLesson(original: LessonView, language: LessonLang
     }));
   }
 
-  const result = structuredClone(original);
+  // A bilingual lesson tells much of its story in both languages, so translate one merged explanation instead of both halves.
+  const narration = written === "auto"
+    ? (await merge(original.narration, signal)).map((text) => ({ language: "en" as const, text }))
+    : original.narration;
+  const result = { ...structuredClone(original), narration: structuredClone(narration) as LessonView["narration"] };
   enqueue(original.title, (text) => { result.title = text; });
   enqueue(original.topic, (text) => { result.topic = text; });
   enqueue(original.practicalAction, (text) => { result.practicalAction = text; });
   original.takeaways.forEach((value, index) => enqueue(value, (text) => { result.takeaways[index] = text; }));
-  original.narration.forEach((segment, index) => enqueue(segment.text, (text) => {
+  narration.forEach((segment, index) => enqueue(segment.text, (text) => {
     result.narration[index] = { language, text };
   }, segment.language));
   original.questions.forEach((question, index) => {

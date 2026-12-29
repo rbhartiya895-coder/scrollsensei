@@ -4,6 +4,7 @@ import { z } from "zod";
 import { completeSarvamChat, SarvamError } from "../sarvam/client";
 import { choiceIndex, lessonContentSchema, narrationSegment, questionContentSchema, type LessonOutput } from "./contracts";
 import { readsAsEnglish } from "./languages";
+import { sentences } from "./sentences";
 import { usableSource } from "./source";
 
 /** Each written language is its own saved version of a source, so Blitz and duel limits still count the source once. */
@@ -19,7 +20,8 @@ const generatedQuestion = questionContentSchema.extend({
 });
 
 const generatedLesson = lessonContentSchema.extend({
-  narration: z.array(narrationSegment.extend({ evidenceIds: z.array(evidenceId).min(1).max(4) })).min(4).max(6),
+  // The minimum length keeps the model from answering with an empty template.
+  narration: z.array(narrationSegment.extend({ text: z.string().trim().min(80).max(1_500), evidenceIds: z.array(evidenceId).min(1).max(4) })).min(4).max(6),
   takeaways: z.array(z.strictObject({ text: lessonContentSchema.shape.takeaways.element, evidenceId })).length(3),
   actionEvidenceId: evidenceId,
   questions: z.array(generatedQuestion).length(5),
@@ -81,8 +83,7 @@ function distinct(values: string[]) {
 }
 
 function excerpts(source: string) {
-  const segmenter = new Intl.Segmenter("en", { granularity: "sentence" });
-  return Array.from(segmenter.segment(source), ({ segment }) => segment.trim()).filter(Boolean);
+  return sentences(source).map((sentence) => sentence.trim()).filter(Boolean);
 }
 
 function quoteWords(text: string) {
@@ -116,13 +117,12 @@ function fitNarration(narration: GeneratedLesson["narration"]) {
   // Keep whole sentences from each segment so shortening never cuts a claim in half.
   const wordsPerSegment = Math.floor(265 / narration.length);
   return narration.map((segment) => {
-    const sentences = new Intl.Segmenter(segment.language, { granularity: "sentence" }).segment(segment.text);
     let words = 0;
     let end = 0;
-    for (const part of sentences) {
-      words += wordCount(part.segment);
+    for (const sentence of sentences(segment.text, segment.language)) {
+      words += wordCount(sentence);
       if (words > wordsPerSegment) break;
-      end = part.index + part.segment.length;
+      end += sentence.length;
     }
     return { ...segment, text: end ? segment.text.slice(0, end).trim() : segment.text };
   });

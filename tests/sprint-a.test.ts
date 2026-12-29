@@ -6,8 +6,11 @@ import { narrationAudioSchema } from "../src/lib/audio/contracts";
 import { readPcm, sampleRate, writeWav } from "../src/lib/audio/wav";
 import { demoLesson, gradeDemoQuestion, localizedDemoLessons } from "../src/lib/lessons/demo";
 import { hasLessonScript, lessonLanguageCodes } from "../src/lib/lessons/languages";
+import { mergeNarration } from "../src/lib/lessons/merge-narration";
+import { sentences } from "../src/lib/lessons/sentences";
 import { cachedTranslation, translateLesson, translationKey } from "../src/lib/lessons/translation";
-import { readVoiceRecording } from "../src/lib/lessons/voice-server";
+import { coachRecall, readVoiceRecording } from "../src/lib/lessons/voice-server";
+import { SarvamError } from "../src/lib/sarvam/client";
 import { dictateModel, recallModel, transcribeVoice } from "../src/lib/sarvam/sprint-rest";
 import { profileUpdateSchema } from "../src/lib/schemas/profile";
 
@@ -44,6 +47,8 @@ test("all 11 demo languages have playable narration matching the translated segm
   }
 });
 
+const merged = ["Meera chose one evening moment and opened her book after putting the tea cup in the sink.", "On busy days she read a single paragraph and wrote a few words on her bookmark for tomorrow."];
+
 test("translation validates native narration and preserves option positions under concurrent provider calls", async () => {
   let active = 0;
   let peak = 0;
@@ -53,7 +58,9 @@ test("translation validates native narration and preserves option positions unde
     await new Promise((resolve) => setImmediate(resolve));
     active--;
     return `தமிழ் ${text}`;
-  });
+  }, async () => merged);
+  // Both halves of a bilingual lesson become one explanation, which can be shorter.
+  assert.deepEqual(view.narration, merged.map((text) => ({ language: "ta", text: `தமிழ் ${text}` })));
   assert.equal(peak, 4);
   assert.deepEqual(view.questions.map(({ id, choices }) => [id, choices]), demoLesson.questions.map(({ id, choices }) =>
     [id, choices.map((choice) => `தமிழ் ${choice}`)]));
@@ -65,15 +72,54 @@ test("translation validates native narration and preserves option positions unde
   assert.notEqual(translationKey(demoLesson, "ta"), translationKey({ ...demoLesson, title: "New title" }, "ta"));
 });
 
-test("an English translation only pays for the Hindi parts and refuses text that stayed Hindi", async () => {
+test("an English translation merges both halves, pays only for other Hindi text and refuses text that stayed Hindi", async () => {
   const sent: string[] = [];
-  const view = await translateLesson(demoLesson, "en", async (text) => { sent.push(text); return `Now in English, part ${sent.length}.`; });
-  const hindi = demoLesson.narration.filter(({ language }) => language === "hi");
-  assert.ok(hindi.length > 0);
-  assert.deepEqual(sent.filter((text) => !/[\u0900-\u097f]/.test(text)), []);
-  assert.ok(sent.length >= hindi.length);
-  assert.ok(view.narration.every(({ language, text }) => language === "en" && !/[\u0900-\u097f]/.test(text)));
-  await assert.rejects(translateLesson(demoLesson, "en", async (text) => text), { code: "invalid_response" });
+  const view = await translateLesson(demoLesson, "en", async (text) => { sent.push(text); return `Now in English, part ${sent.length}.`; }, async () => merged);
+  assert.deepEqual(view.narration, merged.map((text) => ({ language: "en", text })));
+  assert.ok(sent.every((text) => /[\u0900-\u097f]/.test(text)));
+  assert.deepEqual(cachedTranslation(demoLesson, view, "en"), view);
+  await assert.rejects(translateLesson(demoLesson, "en", async (text) => text, async () => ["यह अब भी हिंदी में है।", "यह भी।"]), { code: "invalid_response" });
+  // Only a bilingual lesson may come back with fewer passages.
+  const english = { ...demoLesson, narration: demoLesson.narration.map(({ text }) => ({ language: "en" as const, text })) };
+  assert.throws(() => cachedTranslation(english, view, "en"), { code: "invalid_response" });
+});
+
+test("merged narration covers every passage once and retries only malformed replies", async () => {
+  const passages = demoLesson.narration.slice(0, 4);
+  const answer = (narration: unknown) => ({ model: "sarvam-105b", content: JSON.stringify({ narration }), usage: undefined });
+  const [first, second] = [`${merged[0]} She had kept the novel on the table beside her chair since Monday.`, `${merged[1]} A short note was enough to find her place again the next night.`];
+  const good = [{ from: [1, 2], text: first }, { from: [3, 4], text: second }];
+  for (const bad of [[{ from: [1, 2], text: first }, { from: [3], text: second }], [{ from: [1, 2], text: first }, { from: [3, 4], text: first }],
+    [{ from: [1, 2], text: "..." }, { from: [3, 4], text: "..." }], [{ from: [1, 2], text: first }, { from: [3, 4], text: passages[1].text }]]) {
+    let calls = 0;
+    const result = await mergeNarration(passages, AbortSignal.timeout(5_000), async () => answer(calls++ ? good : bad));
+    assert.deepEqual([calls, result], [2, [first, second]]);
+  }
+  let calls = 0;
+  await assert.rejects(mergeNarration(passages, AbortSignal.timeout(5_000), async () => { calls++; return answer([]); }), { code: "invalid_response" });
+  assert.equal(calls, 3);
+  calls = 0;
+  await assert.rejects(mergeNarration(passages, AbortSignal.timeout(5_000), async () => { calls++; throw new SarvamError("quota"); }), { code: "quota" });
+  assert.equal(calls, 1);
+});
+
+test("recall feedback speaks to the reader and hides its working list", async () => {
+  const replies = [
+    { said: ["reading daily"], understood: "The user understood daily reading.", nextStep: "Ask the user to pick a cue." },
+    { said: ["reading daily"], understood: "You said to read every day.", nextStep: "Next, pick a moment you already have each day." },
+  ];
+  let calls = 0;
+  const feedback = await coachRecall(demoLesson, "Read daily.", "en", async ({ messages }) => {
+    assert.match(String(messages[1].content), /"transcript":"Read daily\."/);
+    return { model: "sarvam-105b", content: JSON.stringify(replies[calls++]), usage: undefined };
+  });
+  assert.deepEqual([calls, feedback], [2, { understood: replies[1].understood, nextStep: replies[1].nextStep }]);
+});
+
+test("sentences keep titles and numbered abbreviations whole", () => {
+  const text = "A regular named Mr. Joshi asked how. Dr. Rao paid Rs. 20 at No. 5. The answer was no. She left.";
+  assert.deepEqual(sentences(text).map((part) => part.trim()), ["A regular named Mr. Joshi asked how.", "Dr. Rao paid Rs. 20 at No. 5.", "The answer was no.", "She left."]);
+  assert.equal(sentences(text).join(""), text);
 });
 
 test("voice intake requires bounded PCM speech and sends canonical WAV to the provider", async () => {

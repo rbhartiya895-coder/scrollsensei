@@ -129,3 +129,14 @@ Deployment `dpl_eVqRVj9UGBPsZU9ys61ZX9rDTTMD`, approved by the product owner. No
 - Known limit: translating an older English and Hindi lesson into English can repeat points, because both halves often tell the same facts. A new English lesson reads better.
 
 Rollback: `dpl_FsQQTC4PZd3hAyyzzwFUmA4XyXbS`. Lessons saved as version 2 or 3 stay readable there, though its page treats every lesson as bilingual.
+
+## Pending update after 260c806
+
+Branch `design/claude-polish`, not deployed. It needs the product owner's yes. No migration and no new environment variable.
+
+- Translating a bilingual lesson first merges both halves into one English explanation with sarvam-105b, up to three tries, then translates that for other languages. Each reply must state which source passages it covers, and near-repeats are refused. Merging passed 8 of 8 real runs in 9 calls on two lessons.
+- English translations of bilingual lessons use a new cache version, so the older repeated ones are replaced only when the player asks again. Other saved translations stay.
+- Recall feedback speaks to the reader as "you" and credits only what the transcript says. Third-person English replies are retried once.
+- Sentences no longer split after titles such as "Mr.".
+
+After a rollback to `260c806`, a translation saved by this version with fewer than four passages shows an error until the app is updated again. Originals are not affected.
