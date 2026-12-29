@@ -17,7 +17,7 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  const summary = error instanceof Error && error.message.startsWith("Voice Agents did not return")
+  const summary = error instanceof Error && /^Voice Agents (did not return|could not authorize)/.test(error.message)
     ? error.message : "The single-attempt Voice Agents smoke check did not produce a confirmed speech exchange.";
   console.error(summary);
   process.exitCode = 1;
