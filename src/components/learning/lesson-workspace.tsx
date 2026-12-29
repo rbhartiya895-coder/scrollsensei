@@ -37,7 +37,9 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
   // The demo follows the EN/HI switch until the reader picks a lesson language here.
   const written = writtenLanguage(original.narration);
   const originalName = written ? lessonLanguages[written] : "English + Hindi";
-  const [initial] = useState<Language>(preferred === "hinglish" || preferred === written ? "original" : preferred);
+  // A reader picks English or Hindi when making a one-language lesson, so it opens the way it was made.
+  const asMade = preferred === "hinglish" || (written !== null && (preferred === "en" || preferred === "hi"));
+  const [initial] = useState<Language>(asMade ? "original" : preferred);
   const language = chosen ?? (demo ? interfaceLanguage === "hi" ? "hi" : "original" : initial);
   const [remote, setRemote] = useState<TranslationResult | null>(null);
   const [making, setMaking] = useState(false);
