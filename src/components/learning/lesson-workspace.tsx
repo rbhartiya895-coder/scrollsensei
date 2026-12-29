@@ -6,7 +6,7 @@ import { useLanguage } from "@/components/i18n/language-provider";
 import { useProfile } from "@/components/profile/profile-provider";
 import { Button } from "@/components/ui/button";
 import type { AudioTrack } from "@/lib/audio/contracts";
-import type { AnswerFeedback, LessonView } from "@/lib/lessons/contracts";
+import type { AnswerFeedback, ChapterReward, LessonView } from "@/lib/lessons/contracts";
 import { lessonLanguages, writtenLanguage, type LessonLanguage } from "@/lib/lessons/languages";
 import type { SavedVoiceNote } from "@/lib/lessons/voice-contracts";
 import type { LessonAudioSource } from "./lesson-audio";
@@ -19,12 +19,13 @@ const learningModes = { Read: BookOpen, Visual: Shapes, Listen: Headphones } sat
 type Language = LessonLanguage | "original";
 type TranslationResult = { language: LessonLanguage; lesson: LessonView | null; error?: string };
 
-export function LessonWorkspace({ original, originalAudio, liveEnabled = false, reviewEnabled = false, answers, demo, note }: {
+export function LessonWorkspace({ original, originalAudio, liveEnabled = false, reviewEnabled = false, answers, reward, demo, note }: {
   original: LessonView;
   originalAudio: LessonAudioSource;
   liveEnabled?: boolean;
   reviewEnabled?: boolean;
   answers: Record<string, AnswerFeedback>;
+  reward?: ChapterReward | null;
   demo?: { lessons: Record<LessonLanguage, LessonView>; audio: Record<LessonLanguage, AudioTrack>; voice: VoiceExample };
   note?: { savedNote: SavedVoiceNote | null; notesUnavailable: boolean };
 }) {
@@ -155,6 +156,6 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
     {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
       language={textLanguage ?? "en"} liveEnabled={liveEnabled} {...note}
       review={reviewEnabled ? { takeaways: lesson.takeaways, lessonLanguage: textLanguage } : undefined} />}
-    <LessonQuiz lesson={lesson} answers={answers} language={textLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
+    <LessonQuiz lesson={lesson} answers={answers} reward={reward} language={textLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
   </>;
 }

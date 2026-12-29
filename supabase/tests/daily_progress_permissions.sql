@@ -101,8 +101,8 @@ begin
     where l.owner_id = fixture_owner and l.generation_version = 1 and q.position = 5;
   perform public.answer_lesson_question(fixture_owner, question.lesson_id, question.id, 0);
   select * into player from public.profiles where id = fixture_owner;
-  if player.last_learning_date is distinct from today or player.streak_days <> 1 or player.elo <> 0 then
-    raise exception 'Five practice answers must complete the goal without awarding Elo';
+  if player.last_learning_date is distinct from today or player.streak_days <> 1 or player.elo <> 25 then
+    raise exception 'Five practice answers must complete the goal and earn the chapter reward';
   end if;
 
   update public.profiles set last_learning_date = today - 1 where id = fixture_owner;

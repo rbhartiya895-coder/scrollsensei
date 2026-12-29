@@ -3,15 +3,18 @@
 import { ArrowLeft, ArrowRight, Flame, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { PromotionModal } from "@/components/gamification/promotion-modal";
+import { RankProgress } from "@/components/gamification/rank-progress";
 import { useLanguage, useText } from "@/components/i18n/language-provider";
 import { Burst } from "@/components/motion/burst";
 import { CountUp } from "@/components/motion/count-up";
 import { SenseiCompanion } from "@/components/sensei/sensei-companion";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { getRankProgress } from "@/config/rank-progress";
 import type { InterfaceText } from "@/config/ui-text";
-import type { AnswerFeedback, LessonQuestion, LessonView } from "@/lib/lessons/contracts";
+import type { AnswerFeedback, ChapterReward, LessonQuestion, LessonView } from "@/lib/lessons/contracts";
 import { AnswerOption } from "./quiz-parts";
 
 const answerXp = 10;
@@ -104,7 +107,24 @@ function Question({ answerUrl, question, number, total, answer, justAnswered, co
   </Card>;
 }
 
-function Results({ correct, answered, total, celebrate, blitzHref, needsFresh, onOpen }: {
+/** Arrives with the refreshed page after the fifth answer. A later visit shows the amount only. */
+function ChapterElo({ reward, celebrate }: { reward: ChapterReward; celebrate: boolean }) {
+  const { practice: text } = useText();
+  const [settled, setSettled] = useState(false);
+  const settle = useCallback(() => setSettled(true), []);
+  const { earnedElo, previousElo } = reward;
+  const totalElo = previousElo + earnedElo;
+  const promoted = getRankProgress(previousElo).currentRank.rank !== getRankProgress(totalElo).currentRank.rank;
+  return <>
+    <p className="xp-total" role="status">+<CountUp value={earnedElo} from={celebrate ? 0 : earnedElo} delay={250} /> Elo</p>
+    <p className="profile-help">{text.eloNote}</p>
+    {celebrate && <RankProgress previousElo={previousElo} totalElo={totalElo} play onSettled={settle} />}
+    {celebrate && promoted && settled && <PromotionModal previousElo={previousElo} totalElo={totalElo} />}
+  </>;
+}
+
+function Results({ correct, answered, total, reward, celebrate, blitzHref, needsFresh, onOpen }: {
+  reward?: ChapterReward | null;
   correct: number; answered: number; total: number; celebrate: boolean; blitzHref: string; needsFresh: boolean; onOpen: () => void;
 }) {
   const { practice: text } = useText();
@@ -115,15 +135,15 @@ function Results({ correct, answered, total, celebrate, blitzHref, needsFresh, o
     <SenseiCompanion mood={!complete ? "think" : correct === total ? "sensei" : correct * 2 >= total ? "happy" : "idle"} />
     <h3>{!complete ? text.left(total - answered) : correct === total ? text.perfect : text.done}</h3>
     <p className="quiz-score"><strong>{correct}</strong> {text.score(total)}</p>
-    {xp > 0 && <><p className="xp-total">+<CountUp value={xp} from={celebrate ? 0 : xp} delay={250} /> {text.xp}</p><p className="profile-help">{text.xpNote}</p></>}
+    {complete && reward ? <ChapterElo reward={reward} celebrate={celebrate} /> : xp > 0 && <><p className="xp-total">+<CountUp value={xp} from={celebrate ? 0 : xp} delay={250} /> {text.xp}</p><p className="profile-help">{text.xpNote}</p></>}
     {complete && <><ButtonLink href={blitzHref} className="cta">{needsFresh ? text.pickBlitz : text.toBlitz} <ArrowRight size={19} aria-hidden="true" /></ButtonLink>
       {needsFresh && <p className="profile-help">{text.freshNote}</p>}</>}
     <Button variant={complete ? "quiet" : "raised"} onClick={onOpen}>{complete ? text.review : text.open}</Button>
   </Card>;
 }
 
-export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lessons/${lesson.id}/answer` }: {
-  lesson: LessonView; answers: Record<string, AnswerFeedback>; answerUrl?: string; language?: string;
+export function LessonQuiz({ lesson, answers, reward, language, answerUrl = `/api/lessons/${lesson.id}/answer` }: {
+  lesson: LessonView; answers: Record<string, AnswerFeedback>; reward?: ChapterReward | null; answerUrl?: string; language?: string;
 }) {
   const router = useRouter();
   const { language: interfaceLanguage } = useLanguage();
@@ -144,6 +164,8 @@ export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lesson
   const answered = questions.filter(({ id }) => results[id]).length;
   const correct = questions.filter(({ id }) => isCorrect(results[id])).length;
   const wasComplete = useRef(answered === total);
+  // The reward plays once, for a chapter finished on this visit.
+  const [celebrated, setCelebrated] = useState(answered === total);
 
   useEffect(() => {
     if (answered !== total || wasComplete.current) return;
@@ -159,6 +181,7 @@ export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lesson
 
   function open(index: number) {
     setMoved(true);
+    if (position === total && answered === total) setCelebrated(true);
     setDirection(index < position ? "back" : "forward");
     setLatest(null);
     setPosition(index);
@@ -195,7 +218,7 @@ export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lesson
           setResults((current) => ({ ...current, [id]: answer }));
           setLatest(id);
         }} /> :
-        <Results correct={correct} answered={answered} total={total} celebrate={moved} blitzHref={demo ? "/demo/blitz" : "/library"} needsFresh={!demo}
+        <Results correct={correct} answered={answered} total={total} reward={reward} celebrate={moved && !celebrated} blitzHref={demo ? "/demo/blitz" : "/library"} needsFresh={!demo}
           onOpen={() => open(answered === total ? 0 : firstOpen(results))} />}
     </div>
   </section>;

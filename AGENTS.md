@@ -54,6 +54,8 @@ round(
 - `perfect_bonus` equals `25` when `correct == 5` and equals `0` otherwise.
 - `streak_multiplier = 1 + min(streak_days * 0.05, 0.50)`
 
+Answering all five practice questions of a chapter awards a flat 25 Elo, right or wrong, once per player and saved source. Remaking or deleting the lesson does not pay again. Chapters finished before migration 017 pay nothing.
+
 | Duel outcome | Elo award |
 | --- | ---: |
 | Winner | +60 |

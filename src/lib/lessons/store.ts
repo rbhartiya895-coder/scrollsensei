@@ -3,7 +3,7 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { z } from "zod";
 import { createServiceClient } from "../supabase/service";
-import { choiceIndex, lessonContentSchema, narrationSegment, questionContentSchema, type LessonLibrary, type LessonStatus } from "./contracts";
+import { choiceIndex, lessonContentSchema, narrationSegment, questionContentSchema, type ChapterReward, type LessonLibrary, type LessonStatus } from "./contracts";
 import type { generateLearningContent, LessonFailure } from "./generate";
 
 const failureMessages = {
@@ -109,6 +109,12 @@ export function lessonStore(ownerId: string) {
       const parsed = z.array(narrationSegment).min(4).max(6).safeParse(data.narration);
       if (!parsed.success) throw new LessonStoreError();
       return parsed.data;
+    },
+    /** Only for display, so a failed read never blocks the lesson. The database applies the reward itself. */
+    async chapterReward(id: string): Promise<ChapterReward | null> {
+      const { data, error } = await db.from("chapter_completions").select("earned_elo,previous_elo")
+        .eq("owner_id", ownerId).eq("lesson_id", id).maybeSingle();
+      return !error && data && data.earned_elo > 0 ? { earnedElo: data.earned_elo, previousElo: data.previous_elo } : null;
     },
     async markRead(id: string) {
       const { data, error } = await db.from("lessons").update({ read_at: new Date().toISOString() })

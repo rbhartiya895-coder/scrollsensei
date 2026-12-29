@@ -20,14 +20,15 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
 
   let opened;
   let note;
+  let reward;
   try {
     if (access.status !== "authenticated") throw new LessonStoreError();
-    const open = lessonStore(access.userId).open(id);
+    const lessons = lessonStore(access.userId);
     const saved = extendedLessonStore(access.userId, id).note().then(
       (savedNote) => ({ savedNote, notesUnavailable: false }),
       () => ({ savedNote: null, notesUnavailable: true }),
     );
-    [opened, note] = await Promise.all([open, saved]);
+    [opened, note, reward] = await Promise.all([lessons.open(id), saved, lessons.chapterReward(id)]);
   } catch (error) {
     if (!(error instanceof LessonStoreError)) throw error;
     return <main id="main-content" className="shell lesson-page">
@@ -41,7 +42,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <ButtonLink href="/library" variant="quiet">Back to my library</ButtonLink>
     <ButtonLink href={`/lessons/${id}/blitz`} variant="raised">Chapter Blitz</ButtonLink>
-    <LessonWorkspace original={lesson} answers={answers} note={note} liveEnabled={liveAiEnabled()} reviewEnabled={recallReviewEnabled()}
+    <LessonWorkspace original={lesson} answers={answers} reward={reward} note={note} liveEnabled={liveAiEnabled()} reviewEnabled={recallReviewEnabled()}
       originalAudio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
     {access.status === "authenticated" && !access.anonymous && <DuelInvitation lessonId={id} />}
     <MarkLessonRead lessonId={id} initiallyRead={opened.read} />

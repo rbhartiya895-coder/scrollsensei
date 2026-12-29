@@ -44,6 +44,9 @@ export type LessonCard = Pick<LessonContent, "title" | "topic"> & { id: string }
 export type LessonLibrary = { lessons: LessonCard[]; pendingId: string | null };
 export type VisibleLesson = Omit<LessonContent, "narration"> & { narration: SpeechSegment[] };
 export type LessonView = VisibleLesson & { id: string; questions: LessonQuestion[] };
+/** The Elo receipt for finishing a chapter's five questions for the first time. */
+export type ChapterReward = { earnedElo: number; previousElo: number };
+
 export type AnswerFeedback = { selectedIndex: number; correctIndex: number; explanation: string };
 
 export type LessonStatus =
