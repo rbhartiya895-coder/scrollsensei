@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { writeWav } from "../src/lib/audio/wav";
-import { collectWalkthroughDub, submitWalkthroughDub } from "../src/lib/sarvam/walkthrough-dubbing";
+import { collectWalkthroughDub, createWalkthroughDub, describeTransferUrl, processWalkthroughDub } from "../src/lib/sarvam/walkthrough-dubbing";
 
 const id = "dub_fixture";
 const base = "https://dubfixture.blob.core.windows.net";
@@ -56,17 +56,19 @@ test("validates the source, submits one paid job, and separates signed transfers
     return Response.json({ status: "success", data });
   });
 
-  await assert.rejects(submitWalkthroughDub(writeWav([Buffer.alloc(640_002, 1)]), async () => assert.fail("Unexpected receipt")));
+  await assert.rejects(createWalkthroughDub(writeWav([Buffer.alloc(640_002, 1)]), async () => assert.fail("Unexpected receipt")));
   assert.equal(mockFetch.mock.callCount(), 0);
-  await assert.rejects(submitWalkthroughDub(wav, async () => {}), /unexpected transfer URL/);
+  const refused = await createWalkthroughDub(wav, async (job) => { assert.equal(job.jobId, id); });
+  await assert.rejects(processWalkthroughDub(wav, refused, async () => assert.fail("Unexpected start")), /unexpected transfer URL/);
   assert.deepEqual(sequence, ["/dubbing/jobs"]);
   sequence.length = 0;
   uploadPermissions = "cw";
-  await submitWalkthroughDub(wav, async (jobId) => {
-    assert.equal(jobId, id);
-    sequence.push("receipt");
-  });
-  assert.deepEqual(sequence, ["/dubbing/jobs", "receipt", "/dubs/source.mp4", "/dubbing/jobs/" + id + "/start"]);
+  const saved = await createWalkthroughDub(wav, async () => { sequence.push("receipt"); });
+  await processWalkthroughDub(wav, saved, async () => { sequence.push("reserved"); });
+  assert.deepEqual(sequence, ["/dubbing/jobs", "receipt", "/dubs/source.mp4", "reserved", "/dubbing/jobs/" + id + "/start"]);
+  sequence.length = 0;
+  await assert.rejects(processWalkthroughDub(wav, saved, async () => { throw new Error("already started"); }), /already started/);
+  assert.equal(sequence.some((path) => path.endsWith("/start")), false);
   assert.equal(await collectWalkthroughDub(id), null);
   ready = true;
   wrongOrigin = true;
@@ -76,4 +78,13 @@ test("validates the source, submits one paid job, and separates signed transfers
   const output = await collectWalkthroughDub(id);
   assert.deepEqual(output?.wav, wav);
   assert.equal(output?.vtt, "WEBVTT\n\n00:00:00.000 --> 00:00:01.000\nपढ़ें &lt;अब&gt; &amp; सोचें\n");
+});
+
+test("describes a transfer URL without its signature, path or parameter values", () => {
+  const text = describeTransferUrl("https://dubfixture.blob.core.windows.net/private-container/private-name.wav?sig=SECRETSIG&sp=cw&sr=b&se=2030-01-01");
+  assert.deepEqual(JSON.parse(text), {
+    protocol: "https:", hostname: "dubfixture.blob.core.windows.net", port: "default", pathSegments: 2,
+    parameterNames: ["se", "sig", "sp", "sr"], permissions: "cw", resource: "b",
+  });
+  assert.doesNotMatch(text, /SECRETSIG|private|2030/);
 });

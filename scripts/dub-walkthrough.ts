@@ -1,15 +1,22 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { maxClipBytes } from "../src/lib/audio/wav";
-import { collectWalkthroughDub, submitWalkthroughDub, validateWalkthroughSource } from "../src/lib/sarvam/walkthrough-dubbing";
+import { collectWalkthroughDub, createWalkthroughDub, describeTransferUrl, processWalkthroughDub, validateWalkthroughSource } from "../src/lib/sarvam/walkthrough-dubbing";
 
 async function main() {
   const [action, folder, source, unexpected] = process.argv.slice(2);
-  if (!folder || unexpected || (action === "submit" ? !source : action !== "collect" || source)) {
-    throw new Error("Use submit <private output folder> <approved source WAV> or collect <private output folder>.");
+  const paid = action === "submit" || action === "resume";
+  if (!folder || unexpected || (paid ? !source : (action !== "collect" && action !== "inspect") || source)) {
+    throw new Error("Use submit|resume <private output folder> <approved source WAV>, or inspect|collect <private output folder>.");
   }
   const receipt = join(folder, "job-id.txt");
-  if (action === "submit") {
+  // The signed URL is a short-lived secret. It stays in the private folder so one job can be resumed.
+  const uploadReceipt = join(folder, "upload-url.txt");
+  if (action === "inspect") {
+    console.log(describeTransferUrl((await readFile(uploadReceipt, "utf8")).trim()));
+    return;
+  }
+  if (paid) {
     if (process.env.ENABLE_WALKTHROUGH_DUB !== "true" || process.env.VERCEL === "1" || process.env.NODE_ENV === "production") {
       throw new Error("Dubbing submission requires explicit local opt-in.");
     }
@@ -18,10 +25,20 @@ async function main() {
     if (!file.isFile() || file.size > maxClipBytes) throw new Error("Provide a bounded PCM WAV source.");
     const wav = await readFile(source);
     validateWalkthroughSource(wav);
-    await mkdir(folder, { recursive: true });
-    // Reserve before creating a provider job. A rerun cannot automatically create a second job in this folder.
-    await writeFile(join(folder, "submitted.once"), "Reserved\n", { flag: "wx" });
-    await submitWalkthroughDub(wav, (id) => writeFile(receipt, id + "\n", { flag: "wx" }));
+    if (action === "submit") {
+      await mkdir(folder, { recursive: true });
+      // Reserve before creating a provider job. A rerun cannot automatically create a second job in this folder.
+      await writeFile(join(folder, "submitted.once"), "Reserved\n", { flag: "wx" });
+      await createWalkthroughDub(wav, async (job) => {
+        await writeFile(receipt, job.jobId + "\n", { flag: "wx" });
+        await writeFile(uploadReceipt, job.uploadUrl + "\n", { flag: "wx", mode: 0o600 });
+      });
+    }
+    const saved = {
+      jobId: (await readFile(receipt, "utf8")).trim(),
+      uploadUrl: (await readFile(uploadReceipt, "utf8")).trim(),
+    };
+    await processWalkthroughDub(wav, saved, () => writeFile(join(folder, "started.once"), "Reserved\n", { flag: "wx" }));
     console.log("One dubbing job submitted. Use collect to check the same job and fetch exports.");
     return;
   }
@@ -38,7 +55,7 @@ async function main() {
 
 main().catch((error: unknown) => {
   const code = (error as NodeJS.ErrnoException).code;
-  console.error(code === "EEXIST" ? "A submission is already reserved here. Collect or inspect the existing job."
+  console.error(code === "EEXIST" ? "This step is already reserved here. Collect or inspect the existing job."
     : code ? "The input or private output folder could not be read or written."
       : error instanceof Error ? error.message : "The walkthrough check failed.");
   process.exitCode = 1;

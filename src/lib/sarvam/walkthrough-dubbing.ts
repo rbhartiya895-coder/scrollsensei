@@ -83,7 +83,23 @@ function signedUrl(value: string, path: string, operation: "upload" | "download"
   return url;
 }
 
-export async function submitWalkthroughDub(source: Buffer, rememberJob: (id: string) => Promise<void>) {
+/** Says where a signed URL points without revealing its signature, blob path or any other value. */
+export function describeTransferUrl(value: string) {
+  const url = new URL(value);
+  const params = url.searchParams;
+  return JSON.stringify({
+    protocol: url.protocol, hostname: url.hostname, port: url.port || "default",
+    pathSegments: url.pathname.split("/").filter(Boolean).length,
+    parameterNames: [...new Set(params.keys())].sort(),
+    permissions: /^[a-z]{1,12}$/.test(params.get("sp") ?? "") ? params.get("sp") : null,
+    resource: /^[a-z]{1,3}$/.test(params.get("sr") ?? "") ? params.get("sr") : null,
+  });
+}
+
+type SavedJob = { jobId: string; uploadUrl: string };
+
+/** Creates the job record only. Nothing is uploaded or processed here. */
+export async function createWalkthroughDub(source: Buffer, rememberJob: (job: SavedJob) => Promise<void>) {
   validateWalkthroughSource(source);
   const job = await control("", jobSchema, {
     method: "POST",
@@ -93,17 +109,25 @@ export async function submitWalkthroughDub(source: Buffer, rememberJob: (id: str
       job_name: "ScrollSensei reading walkthrough",
     }),
   });
-  await rememberJob(job.job_id);
-  const upload = await request(signedUrl(job.upload_url, "/dubbing/uploads/" + job.job_id, "upload"), {
+  const saved = { jobId: job.job_id, uploadUrl: job.upload_url };
+  await rememberJob(saved);
+  return saved;
+}
+
+/** Uploads to an existing job and starts it. `reserveStart` must throw if a start was already attempted. */
+export async function processWalkthroughDub(source: Buffer, saved: SavedJob, reserveStart: () => Promise<void>) {
+  validateWalkthroughSource(source);
+  const jobId = dubJobId.parse(saved.jobId);
+  const upload = await request(signedUrl(saved.uploadUrl, "/dubbing/uploads/" + jobId, "upload"), {
     method: "PUT", headers: { "content-type": "audio/wav", "x-ms-blob-type": "BlockBlob" },
     body: Uint8Array.from(source),
   });
   await upload.body?.cancel().catch(() => {});
-  const start = await request(origin + "/dubbing/jobs/" + job.job_id + "/start", {
+  await reserveStart();
+  const start = await request(origin + "/dubbing/jobs/" + jobId + "/start", {
     method: "POST", headers: { "api-subscription-key": process.env.SARVAM_API_KEY?.trim() ?? "" },
   });
   await start.body?.cancel().catch(() => {});
-  return job.job_id;
 }
 
 function convertSrt(source: Buffer) {
