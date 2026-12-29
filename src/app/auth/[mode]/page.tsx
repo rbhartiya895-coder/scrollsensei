@@ -38,20 +38,20 @@ export default async function AccountPage({ params, searchParams }: {
         <p role="status">Account services are temporarily unavailable.</p> : !canReset ? <>
           <p>Confirm the code from your email to continue.</p>
           <ButtonLink href="/auth/forgot-password">Request a reset code</ButtonLink>
-        </> : awaitingCode ? <EmailCodeForm email={pending.email} switchingGuest={switchingGuest} /> : <>
+        </> : awaitingCode ? <EmailCodeForm type={pending.type} email={pending.email} switchingGuest={switchingGuest} /> : <>
           {mode === "signup" && <p>We’ll email you a code. Then you choose a password to use your profile and saved lessons on any device.</p>}
           {mode === "login" && oauth === "failed" && <p role="alert">Google sign-in could not finish. Try again or sign in with email.</p>}
           <AccountForm key={mode} mode={mode} siteKey={guestCaptchaSiteKey()} switchingGuest={switchingGuest} />
           {mode === "login" && process.env.ENABLE_GOOGLE_AUTH === "true" && <GoogleLogin switchingGuest={switchingGuest} />}
         </>}
-      <nav className="auth-links" aria-label="Account options">
+      {!awaitingCode && <nav className="auth-links" aria-label="Account options">
         {mode !== "login" && <ButtonLink variant="quiet" href="/auth/login">Sign in</ButtonLink>}
         {mode === "login" && <>
           <ButtonLink variant="quiet" href="/auth/signup">Create an account</ButtonLink>
           <ButtonLink variant="quiet" href="/auth/forgot-password">Forgot password</ButtonLink>
         </>}
         <ButtonLink variant="quiet" href="/demo">Try the free demo</ButtonLink>
-      </nav>
+      </nav>}
     </Card>
   </main>;
 }

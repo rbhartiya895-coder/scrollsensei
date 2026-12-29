@@ -378,3 +378,4 @@ main.shell { box-sizing: content-box; padding-inline: 1rem; overflow-x: clip; }
 
 /* One-time email code */
 .profile-form .email-code { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.22em; font-variant-numeric: tabular-nums; }
+.no-code { display: grid; gap: 0.6rem; margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed var(--border); }

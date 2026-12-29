@@ -2,8 +2,8 @@
 
 import { useActionState, useCallback, useState } from "react";
 import { logOut, requestGuestUpgrade, restartEmailCode, startGoogleLogin, submitAccountForm, verifyEmailCode } from "@/app/auth/actions";
-import { Button } from "@/components/ui/button";
-import type { AuthFeedback, AuthMode } from "@/lib/auth/contracts";
+import { Button, ButtonLink } from "@/components/ui/button";
+import type { AuthFeedback, AuthMode, EmailCodeType } from "@/lib/auth/contracts";
 import { GuestCaptcha } from "./guest-captcha";
 
 const initialFeedback: AuthFeedback = { message: "", attempt: 0 };
@@ -68,11 +68,19 @@ export function GoogleLogin({ switchingGuest }: { switchingGuest: boolean }) {
   </form>;
 }
 
-export function EmailCodeForm({ email, switchingGuest }: { email: string; switchingGuest: boolean }) {
+// Shown to everyone in the same words, so it never reveals whether an address has an account.
+const noCodeHelp: Record<EmailCodeType, { text: string; links: { href: string; label: string }[] }> = {
+  email: { text: "This email may already have an account, and then we don’t send a sign-up code.",
+    links: [{ href: "/auth/login", label: "Sign in" }, { href: "/auth/forgot-password", label: "Reset password" }] },
+  recovery: { text: "There may be no account with this email.", links: [{ href: "/auth/signup", label: "Create an account" }] },
+  email_change: { text: "This email may already belong to another account. Try a different one.", links: [] },
+};
+
+export function EmailCodeForm({ type, email, switchingGuest }: { type: EmailCodeType; email: string; switchingGuest: boolean }) {
   const [result, submit, pending] = useActionState(verifyEmailCode, initialFeedback);
   return <>
     <form className="profile-form" action={submit}>
-      <p role="status">If <strong>{email}</strong> can be used here, we’ve emailed it a code. Check spam too. If nothing arrives in a few minutes, send a new one.</p>
+      <p role="status">If <strong>{email}</strong> can be used here, we’ve emailed it a code. It can take a minute.</p>
       <label htmlFor="email-code">Code from your email</label>
       <input id="email-code" name="code" className="email-code" inputMode="numeric" autoComplete="one-time-code" required maxLength={14} autoFocus readOnly={pending}
         aria-invalid={Boolean(result.message)} aria-describedby={result.message ? "email-code-error" : undefined} />
@@ -80,7 +88,13 @@ export function EmailCodeForm({ email, switchingGuest }: { email: string; switch
       <Button type="submit" className="cta" disabled={pending}>{pending ? "Checking code…" : "Confirm code"}</Button>
       {result.message && <p id="email-code-error" role="alert">{result.message}</p>}
     </form>
-    <form action={restartEmailCode}><Button type="submit" variant="quiet">Send a new code or change email</Button></form>
+    <div className="no-code">
+      <p><strong>No code yet?</strong> Check spam. {noCodeHelp[type].text}</p>
+      <div className="action-row">
+        {noCodeHelp[type].links.map(({ href, label }) => <ButtonLink key={href} href={href} variant="quiet">{label}</ButtonLink>)}
+        <form action={restartEmailCode}><Button type="submit" variant="quiet">Send again or change email</Button></form>
+      </div>
+    </div>
   </>;
 }
 

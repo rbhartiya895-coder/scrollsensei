@@ -17,7 +17,7 @@ export default async function GuestUpgradePage() {
     <h1>Keep your guest progress</h1>
     <Card className="profile-panel auth-panel">
       <p>Use an email address that isn’t already attached to a ScrollSensei account. Verify the address, then set a password to bring your saved lessons, answers, and notes to another device.</p>
-      {pending?.type === "email_change" ? <EmailCodeForm email={pending.email} switchingGuest={false} /> : <GuestUpgradeForm />}
+      {pending?.type === "email_change" ? <EmailCodeForm type={pending.type} email={pending.email} switchingGuest={false} /> : <GuestUpgradeForm />}
       <ButtonLink href="/profile" variant="quiet">Back to profile</ButtonLink>
     </Card>
   </main>;
