@@ -32,7 +32,7 @@ const en = {
   },
   tour: {
     open: "Take the tour", label: "App tour", skip: "Skip the tour", back: "Back", next: "Next", begin: "Show me around",
-    finish: "Start my first mission", switchLanguage: "हिन्दी में देखें",
+    finish: "Start mission", switchLanguage: "हिन्दी में देखें",
     count: (step: number, total: number) => `Step ${step} of ${total}`,
     steps: {
       welcome: ["Hi, I’m your fox sensei", "I’ll show you around in about a minute. You can leave any time and take the tour again from Home."],
@@ -168,7 +168,7 @@ const hi: InterfaceText = {
   },
   tour: {
     open: "ऐप टूर देखें", label: "ऐप टूर", skip: "टूर छोड़ें", back: "पीछे", next: "आगे", begin: "चलो, दिखाओ",
-    finish: "पहला मिशन शुरू करें", switchLanguage: "View in English",
+    finish: "मिशन शुरू करें", switchLanguage: "View in English",
     count: (step, total) => `${total} में से चरण ${step}`,
     steps: {
       welcome: ["मैं हूँ आपका फ़ॉक्स सेंसेई", "करीब एक मिनट में पूरा ऐप दिखाता हूँ। आप कभी भी टूर छोड़ सकते हैं और होम से फिर देख सकते हैं।"],
