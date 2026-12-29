@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { secureSessionCookies } from "../deployment";
 import { authFetch } from "./auth-fetch";
@@ -24,5 +25,13 @@ export async function createClient() {
         }
       },
     },
+  });
+}
+
+/** Never reads or writes this browser's session, so it can confirm an address without signing the device in. */
+export function createSessionlessClient() {
+  const config = getSupabaseConfig();
+  return config && createSupabaseClient(config.url, config.key, {
+    global: { fetch: authFetch }, auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 }

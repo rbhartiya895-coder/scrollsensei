@@ -10,5 +10,10 @@ export const emailLink = z.strictObject({
   token_hash: z.string().regex(/^[A-Za-z0-9_-]{20,200}$/),
 });
 
+export const emailCodeType = z.enum(["email", "recovery", "email_change"]);
+export const pendingEmailCode = z.strictObject({ type: emailCodeType, email: authEmail });
+export const emailCode = z.string().transform((code) => code.replace(/[\s-]/g, "")).pipe(z.string().regex(/^\d{6,10}$/));
+
+export type EmailCodeType = z.infer<typeof emailCodeType>;
 export type AuthMode = "login" | "signup" | "forgot-password" | "reset-password";
 export type AuthFeedback = { message: string; attempt: number; success?: boolean };

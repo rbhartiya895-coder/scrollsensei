@@ -58,7 +58,7 @@
 .primary-nav { display: flex; gap: 0.25rem; }
 .primary-nav .ui-button { color: var(--muted); }
 .primary-nav .ui-button[aria-current="page"] { background: var(--tint-primary); color: var(--ink); }
-@media (max-width: 47rem) {
+@media (max-width: 62rem) {
   body { padding-bottom: calc(4.25rem + env(safe-area-inset-bottom)); }
   html { scroll-padding-bottom: 5rem; }
   .header-inner { min-height: 3.25rem; }
@@ -81,6 +81,7 @@
   .primary-nav .ui-button[aria-current="page"] { background: var(--tint-primary); color: var(--link); box-shadow: none; }
 }
 @media (max-width: 23.4rem) { .brand { font-size: 0.95rem; } }
+@media (max-width: 22rem) { .brand > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 
 /* Home ------------------------------------------------------------------- */
 .home { display: grid; gap: 1rem; padding-block: 1rem 2.5rem; }
@@ -374,3 +375,6 @@ main.shell { box-sizing: content-box; padding-inline: 1rem; overflow-x: clip; }
 .review-exercise blockquote { margin: 0; font-family: var(--heading-font); font-size: 1.15rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 @media (max-width: 30rem) { .library-search-row { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; } }
 .fixture-picker { min-height: 2.75rem; padding: 0.4rem 0.6rem; border: var(--line) solid var(--border); border-radius: var(--radius-sm); background: var(--field); color: var(--ink); }
+
+/* One-time email code */
+.profile-form .email-code { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.22em; font-variant-numeric: tabular-nums; }

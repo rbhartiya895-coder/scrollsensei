@@ -13,18 +13,24 @@ async function currentSessionId(supabase: Supabase) {
     ? data.claims.session_id : null;
 }
 
-export async function authorizePasswordSetup(supabase: Supabase) {
+/** A setup opened from an emailed link ends signed out, because that device only proved who owns the inbox. */
+export async function authorizePasswordSetup(supabase: Supabase, startedFrom: "code" | "link") {
   const sessionId = await currentSessionId(supabase);
   if (!sessionId) return false;
-  (await cookies()).set(recoveryCookie, sessionId, {
+  (await cookies()).set(recoveryCookie, `${startedFrom}:${sessionId}`, {
     httpOnly: true, secure: secureSessionCookies(), sameSite: "lax", path: "/", maxAge: 15 * 60,
   });
   return true;
 }
 
 export async function canSetPassword(supabase: Supabase) {
-  const marker = (await cookies()).get(recoveryCookie)?.value;
-  return Boolean(marker && marker === await currentSessionId(supabase));
+  return await passwordSetupSource(supabase) !== null;
+}
+
+export async function passwordSetupSource(supabase: Supabase): Promise<"code" | "link" | null> {
+  const [source, marker] = (await cookies()).get(recoveryCookie)?.value.split(":") ?? [];
+  if (!marker || (source !== "code" && source !== "link")) return null;
+  return marker === await currentSessionId(supabase) ? source : null;
 }
 
 export async function clearPasswordSetup() {
