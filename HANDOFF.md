@@ -51,9 +51,19 @@ Merges `feature/codex-integrations` at `1a8da1e`, then the diagnostic checkpoint
 
 Not verified: real Sarvam answers and match quality, hosted Supabase, Turnstile, Safari, Firefox and physical phones.
 
-### Voice Agents, Content Studio and Cowork
+### Voice Agents: Explain it back
 
-None of the three appears in the interface, and nothing under `src/app` or `src/components` imports their code. Keep it that way until Codex records a successful live verification for each one.
+The lesson page shows a live voice conversation when `ENABLE_LIVE_AI` and `ENABLE_VOICE_COACH` are both `true`. The code is in `src/components/learning/voice-coach.tsx`, `src/lib/lessons/coach-*.ts` and `src/app/api/lessons/[id]/coach`. It needs migration 018 and the four `SAMVAAD_` values. To switch it off, set `ENABLE_VOICE_COACH=false` and redeploy.
+
+Verified on 29 December 2026, on a local production build against `scrollsensei-test`: one real microphone conversation in English on desktop, 80 seconds and 11 messages with no reported failure. The agent used the chapter details the app sent. Automated tests, all 18 migrations and 16 SQL suites on isolated PGlite also pass.
+
+Not verified: phones, Safari, Firefox, a Hindi conversation, the End button and the 2 minute 50 second stop on a real call, and actual credit charges. This section records local evidence. Check the live site separately after each release.
+
+Two limits of the SDK: it prints its short-lived connection address to the reader's own browser console, and it leaves a small timer running until the page closes.
+
+### Content Studio and Cowork
+
+Neither appears in the interface, and nothing under `src/app` or `src/components` imports their code. Keep it that way until a successful live verification is recorded for each one.
 
 ### System theme
 
@@ -173,7 +183,7 @@ The project reported seven integrations. Repo evidence maps to six organizer cat
 | Token Factory | Sarvam-key access is documented for serverless EmbeddingGemma 2. A private semantic search for saved chapters would add a distinct library capability. Confirm that this model qualifies under the organizer's Token Factory category and test relevance across lesson languages. [Embeddings API](https://docs.sarvam.ai/api/token-factory/embeddings-api) |
 | Sarvam Prism | The documented Decisions API accepts a Sarvam key. Use calibrated recall diagnosis to choose a targeted review exercise, with an abstention path and no effect on grades or Elo. Validate against the existing 105B feedback for added learning value. [Prism](https://docs.sarvam.ai/api/token-factory/models/sarvam-prism) |
 | Content Studio | The documented asynchronous Dubbing API uses a subscription key. Localize an original reading walkthrough that already has speaker audio. Confirm beta access and media rights. Dubbing and voice cloning share this category. [Dubbing API](https://docs.sarvam.ai/api-reference/creative-agents-dubbing/create-dub) |
-| Voice Agents | Samvaad API access is documented as on request. An opt-in telephone reading coach could serve learners without reliable browser access. Defer pending a real access need, entitlement, telephony consent and cost controls. [Voice Agents](https://docs.sarvam.ai/voice-agents/overview) |
+| Voice Agents | Built as Explain it back, a spoken conversation about a saved chapter in the browser. See "Voice Agents: Explain it back" above for what is verified. No telephony. [Voice Agents](https://docs.sarvam.ai/voice-agents/overview) |
 | Cowork | The workspace product supports agents, skills and connectors. Public Cowork app invocation from ScrollSensei is unverified. A reader-triggered book club briefing using explicitly selected notes could be useful if approved workspace access and a supported code path exist. Confirm eligibility with organizers before treating Managed Agents as Cowork. [Cowork use cases](https://docs.sarvam.ai/cowork/use-cases/overview) · [Managed Agents distinction](https://docs.sarvam.ai/managed-agents/cli/commands) |
 
 The API review used documentation only. Account entitlements and candidate outcomes remain untested. Document layout translation belongs to the existing Document AI family in the organizer list. A new integration needs a distinct user benefit, documented access and representative verification before reporting it.

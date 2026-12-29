@@ -126,6 +126,9 @@ Set these in the Vercel project's **Production** environment. Use a separate con
 | `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
 | `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
 | `ENABLE_LIVE_AI` | Keep `false` in production. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
+| `ENABLE_VOICE_COACH` (optional) | `true` shows Explain it back. Needs live AI, migration 018 and the four values below. Off by default. | Server only |
+| `SAMVAAD_API_KEY` | A Sarvam key with Voice Agents access | Sensitive, server only |
+| `SAMVAAD_ORG_ID`, `SAMVAAD_WORKSPACE_ID`, `SAMVAAD_APP_ID` | The Voice Agents organization, workspace and agent IDs | Server only |
 | `ENABLE_GOOGLE_AUTH` | Optional. Set `true` after enabling Google in Supabase Auth. Defaults to disabled. | Server only |
 | `BULBUL_MODEL` (optional) | Defaults to `bulbul:v4-flash`. Set to `bulbul:v3` for fallback on new tracks | Server only |
 
@@ -158,6 +161,7 @@ Apply [lesson languages and AI reservations](supabase/migrations/202612250005_le
 - **Narration.** Bulbul can narrate any available translation in the eleven supported languages. Each narration uses its own private cache key. [Bulbul models](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
 - **Voice Recall.** Record up to 25 seconds, play the clip, transcribe with Saaras v4, and confirm the edited transcript for educational feedback from Sarvam 105B. The app does not save the clip or the recall transcript. [Saaras REST API](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe)
 - **Voice Notes.** Record a separate clip and run it through Sarvam Dictate. Edit the result and save one note per owned lesson. Saved notes can also be typed and edited with live AI paused. Audio is sent only when requesting processing. [Dictate Clip API](https://docs.sarvam.ai/api-reference/dictate/clip)
+- **Explain it back.** A signed-in reader talks through a saved chapter with Sensei, a Sarvam Voice Agent, for up to 2 minutes 50 seconds. The reader confirms they are 18 or older and that the conversation is recorded and processed by Sarvam. The browser streams audio to Sarvam through `@sarvam/voice-agents-sdk`. The server reserves the session, requests the short-lived address and keeps the key. Captions stay on the page, and ScrollSensei saves no audio or transcript. Elo, streak and completion never change. The limits are 1 conversation per player and 10 across the app in 24 hours, 2 at once. It is hidden unless `ENABLE_LIVE_AI` and `ENABLE_VOICE_COACH` are both `true`. [Web SDK](https://docs.sarvam.ai/voice-agents/deploy/sdks/web)
 - **Limits.** Rolling 24-hour limits are 3 translations per player and 15 across the app, and 5 requests per player and 60 across the app for each of transcription, feedback, and Dictate. The translation worker uses at most 43 bounded requests per lesson and runs at most four at once. Each paid operation also has a concurrent reservation limit. Cache reads and note edits do not reserve paid requests.
 
 ## Supabase guest profiles

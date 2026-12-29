@@ -3,12 +3,15 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { readPcm, sampleRate, writeWav } from "../src/lib/audio/wav";
+import { SarvamError } from "../src/lib/sarvam/client";
+import { requestVoiceAgentUrl } from "../src/lib/sarvam/voice-agent";
 
-const runtime = "https://apps.sarvam.ai/api/app-runtime";
 const frameBytes = 960; // 30 ms of 16 kHz mono PCM16.
+const frameMs = 30;
 const maxCallMs = 27_000;
+const greetingQuietMs = 900;
+const playbackMarginMs = 200;
 const maxOutputBytes = sampleRate * 2 * 18;
-const settingId = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
 const frameSchema = z.object({
   type: z.string(),
   event_id: z.string().max(256).optional(),
@@ -28,30 +31,13 @@ export function validateCoachAudio(wav: Buffer) {
 }
 
 async function resolveSocket(signal?: AbortSignal) {
-  const { SAMVAAD_API_KEY, SAMVAAD_ORG_ID, SAMVAAD_WORKSPACE_ID, SAMVAAD_APP_ID } = process.env;
-  const ids = z.tuple([settingId, settingId, settingId]).safeParse([SAMVAAD_ORG_ID, SAMVAAD_WORKSPACE_ID, SAMVAAD_APP_ID]);
-  if (!ids.success || !SAMVAAD_API_KEY?.trim()) throw new Error("Voice Agents is not configured.");
-  const [org, workspace, app] = ids.data;
-  const response = await fetch(runtime + "/orgs/" + org + "/workspaces/" + workspace + "/apps/" + app + "/url?interaction_type=call", {
-    headers: { "X-API-Key": SAMVAAD_API_KEY.trim() },
-    cache: "no-store", redirect: "error",
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(6_000)]) : AbortSignal.timeout(6_000),
-  });
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => {});
-    throw new Error("Voice Agents runtime returned HTTP " + response.status + ".");
-  }
-  const data = z.object({ url: z.url().max(8192), reference_id: z.string().min(1) }).parse(await response.json());
-  const url = new URL(data.url);
-  if (url.protocol !== "wss:" || !url.hostname.endsWith(".sarvam.ai") || url.port || url.username || url.password || url.hash) {
-    throw new Error("Voice Agents returned an unexpected connection URL.");
-  }
+  const { url } = await requestVoiceAgentUrl(signal);
   const params = new URLSearchParams({
     user_identifier: randomUUID(), user_identifier_type: "custom",
     input_sample_rate: String(sampleRate), output_sample_rate: String(sampleRate), interaction_type: "call",
   });
   // Preserve the signed query as issued by the provider.
-  return url.href + (url.search ? "&" : "?") + params;
+  return url + (url.includes("?") ? "&" : "?") + params;
 }
 
 export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
@@ -59,8 +45,9 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
   let url: string;
   try {
     url = await resolveSocket(signal);
-  } catch {
-    throw new Error("Voice Agents could not authorize a connection.");
+  } catch (error) {
+    const status = error instanceof SarvamError && error.status ? " (HTTP " + error.status + ")" : "";
+    throw new Error("Voice Agents could not authorize a connection" + status + ".");
   }
   signal?.throwIfAborted();
 
@@ -68,7 +55,11 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
     const socket = new WebSocket(url);
     let sendStart: ReturnType<typeof setTimeout> | undefined;
     let greetingPlaybackEnd = 0;
-    let sendFrames: ReturnType<typeof setInterval> | undefined;
+    let greetingFrames = 0;
+    let greetingCompleted = false;
+    let microphone: ReturnType<typeof setInterval> | undefined;
+    let speaking = false;
+    const eventCounts: Record<string, number> = {};
     let responseIdle: ReturnType<typeof setTimeout> | undefined;
     let heard = "";
     let reply = "";
@@ -76,7 +67,7 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
     let outputSize = 0;
     let finished = false;
     const chunks: Buffer[] = [];
-    const input = Buffer.concat([pcm, Buffer.alloc(sampleRate * 2)]);
+    const silence = Buffer.alloc(frameBytes);
     const deadline = setTimeout(finish, maxCallMs);
     signal?.addEventListener("abort", finish, { once: true });
 
@@ -90,7 +81,7 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       finished = true;
       clearTimeout(deadline);
       clearTimeout(sendStart);
-      clearInterval(sendFrames);
+      clearInterval(microphone);
       clearTimeout(responseIdle);
       signal?.removeEventListener("abort", finish);
       if (socket.readyState === WebSocket.OPEN) send("client.action.interaction_end");
@@ -98,28 +89,40 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       if (!signal?.aborted && heard && reply && outputSize >= sampleRate / 2 && chunks.some((part) => part.some((byte) => byte !== 0))) {
         resolve({ heard, reply, wav: writeWav(chunks) });
       } else {
-        reject(new Error("Voice Agents did not return a complete spoken response (sent " + sent + " PCM bytes, received " + outputSize + " reply PCM bytes, heard=" + Boolean(heard) + ", reply=" + Boolean(reply) + ")."));
+        reject(new Error("Voice Agents did not return a complete spoken response (sent " + sent + " PCM bytes, received " + outputSize + " reply PCM bytes, heard=" + Boolean(heard) + ", reply=" + Boolean(reply) + ", greeting frames=" + greetingFrames + ", greeting completed=" + greetingCompleted + ", events=" + JSON.stringify(eventCounts) + ")."));
       }
     }
 
     function beginInput() {
-      if (sendFrames || finished) return;
       clearTimeout(sendStart);
-      sendFrames = setInterval(() => {
-        if (socket.readyState !== WebSocket.OPEN || sent >= input.length) {
-          clearInterval(sendFrames);
-          return;
+      speaking = true;
+    }
+
+    // The SDK streams the microphone from connection until the call ends, so silence
+    // surrounds the clip here too. Turn detection needs that continuous signal.
+    function openMicrophone() {
+      const started = performance.now();
+      let frames = 0;
+      microphone = setInterval(() => {
+        const due = Math.floor((performance.now() - started) / frameMs);
+        while (frames < due) {
+          frames++;
+          let frame: Buffer = silence;
+          if (speaking && sent < pcm.length) {
+            const clip = pcm.subarray(sent, sent + frameBytes);
+            sent += clip.length;
+            frame = clip.length === frameBytes ? clip : Buffer.concat([clip, silence]).subarray(0, frameBytes);
+          }
+          send("client.media.audio_chunk", {
+            audio_base64: frame.toString("base64"), format: "audio/wav", sample_rate: sampleRate,
+          });
         }
-        const frame = input.subarray(sent, sent + frameBytes);
-        sent += frame.length;
-        send("client.media.audio_chunk", {
-          audio_base64: frame.toString("base64"), format: "audio/wav", sample_rate: sampleRate,
-        });
-      }, 30);
+      }, frameMs);
     }
 
     socket.addEventListener("open", () => {
       send("client.action.interaction_start");
+      openMicrophone();
       // A server that starts by listening does not send greeting audio.
       sendStart = setTimeout(beginInput, 4500);
     });
@@ -130,19 +133,31 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
       const parsed = frameSchema.safeParse(raw);
       if (!parsed.success) return;
       const event = parsed.data;
+      // Event names only: never content, audio or identifiers.
+      const name = /^server\.[a-z_.]{1,60}$/.test(event.type) ? event.type.slice(7) : "other";
+      eventCounts[name] = (eventCounts[name] ?? 0) + 1;
       if (event.type === "server.system.ping") send("client.system.pong", { event_id: event.event_id });
       if (event.type === "server.action.interaction_end") return finish();
       const audio = event.type === "server.media.audio_chunk" || event.type === "server.media.audio";
       const transcript = event.type === "server.event.transcription";
-      if (audio && !sendFrames && event.status !== "failed") {
-        // Follow the SDK's playback drain estimate before sending the synthetic utterance.
-        clearTimeout(sendStart);
+      if (audio && !speaking && event.status !== "failed") {
+        const pcmFrame = Buffer.from(event.audio_base64 ?? "", "base64");
         const now = performance.now();
-        const byteLength = Buffer.from(event.audio_base64 ?? "", "base64").length;
         const rate = event.sample_rate && event.sample_rate > 0 ? event.sample_rate : sampleRate;
-        greetingPlaybackEnd = Math.max(now, greetingPlaybackEnd) + byteLength * 500 / rate;
-        if (event.status === "completed") {
-          sendStart = setTimeout(beginInput, Math.max(0, greetingPlaybackEnd - now) + 200);
+        let energy = 0;
+        const samples = Math.floor(pcmFrame.length / 2);
+        for (let sample = 0; sample < samples; sample++) energy += pcmFrame.readInt16LE(sample * 2) ** 2;
+        const audible = samples > 0 && Math.sqrt(energy / samples) > 32768 * 0.01;
+        if (audible) {
+          greetingFrames++;
+          greetingPlaybackEnd = Math.max(now, greetingPlaybackEnd) + samples * 1000 / rate;
+        }
+        if (event.status === "completed" || audible) {
+          clearTimeout(sendStart);
+          greetingCompleted = event.status === "completed";
+          // Zero-energy keepalives must not cancel an input slot when the runtime omits completion.
+          const margin = greetingCompleted ? playbackMarginMs : greetingQuietMs;
+          sendStart = setTimeout(beginInput, Math.max(0, greetingPlaybackEnd - now) + margin);
         }
       }
 

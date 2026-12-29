@@ -31,3 +31,7 @@ export function librarySearchEnabled() {
 export function recallReviewEnabled() {
   return process.env.ENABLE_LIVE_AI?.trim() === "true" && liveAiEnabled() && process.env.ENABLE_PRISM_REVIEW === "true";
 }
+
+export function voiceCoachEnabled() {
+  return process.env.ENABLE_LIVE_AI?.trim() === "true" && liveAiEnabled() && process.env.ENABLE_VOICE_COACH === "true";
+}
