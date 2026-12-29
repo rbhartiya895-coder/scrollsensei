@@ -130,9 +130,11 @@ Deployment `dpl_eVqRVj9UGBPsZU9ys61ZX9rDTTMD`, approved by the product owner. No
 
 Rollback: `dpl_FsQQTC4PZd3hAyyzzwFUmA4XyXbS`. Lessons saved as version 2 or 3 stay readable there, though its page treats every lesson as bilingual.
 
-## Pending update after 260c806
+## Live update 8ce83f0
 
-Branch `design/claude-polish`, not deployed. It needs the product owner's yes. No migration and no new environment variable.
+Live since 29 December 2026 as `dpl_B7j8VzyfaXthVVR14AShUfVrsZCh`, on the product owner's yes. No migration and no new environment variable. Undo: `dpl_CUh57ucVyLYK6pjmhGe1UFf8VxNW`.
+
+The push to `main` started no production build, and the cause is unknown. The deployment was created by hand from `main`. A commit's green Vercel status can belong to its branch preview. Treat a release as live only when Vercel lists a production deployment of that commit serving the domain.
 
 - Translating a bilingual lesson first merges both halves into one English explanation with sarvam-105b, up to three tries, then translates that for other languages. Each reply must state which source passages it covers, and near-repeats are refused. Merging passed 8 of 8 real runs in 9 calls on two lessons.
 - English translations of bilingual lessons use a new cache version, so the older repeated ones are replaced only when the player asks again. Other saved translations stay.
@@ -140,3 +142,15 @@ Branch `design/claude-polish`, not deployed. It needs the product owner's yes. N
 - Sentences no longer split after titles such as "Mr.".
 
 After a rollback to `260c806`, a translation saved by this version with fewer than four passages shows an error until the app is updated again. Originals are not affected.
+
+## Pending update: Elo for finishing a chapter
+
+Not deployed. It needs the product owner's yes for the migration and the app.
+
+- Migration `202612250017_chapter_completion_elo.sql` adds `chapter_completions` and replaces `record_practice_completion()`. The fifth practice answer pays a flat 25 Elo once per player and source, in the same transaction.
+- Chapters finished earlier get a zero receipt and pay nothing. The product owner chose this. No profile changes.
+- Order: before-count of profiles and total Elo, migration, check that every finished chapter has a receipt and Elo is unchanged, then the app. An answer that lands while the migration runs could miss its receipt, so look for finished chapters without one.
+- The app works without the table: lessons open and show no chapter reward.
+- App rollback: the database keeps paying 25 Elo while the older text says practice pays none. To stop paying, restore the function from migration 011 in a new migration. Keep the receipts.
+
+Verified on `scrollsensei-test`: four chapters across three test players paid 25 once, four answers paid nothing, a reload paid nothing more, and reaching 150 Elo opened the rank-up. All 15 SQL suites and an upgrade test pass on isolated PGlite.
