@@ -9,7 +9,7 @@ import { ProfileProvider } from "@/components/profile/profile-provider";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { defaultTheme } from "@/config/themes";
 import { languageCookie, readInterfaceLanguage } from "@/config/ui-text";
-import { guestCaptchaRequired, guestCaptchaSiteKey } from "@/lib/deployment";
+import { guestCaptchaRequired, guestCaptchaSiteKey, liveAiEnabled } from "@/lib/deployment";
 import { getSupabaseConfig } from "@/lib/supabase/config";
 import { getProfileState } from "@/lib/supabase/profiles";
 import "@fontsource-variable/oxanium";
@@ -38,7 +38,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           initialState={state} config={config} captchaSiteKey={guestCaptchaSiteKey()} captchaRequired={guestCaptchaRequired()}>
           <ThemeProvider initialTheme={theme}>
             <LanguageProvider initial={language}>
-              <Header />
+              <Header canMake={liveAiEnabled()} />
               <PageStage>{children}</PageStage>
               <StreakToast />
             </LanguageProvider>

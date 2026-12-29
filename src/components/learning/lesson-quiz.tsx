@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, Flame } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flame, Zap } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { useLanguage, useText } from "@/components/i18n/language-provider";
@@ -115,7 +116,7 @@ function Results({ correct, answered, total, celebrate, blitzHref, needsFresh, o
     <h3>{!complete ? text.left(total - answered) : correct === total ? text.perfect : text.done}</h3>
     <p className="quiz-score"><strong>{correct}</strong> {text.score(total)}</p>
     {xp > 0 && <><p className="xp-total">+<CountUp value={xp} from={celebrate ? 0 : xp} delay={250} /> {text.xp}</p><p className="profile-help">{text.xpNote}</p></>}
-    {complete && <><ButtonLink href={blitzHref} className="cta">{text.toBlitz} <ArrowRight size={19} aria-hidden="true" /></ButtonLink>
+    {complete && <><ButtonLink href={blitzHref} className="cta">{needsFresh ? text.pickBlitz : text.toBlitz} <ArrowRight size={19} aria-hidden="true" /></ButtonLink>
       {needsFresh && <p className="profile-help">{text.freshNote}</p>}</>}
     <Button variant={complete ? "quiet" : "raised"} onClick={onOpen}>{complete ? text.review : text.open}</Button>
   </Card>;
@@ -176,6 +177,7 @@ export function LessonQuiz({ lesson, answers, language, answerUrl = `/api/lesson
         <span style={{ "--completion": answered / total } as CSSProperties} />
       </div>
     </div>
+    {!demo && answered === 0 && <p className="elo-tip"><Zap size={19} aria-hidden="true" /> <span>{text.eloFirst} <Link href={`/lessons/${lesson.id}/blitz`} prefetch={false}>{text.eloPlay}</Link></span></p>}
     <ol className="quiz-pips" aria-label={text.list}>
       {questions.map(({ id }, index) => {
         const answer = results[id];

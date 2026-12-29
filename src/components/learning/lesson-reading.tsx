@@ -8,8 +8,8 @@ import { NarratedExplanation } from "./narrated-explanation";
 
 export type LearningMode = "Read" | "Visual" | "Listen";
 
-export function LessonReading({ lesson, audio, language, mode, checkingAudio, playOnLoad, onPlaybackChange }: {
-  lesson: VisibleLesson; audio?: LessonAudioSource; language?: LessonLanguage; mode: LearningMode;
+export function LessonReading({ lesson, audio, language, mode, missing, checkingAudio, playOnLoad, onPlaybackChange }: {
+  lesson: VisibleLesson; audio?: LessonAudioSource; language?: LessonLanguage; mode: LearningMode; missing?: string | null;
   checkingAudio: boolean; playOnLoad: boolean; onPlaybackChange: (playing: boolean) => void;
 }) {
   return <Card as="article" className="lesson-reading">
@@ -17,7 +17,7 @@ export function LessonReading({ lesson, audio, language, mode, checkingAudio, pl
     <h1 lang={language}>{lesson.title}</h1>
     {mode === "Visual" ? <LessonVisual lesson={lesson} language={language} /> : <>
       <NarratedExplanation narration={lesson.narration} source={mode === "Listen" ? audio : undefined}
-        language={language} listening={mode === "Listen"} checkingAudio={checkingAudio}
+        language={language} listening={mode === "Listen"} checkingAudio={checkingAudio} missing={missing}
         playOnLoad={playOnLoad} onPlaybackChange={onPlaybackChange} />
       <section aria-labelledby="takeaways-title">
         <h2 id="takeaways-title">Key takeaways</h2>

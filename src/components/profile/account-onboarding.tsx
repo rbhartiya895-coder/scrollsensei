@@ -27,7 +27,7 @@ export function AccountOnboarding({ draft }: {
       <div>
         {(Object.keys(avatars) as NonNullable<Profile["avatar"]>[]).map((id) => <label key={id}>
           <input type="radio" name="avatar" value={id} checked={avatar === id} onChange={() => setAvatar(id)} required />
-          <span><PlayerAvatar avatar={id} />{avatars[id]}</span>
+          <span><PlayerAvatar avatar={id} size={60} />{avatars[id]}</span>
         </label>)}
       </div>
     </fieldset>

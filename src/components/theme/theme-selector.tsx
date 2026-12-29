@@ -1,7 +1,8 @@
 "use client";
 
 import { Check, Eye, Lock, Palette } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { useProfile } from "@/components/profile/profile-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,15 @@ export function ThemeSelector() {
   const dialogId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
+  const router = useRouter();
+  const asked = useSearchParams().get("open") === "themes";
+
+  // The menu opens the themes directly.
+  useEffect(() => {
+    if (!asked) return;
+    if (!dialog.current?.open) dialog.current?.showModal();
+    router.replace("/profile", { scroll: false });
+  }, [asked, router]);
 
   return (
     <>

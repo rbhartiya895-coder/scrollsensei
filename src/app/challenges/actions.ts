@@ -24,6 +24,9 @@ export async function inviteFriend(lessonId: string, confirmed: boolean) {
   const db = createServiceClient();
   if (!db) return {error: "Challenge storage is unavailable."};
   const {data,error} = await db.rpc("create_friend_duel",{actor,lesson:lessonId,confirmed:true});
+  // The same refusal covers practised, blitzed and already duelled chapters.
+  const used = error?.message === "Choose a fresh chapter for this duel.";
+  if (used) return {error: "You have already practised or played this chapter, so it can’t be used for a duel. Pick a lesson you haven’t answered yet."};
   if (error || typeof data !== "string") return {error: error?.code === "PT409" ? error.message : "Could not create the invitation."};
   return {id:data};
 }

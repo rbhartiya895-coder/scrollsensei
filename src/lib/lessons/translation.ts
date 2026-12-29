@@ -5,7 +5,7 @@ import { z } from "zod";
 import { SarvamError } from "../sarvam/client";
 import { translateText, translationModel } from "../sarvam/sprint-rest";
 import { difficulty, type LessonView } from "./contracts";
-import { hasLessonScript, lessonLanguageSchema, type LessonLanguage } from "./languages";
+import { hasLessonScript, lessonLanguageSchema, readsAsEnglish, writtenLanguage, type LessonLanguage } from "./languages";
 
 const nonempty = z.string().trim().min(1).max(2_400);
 const uniqueChoices = z.array(nonempty).length(4).refine((choices) =>
@@ -65,9 +65,11 @@ export async function translateLesson(original: LessonView, language: LessonLang
   const cancellation = new AbortController();
   const signal = AbortSignal.any([cancellation.signal, AbortSignal.timeout(102_000)]);
   const queue: Array<() => Promise<void>> = [];
+  const written = writtenLanguage(original.narration) ?? "auto";
 
-  function enqueue(text: string, apply: (value: string) => void, source: LessonLanguage | "auto" = "auto") {
-    if (source === language) {
+  function enqueue(text: string, apply: (value: string) => void, source: LessonLanguage | "auto" = written) {
+    // The bilingual format already has its title, takeaways and questions in English. Only the Hindi parts need translating.
+    if (source === language || (language === "en" && source === "auto" && readsAsEnglish(text))) {
       apply(text);
       return;
     }

@@ -4,9 +4,14 @@ import type { SpeechSegment } from "../audio/contracts";
 export const minSourceChars = 120;
 export const maxSourceChars = 12_000;
 
+/** The languages a new lesson can be written in. Every other language is a translation of one of these. */
+export const lessonOutputs = ["en", "hi", "hinglish"] as const;
+export type LessonOutput = (typeof lessonOutputs)[number];
+const output = z.enum(lessonOutputs).default("hinglish");
+
 export const lessonRequestSchema = z.discriminatedUnion("source", [
-  z.strictObject({ source: z.literal("text"), text: z.string().max(maxSourceChars) }),
-  z.strictObject({ source: z.literal("pdf"), documentId: z.uuid() }),
+  z.strictObject({ source: z.literal("text"), text: z.string().max(maxSourceChars), output }),
+  z.strictObject({ source: z.literal("pdf"), documentId: z.uuid(), part: z.int().min(1).max(60).default(1), output }),
 ]);
 
 export const choiceIndex = z.int().min(0).max(3);
@@ -32,7 +37,7 @@ export const questionContentSchema = z.strictObject({
   difficulty,
 });
 
-export type LessonInput = z.infer<typeof lessonRequestSchema>;
+export type LessonInput = z.input<typeof lessonRequestSchema>;
 export type LessonContent = z.infer<typeof lessonContentSchema>;
 export type LessonQuestion = z.infer<typeof questionContentSchema> & { id: string };
 export type LessonCard = Pick<LessonContent, "title" | "topic"> & { id: string };

@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { liveAiEnabled } from "@/lib/deployment";
 import { documentStore } from "@/lib/documents/store";
 import { getLearningAccess } from "@/lib/supabase/profiles";
 
@@ -23,11 +24,12 @@ export default async function SavedPdfPage({ params }: { params: Promise<{ id: s
     <ButtonLink href="/library" variant="quiet">Back to my library</ButtonLink>
     <Card as="article" className="lesson-card">
       <h1>{document.original_name || "PDF chapter"}</h1>
+      {liveAiEnabled() && document.status === "completed" && <ButtonLink href={`/?pdf=${document.id}#make-lesson`}>Make a lesson from this PDF</ButtonLink>}
       {document.original_saved && <a href={`/api/documents/${document.id}/file`}>Download original PDF</a>}
       {document.extracted_text ? <>
-        <p>{document.pages} {document.pages === 1 ? "page" : "pages"} extracted</p>
-        <details className="upload-result"><summary>Read extracted text</summary><pre>{document.extracted_text}</pre></details>
-      </> : <p>{document.status === "failed" ? "Text extraction failed." : "Text extraction is still pending."}</p>}
+        <p>{document.pages} {document.pages === 1 ? "page" : "pages"} read</p>
+        <details className="upload-result"><summary>See the text of this PDF</summary><pre>{document.extracted_text}</pre></details>
+      </> : <p>{document.status === "failed" ? "This PDF could not be read." : "This PDF is still being read."}</p>}
     </Card>
   </main>;
 }

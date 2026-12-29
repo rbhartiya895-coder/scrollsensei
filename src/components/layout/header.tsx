@@ -8,14 +8,13 @@ import { useLanguage, useText } from "@/components/i18n/language-provider";
 import { useProfile } from "@/components/profile/profile-provider";
 import { ThemePreviewNotice } from "@/components/theme/theme-selector";
 import { getRankProgress } from "@/config/rank-progress";
-import { interfaceLanguages } from "@/config/ui-text";
 import { dailyProgress } from "@/lib/progression/daily";
+import { AppMenu } from "./app-menu";
 import { BrandMark } from "./brand-mark";
-import { Navigation } from "./navigation";
 
-export function Header() {
+export function Header({ canMake }: { canMake: boolean }) {
   const { state } = useProfile();
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const text = useText().header;
   const profile = state.status === "ready" ? state.profile : null;
   // Guests and signed-out visitors have no saved progress, which is exactly E-Rank with zero Elo.
@@ -23,7 +22,7 @@ export function Header() {
   const streak = profile ? dailyProgress(profile, new Date()).streak : 0;
   const { currentRank } = getRankProgress(elo);
 
-  return (
+  return <>
     <header className="site-header" lang={language}>
       <a className="skip-link" href="#main-content">{text.skip}</a>
       <div className="shell header-inner">
@@ -32,23 +31,19 @@ export function Header() {
           <span>Scroll<span className="brand-accent">Sensei</span></span>
         </Link>
 
-        <Navigation />
-
-        <div className="header-stats" data-tour="streak">
+        <div className="header-stats">
           <p className="stat" style={{ "--rank-color": currentRank.color } as CSSProperties}>
             <RankCrest rank={currentRank.rank} size={28} />
             <span aria-hidden="true">{elo}</span><span className="sr-only">{text.rank(currentRank.rank, elo)}</span>
           </p>
-          <p className="stat">
+          <p className="stat" data-tour="streak">
             <StreakFlame lit={streak > 0} size={18} />
             <span aria-hidden="true">{streak}</span><span className="sr-only">{text.streak(streak)}</span>
           </p>
-          <button type="button" className="language-toggle" aria-label={text.language} onClick={() => setLanguage(language === "en" ? "hi" : "en")}>
-            <span aria-hidden="true">{interfaceLanguages.map((code) => <i key={code} data-on={language === code}>{code === "en" ? "EN" : "हि"}</i>)}</span>
-          </button>
+          <AppMenu canMake={canMake} />
         </div>
       </div>
-      <ThemePreviewNotice />
     </header>
-  );
+    <ThemePreviewNotice />
+  </>;
 }

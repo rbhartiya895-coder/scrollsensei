@@ -7,7 +7,7 @@ import { useProfile } from "@/components/profile/profile-provider";
 import { Button } from "@/components/ui/button";
 import type { AudioTrack } from "@/lib/audio/contracts";
 import type { AnswerFeedback, LessonView } from "@/lib/lessons/contracts";
-import { lessonLanguages, type LessonLanguage } from "@/lib/lessons/languages";
+import { lessonLanguages, writtenLanguage, type LessonLanguage } from "@/lib/lessons/languages";
 import type { SavedVoiceNote } from "@/lib/lessons/voice-contracts";
 import type { LessonAudioSource } from "./lesson-audio";
 import { DemoVoicePractice, VoicePractice, type VoiceExample } from "./voice-practice";
@@ -35,7 +35,9 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
   const { language: interfaceLanguage } = useLanguage();
   const [chosen, setLanguage] = useState<Language | null>(null);
   // The demo follows the EN/HI switch until the reader picks a lesson language here.
-  const [initial] = useState<Language>(preferred === "hinglish" ? "original" : preferred);
+  const written = writtenLanguage(original.narration);
+  const originalName = written ? lessonLanguages[written] : "English + Hindi";
+  const [initial] = useState<Language>(preferred === "hinglish" || preferred === written ? "original" : preferred);
   const language = chosen ?? (demo ? interfaceLanguage === "hi" ? "hi" : "original" : initial);
   const [remote, setRemote] = useState<TranslationResult | null>(null);
   const [making, setMaking] = useState(false);
@@ -44,7 +46,7 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
   const endpoint = `/api/lessons/${original.id}`;
   const localized = language === "original" ? null :
     demo ? demo.lessons[language] : remote?.language === language ? remote.lesson : null;
-  const storedLanguage = language === "original" ? "hinglish" : language;
+  const storedLanguage = language === "original" ? written ?? "hinglish" : language;
   const checking = !demo && language !== "original" && remote?.language !== language;
   const translationError = remote?.language === language ? remote.error : undefined;
 
@@ -93,7 +95,10 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
 
   const shownLanguage = localized && language !== "original" ? language : undefined;
   const demoTrack = shownLanguage && demo?.audio[shownLanguage];
-  const audio = checking ? undefined : !shownLanguage ? originalAudio : demoTrack ? { demo: demoTrack } :
+  // Never play one language under another one's name: a missing translation has no narration yet.
+  const missing = !demo && !checking && language !== "original" && !localized ? language : null;
+  const textLanguage = shownLanguage ?? written ?? undefined;
+  const audio = checking || missing ? undefined : !shownLanguage ? originalAudio : demoTrack ? { demo: demoTrack } :
     { endpoint: `${endpoint}/audio?lang=${shownLanguage}`, liveEnabled };
   const lesson = localized || original;
 
@@ -107,24 +112,29 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
           setLanguage(event.target.value as Language);
           setSaveMessage("");
         }}>
-          <option value="original">Original (English + Hindi)</option>
-          {Object.entries(lessonLanguages).map(([code, name]) => <option value={code} key={code}>{name}</option>)}
+          <option value="original">{originalName} (original)</option>
+          {Object.entries(lessonLanguages).filter(([code]) => code !== written).map(([code, name]) => <option value={code} key={code}>{name}</option>)}
         </select>
         {profile.state.status === "ready" && <Button variant="quiet" type="button"
           disabled={profile.saving || preferred === storedLanguage} onClick={saveLanguage}>
           {preferred === storedLanguage ? "Profile default" : "Set as profile default"}
         </Button>}
-        {!demo && liveEnabled && !checking && !localized && language !== "original" &&
-          <Button type="button" disabled={making} onClick={generate}>{making ? "Translating…" : "Translate lesson"}</Button>}
       </div>
       <div className="lesson-language-status" role="status">
         {making ? "Translating your lesson. The original stays available while you wait." :
           checking ? "Checking for a saved translation…" :
           shownLanguage ? `Showing ${lessonLanguages[shownLanguage]}.` :
-          translationError || (language === "original" ? "" : liveEnabled ? "Showing the original until this lesson is translated." :
-            "Showing the original. New translations are paused.")}
+          translationError ?? ""}
         {saveMessage && <p>{saveMessage}</p>}
       </div>
+      {missing && <div className="lesson-language-missing">
+        <p><strong>This lesson isn’t in {lessonLanguages[missing]} yet.</strong> It was made in {originalName}, so that is the text below.
+          {liveEnabled ? ` Translate it to read and listen in ${lessonLanguages[missing]}.` : " New translations are paused."}</p>
+        <div className="action-row">
+          {liveEnabled && <Button type="button" disabled={making} onClick={generate}>{making ? "Translating…" : `Translate to ${lessonLanguages[missing]}`}</Button>}
+          <Button type="button" variant="quiet" disabled={making} onClick={() => setLanguage("original")}>Stay in {originalName}</Button>
+        </div>
+      </div>}
     </section>
     <div className="learning-modes" role="group" aria-label="Learning mode">
       {(Object.keys(learningModes) as LearningMode[]).map((item) => {
@@ -137,12 +147,12 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
       })}
     </div>
     <div key={shownLanguage ?? "original"} className="lesson-language-content">
-      <LessonReading lesson={lesson} audio={audio} language={shownLanguage} mode={mode}
+      <LessonReading lesson={lesson} audio={audio} language={textLanguage} mode={mode} missing={missing && lessonLanguages[missing]}
         checkingAudio={checking} playOnLoad={playing} onPlaybackChange={setPlaying} />
     </div>
     {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
-      language={shownLanguage ?? "en"} liveEnabled={liveEnabled} {...note}
-      review={reviewEnabled ? { takeaways: lesson.takeaways, lessonLanguage: shownLanguage } : undefined} />}
-    <LessonQuiz lesson={lesson} answers={answers} language={shownLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
+      language={textLanguage ?? "en"} liveEnabled={liveEnabled} {...note}
+      review={reviewEnabled ? { takeaways: lesson.takeaways, lessonLanguage: textLanguage } : undefined} />}
+    <LessonQuiz lesson={lesson} answers={answers} language={textLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
   </>;
 }

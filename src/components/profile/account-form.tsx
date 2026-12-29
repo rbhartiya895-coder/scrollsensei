@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useCallback, useState } from "react";
-import { logOut, requestGuestUpgrade, restartEmailCode, startGoogleLogin, submitAccountForm, verifyEmailCode } from "@/app/auth/actions";
+import { requestGuestUpgrade, restartEmailCode, startGoogleLogin, submitAccountForm, verifyEmailCode } from "@/app/auth/actions";
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { AuthFeedback, AuthMode, EmailCodeType } from "@/lib/auth/contracts";
 import { GuestCaptcha } from "./guest-captcha";
@@ -107,13 +107,5 @@ export function GuestUpgradeForm() {
       value={email} onChange={(event) => setEmail(event.target.value)} readOnly={pending} />
     <Button type="submit" disabled={pending}>{pending ? "Sending…" : "Send code"}</Button>
     {result.message && <p role={result.success ? "status" : "alert"}>{result.message}</p>}
-  </form>;
-}
-
-export function LogoutButton() {
-  const [result, submit, pending] = useActionState(logOut, initialFeedback);
-  return <form action={submit}>
-    <Button type="submit" variant="quiet" disabled={pending}>{pending ? "Signing out…" : "Sign out"}</Button>
-    {result.message && <p role="alert">{result.message}</p>}
   </form>;
 }

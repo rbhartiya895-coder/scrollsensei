@@ -7,8 +7,9 @@ import { liveAiEnabled } from "../deployment";
 import { JsonRequestError, readJsonInput } from "../http/json";
 import { isSameOriginRequest } from "../http/origin";
 import { getLearningAccess } from "../supabase/profiles";
-import { answerRequestSchema, lessonRequestSchema, maxSourceChars, minSourceChars, type LessonInput } from "./contracts";
-import { generateLearningContent, LessonGenerationError, lessonVersion, prepareSource, usableSource } from "./generate";
+import { answerRequestSchema, lessonRequestSchema, maxSourceChars, minSourceChars } from "./contracts";
+import { generateLearningContent, LessonGenerationError, lessonVersions } from "./generate";
+import { prepareSource, sourceParts, usableSource } from "./source";
 import { LessonStoreError, PracticeLockedError, lessonStore } from "./store";
 
 class LessonRequestError extends Error {
@@ -36,13 +37,15 @@ async function asPlayer(action: (ownerId: string) => Promise<Response>) {
   }
 }
 
-async function sourceText(ownerId: string, input: LessonInput) {
+async function sourceText(ownerId: string, input: z.output<typeof lessonRequestSchema>) {
   if (input.source === "text") return prepareSource(input.text, input.source);
   const job = await documentStore(ownerId).find(input.documentId);
   if (job?.status !== "completed" || !job.extracted_text) {
     throw new LessonRequestError("Completed PDF extraction not found.", 404);
   }
-  return prepareSource(job.extracted_text, input.source);
+  const text = sourceParts(prepareSource(job.extracted_text, input.source))[input.part - 1];
+  if (text === undefined) throw new LessonRequestError("Choose a part of this PDF.", 422);
+  return text;
 }
 
 export async function createLesson(request: Request) {
@@ -56,7 +59,7 @@ export async function createLesson(request: Request) {
 
     const store = lessonStore(ownerId);
     const hash = createHash("sha256").update(source).digest("hex");
-    const reservation = await store.reserve(hash, lessonVersion, input.source === "pdf" ? input.documentId : null);
+    const reservation = await store.reserve(hash, lessonVersions[input.output], input.source === "pdf" ? input.documentId : null);
     const id = reservation.lesson_id;
     if (!id) {
       if (reservation.refusal === "profile_required") throw new LessonRequestError("Set up a player profile first.", 403);
@@ -72,7 +75,7 @@ export async function createLesson(request: Request) {
 
     let generated;
     try {
-      generated = await generateLearningContent(source);
+      generated = await generateLearningContent(source, input.output);
     } catch (error) {
       if (!(error instanceof LessonGenerationError)) throw error;
       return json(await store.fail(id, error.failure));

@@ -1,7 +1,7 @@
 "use client";
 
 import { BookOpen, Check, ChevronRight, Headphones, Rocket, Swords, Zap } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import habits from "@/assets/chapter-habits.webp";
 import focus from "@/assets/chapter-focus.webp";
 import resilience from "@/assets/chapter-resilience.webp";
@@ -40,7 +40,7 @@ function PlayerPass() {
   </section>;
 }
 
-export function HomeView({ lesson }: { lesson: { id: string; title: string; answered: number } | null }) {
+export function HomeView({ lesson, maker }: { lesson: { id: string; title: string; answered: number } | null; maker: ReactNode }) {
   const { language } = useLanguage();
   const text = useText().home;
   const { state } = useProfile();
@@ -50,15 +50,17 @@ export function HomeView({ lesson }: { lesson: { id: string; title: string; answ
 
   const missionHref = lesson ? `/lessons/${lesson.id}` : "/demo";
 
-  return <div className="home" lang={language}>
+  return <div className="home" data-maker={Boolean(maker)} lang={language}>
     <section className="hero" aria-labelledby="hero-title">
       <h1 id="hero-title"><span>{text.headline[0]}</span> <span>{text.headline[1]}</span></h1>
       <div className="hero-lead">
-        <p>{text.tagline}</p>
+        <p>{maker ? text.makerTagline : text.tagline}</p>
         <AppTour missionHref={missionHref} />
       </div>
       <SenseiMascot />
     </section>
+
+    {maker}
 
     <Card as="section" className="mission" data-tour="mission" aria-labelledby="mission-title">
       <h2 className="section-label" id="mission-title">{text.mission}</h2>

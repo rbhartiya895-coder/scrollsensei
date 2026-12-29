@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, Compass, X } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { RankCrest } from "@/components/gamification/rank-crest";
 import { useLanguage, useText } from "@/components/i18n/language-provider";
@@ -17,15 +17,14 @@ type Spot = { top: number; left: number; width: number; height: number };
 /** Each step points at the element carrying the same `data-tour` value. Welcome has no target. */
 const steps: { key: StepKey; mood: SenseiMood }[] = [
   { key: "welcome", mood: "hype" },
+  { key: "upload", mood: "happy" },
   { key: "mission", mood: "happy" },
   { key: "learn", mood: "think" },
   { key: "blitz", mood: "panic" },
   { key: "duel", mood: "sensei" },
-  { key: "upload", mood: "happy" },
   { key: "rank", mood: "hype" },
   { key: "streak", mood: "happy" },
-  { key: "library", mood: "think" },
-  { key: "profile", mood: "hype" },
+  { key: "menu", mood: "hype" },
 ];
 const rankOrder = ["E", "D", "C", "B", "A", "S"];
 const seenKey = "scrollsensei.tour";
@@ -52,6 +51,7 @@ export function AppTour({ missionHref }: { missionHref: string }) {
   const text = useText().tour;
   const { state } = useProfile();
   const router = useRouter();
+  const asked = useSearchParams().get("tour") === "1";
   const dialog = useRef<HTMLDialogElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
@@ -73,15 +73,15 @@ export function AppTour({ missionHref }: { missionHref: string }) {
   }
 
   useEffect(() => {
-    const asked = new URLSearchParams(window.location.search).get("tour") === "1";
     if (!asked && (!isNew || wasSeen())) return;
     const timer = setTimeout(() => {
-      if (asked) window.history.replaceState(window.history.state, "", "/");
+      // A null state lets the router see the new address, so the menu can ask again.
+      if (asked) window.history.replaceState(null, "", "/");
       // Another dialog may still be open, for example guest setup.
       if (!document.querySelector("dialog[open]")) start();
     }, 700);
     return () => clearTimeout(timer);
-  }, [isNew]);
+  }, [isNew, asked]);
 
   useEffect(() => {
     if (!step) return;
@@ -90,11 +90,13 @@ export function AppTour({ missionHref }: { missionHref: string }) {
     const frame = requestAnimationFrame(() => {
       if (!target || !card.current) return setSpot(null);
       const box = target.getBoundingClientRect();
-      const nav = target.closest(".primary-nav");
-      if (nav && getComputedStyle(nav).position === "fixed") return setSpot(spotAround(box));
+      // The header stays in place, so nothing needs to scroll.
+      const header = document.querySelector(".site-header");
+      if (header?.contains(target)) return setSpot(spotAround(box));
       // Centre the target in the space above the card. The page scrolls while the light moves straight to where it will end up.
       const room = card.current.getBoundingClientRect().top;
-      const wanted = Math.max(gap, (room - box.height) / 2);
+      const top = (header?.getBoundingClientRect().bottom ?? 0) + gap;
+      const wanted = Math.max(top, (top + room - box.height) / 2);
       const limit = document.documentElement.scrollHeight - window.innerHeight;
       const scrollTo = Math.min(Math.max(0, window.scrollY + box.top - wanted), Math.max(0, limit));
       setSpot(spotAround(box, scrollTo - window.scrollY));

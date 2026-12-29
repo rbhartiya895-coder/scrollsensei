@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { LogoutButton } from "@/components/profile/account-form";
+import { LogoutButton } from "@/components/profile/logout-button";
 import { AccountOnboarding } from "@/components/profile/account-onboarding";
 import { Card } from "@/components/ui/card";
 import { getProfileState } from "@/lib/supabase/profiles";

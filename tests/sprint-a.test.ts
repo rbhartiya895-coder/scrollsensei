@@ -65,6 +65,17 @@ test("translation validates native narration and preserves option positions unde
   assert.notEqual(translationKey(demoLesson, "ta"), translationKey({ ...demoLesson, title: "New title" }, "ta"));
 });
 
+test("an English translation only pays for the Hindi parts and refuses text that stayed Hindi", async () => {
+  const sent: string[] = [];
+  const view = await translateLesson(demoLesson, "en", async (text) => { sent.push(text); return `Now in English, part ${sent.length}.`; });
+  const hindi = demoLesson.narration.filter(({ language }) => language === "hi");
+  assert.ok(hindi.length > 0);
+  assert.deepEqual(sent.filter((text) => !/[\u0900-\u097f]/.test(text)), []);
+  assert.ok(sent.length >= hindi.length);
+  assert.ok(view.narration.every(({ language, text }) => language === "en" && !/[\u0900-\u097f]/.test(text)));
+  await assert.rejects(translateLesson(demoLesson, "en", async (text) => text), { code: "invalid_response" });
+});
+
 test("voice intake requires bounded PCM speech and sends canonical WAV to the provider", async () => {
   const pcm = new Uint8Array(writeWav([Buffer.alloc(16000)]));
   const request = (body: Uint8Array<ArrayBuffer>) => new Request("http://localhost/voice", {

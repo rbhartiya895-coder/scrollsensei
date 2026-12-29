@@ -2,8 +2,10 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { FlexButton } from "@/components/flex/flex-button";
+import { EloGuide } from "@/components/gamification/elo-guide";
 import { RankCard } from "@/components/gamification/rank-card";
 import { RankCrest } from "@/components/gamification/rank-crest";
+import { StreakFlame } from "@/components/gamification/streak-flame";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { getRankProgress } from "@/config/rank-progress";
@@ -12,7 +14,7 @@ import { avatars, languages, profilePreferencesSchema, type Profile } from "@/li
 import { dailyProgress } from "@/lib/progression/daily";
 import { DailyProgress } from "./daily-progress";
 import { PlayerAvatar } from "./avatar";
-import { LogoutButton } from "./account-form";
+import { LogoutButton } from "./logout-button";
 import { OnboardingDialog } from "./onboarding-dialog";
 import { useProfile } from "./profile-provider";
 
@@ -152,16 +154,17 @@ export function ProfileCard() {
         <Card as="section" className="profile-panel" aria-labelledby="player-name">
           <p className="section-label">{state.anonymous ? "Guest profile" : "Player account"}</p>
           <div className="profile-name">
-            {profile.avatar && <span aria-label={avatars[profile.avatar]} role="img"><PlayerAvatar avatar={profile.avatar} /></span>}
+            {profile.avatar && <span aria-label={avatars[profile.avatar]} role="img"><PlayerAvatar avatar={profile.avatar} size={76} /></span>}
             <h2 id="player-name">{profile.nickname}</h2>
           </div>
           <dl className="profile-details">
-            <div><dt>Longest streak</dt><dd>{profile.longest_streak} days</dd></div>
+            <div><dt>Longest streak</dt><dd className="streak-days"><StreakFlame lit={profile.longest_streak > 0} size={24} /> {profile.longest_streak} {profile.longest_streak === 1 ? "day" : "days"}</dd></div>
             <div><dt>Saved theme</dt><dd>{themeName}</dd></div>
             <div><dt>Preferred language</dt><dd>{languages[profile.preferred_language]}</dd></div>
           </dl>
         </Card>
         <PlayerProgress />
+        <EloGuide />
         <DailyProgress progress={dailyProgress(profile, new Date())} shields={profile.streak_shields} />
       </div>
       <div className="profile-overview"><ProfilePreferences profile={profile} />
