@@ -2,44 +2,83 @@
 
 **Quit doomscrolling. Start leveling up.**
 
-Sarvam Year-End Hackathon 2026
+ScrollSensei turns a book chapter into a three-minute lesson you can read, hear, play and explain back, in 11 languages.
 
-- **Track** — Read More Books
-- **Development status** — Sprint D adds Chapter Blitz, Elo, IST streaks and daily goals. Sprint C provides the personal library, visual learning, and multilingual demo narration.
+**[Open the app](https://scrollsensei.vercel.app)** · **[Try the sample lesson, no account needed](https://scrollsensei.vercel.app/demo)**
 
-## MVP architecture
+Sarvam Year-End Hackathon 2026 · Track: **Read More Books**
 
-The app supports guest and permanent player profiles, PDF extraction, multilingual lessons, Bulbul narration, voice exercises, and server-graded practice and Chapter Blitz. The [free demo lesson](#free-demo-lesson) works without an account or Sarvam credits. The rest of this section describes the product roadmap.
+## What it does
 
-ScrollSensei is an original anime-inspired gamified reading app that transforms PDF chapters into three-minute daily learning experiences. A two-minute summary in English, Hindi or both leads into a 60-second Chapter Blitz.
+Many people want to read more, but the phone wins at the end of the day. ScrollSensei makes the first step small and gives reading the pull of a game.
 
-### Mandatory Sarvam products
+1. **Bring a chapter.** Upload an English or Hindi PDF of up to 20 pages and 4 MB, or paste the text.
+2. **Get a lesson.** A two-minute summary, three takeaways, one action to try and five questions, in English, Hindi or both. Every question must quote words found in the source.
+3. **Read, see or listen.** Follow the narration with captions, and translate a lesson into any of 11 languages.
+4. **Play.** Chapter Blitz is five questions in 60 seconds. Earn Elo, keep a daily streak, climb from E-Rank to S-Rank and challenge a friend to a duel.
+5. **Explain it back.** Record a short recall for feedback, or talk live with Sensei, a voice agent that knows the chapter.
 
-1. **Document AI** extracts text from PDF chapters.
-2. **Sarvam 105B** turns the extracted text into JSON containing a two-minute conversational summary in English, Hindi or both, three takeaways, one practical action, and five multiple-choice questions.
-3. **Bulbul TTS** generates natural Indian-accented audio from the conversational summary.
+The [sample lesson](https://scrollsensei.vercel.app/demo) and [demo Blitz](https://scrollsensei.vercel.app/demo/blitz) work without an account. Uploading a chapter needs a guest profile, which takes a nickname and no email, or an account. Friend duels need an account.
 
-### Technology stack
+## Sarvam products used
 
-- Next.js App Router, TypeScript, and React.
-- Tailwind CSS and CSS variables.
-- Supabase PostgreSQL, anonymous and permanent authentication, Row Level Security (RLS), and private Storage.
-- Vercel.
-- Official `sarvamai` JavaScript SDK.
-- Zod for validation, Vitest for tests, Motion for animations, and html2canvas for PNG Flex Cards.
+| Product | What it does here | Code |
+| --- | --- | --- |
+| **Document AI** | Extracts the text from uploaded PDF chapters | [document-ai.ts](src/lib/sarvam/document-ai.ts) |
+| **Sarvam 105B** (`sarvam-105b`) | Writes the lesson and quiz, and gives feedback on spoken recall | [client.ts](src/lib/sarvam/client.ts), [generate.ts](src/lib/lessons/generate.ts), [voice-server.ts](src/lib/lessons/voice-server.ts) |
+| **Bulbul** (`bulbul:v4-flash`) | Narrates lessons, including the bundled sample in 11 languages | [bulbul.ts](src/lib/sarvam/bulbul.ts) |
+| **Mayura** (`mayura:v1`) | Translates a saved lesson and its questions. The sample's bundled translations came from Sarvam Translate | [sprint-rest.ts](src/lib/sarvam/sprint-rest.ts), [translation.ts](src/lib/lessons/translation.ts) |
+| **Saaras** (`saaras:v4`) | Transcribes Voice Recall | [sprint-rest.ts](src/lib/sarvam/sprint-rest.ts) |
+| **Dictate** | Turns a spoken reading note into clean, editable text | [sprint-rest.ts](src/lib/sarvam/sprint-rest.ts) |
+| **Voice Agents** | Powers Explain it back, a live conversation about the chapter | [voice-agent.ts](src/lib/sarvam/voice-agent.ts), [coach-session.ts](src/lib/lessons/coach-session.ts) |
+| **Sarvam Prism** (`sarvam-prism`) | Chooses which takeaway to revisit after a recall | [prism-review.ts](src/lib/sarvam/prism-review.ts) |
+| **Token Factory** (`embeddinggemma-2`) | Searches the reader's library by meaning | [embeddings.ts](src/lib/sarvam/embeddings.ts) |
 
-### Core features
+Sarvam keys stay on the server. For Explain it back, the browser streams audio to Sarvam through a single-use address that the server requests.
 
-- PDF upload and three preloaded sample chapters.
-- Audio and text summaries in English only, Hindi only or alternating English and Hindi.
-- A three-line menu for every destination and a replayable tour for new players.
-- A 60-second, five-question Chapter Blitz.
-- An Elo-based anime rank ladder with promotion animations and confetti.
-- Daily streaks that roll over at midnight IST, plus streak shields.
-- Unlockable cartoon sticker badges.
-- Asynchronous 1v1 friend duels.
-- Shareable PNG Flex Cards.
-- Four switchable anime-inspired themes and Demo Mode for previewing locked themes.
+## Run it locally
+
+Use Node.js 24 LTS and npm.
+
+```bash
+git clone https://github.com/rbhartiya895-coder/scrollsensei.git
+cd scrollsensei
+npm ci
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). The home page, theme previews and sample lesson work with no configuration.
+
+For uploads, accounts and live AI:
+
+1. Copy [.env.example](.env.example) to `.env` and add your own Supabase and Sarvam values. `.env` is ignored by Git.
+2. Apply the [migrations](supabase/migrations) 001 to 018 in order to an empty Supabase project.
+3. Set `ENABLE_LIVE_AI=true`. Library search, recall review and Explain it back each have a separate switch, listed under [Environment variables](#environment-variables).
+
+Check your setup with:
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run start
+```
+
+Stop the development server before `npm run start` if it is using port 3000.
+
+## What has and hasn't been tested
+
+- Explain it back has been tested on the live site in English on desktop. Hindi conversations are untested.
+- Safari, Firefox and physical phones are untested.
+- Captions follow saved segment timings, not individual words.
+- Daily limits per player and across the app protect the paid AI features. See [Runtime and quota behavior](#runtime-and-quota-behavior).
+
+## Technology
+
+Next.js App Router, React, TypeScript and Tailwind CSS. Supabase provides PostgreSQL with Row Level Security, sign-in and private Storage. The app is hosted on Vercel and uses the official `sarvamai` SDK and `@sarvam/voice-agents-sdk`, with Zod for validation.
+
+## Game rules
 
 ### Elo scoring
 
@@ -90,27 +129,6 @@ The Giant Slayer award replaces the standard winner award.
 
 Use an original anime-inspired fox mascot that evolves through six forms, one per rank from E to S. Shonen Flame is the default look: warm paper, ink outlines, round corners. System is the dark HUD with cyan borders, unlocked at A-Rank. Keep corners round in every theme and one aura color per rank. Build responsive mobile-first layouts with playful microcopy and accessible controls.
 
-## Local development
-
-Use Node.js 24 LTS and npm. Install the locked dependencies and start the development server from the repository root.
-
-```bash
-npm ci
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000). Copy [.env.example](.env.example) to `.env` when you need Supabase or Sarvam. The home page, theme previews and free demo lesson are available before those services are configured.
-
-```bash
-npm run lint
-npm run typecheck
-npm test
-npm run build
-npm run start
-```
-
-Run `npm run start` after a successful production build. Stop the development server first if it is using port 3000.
-
 ## Deploy on Vercel Hobby
 
 ### Environment variables
@@ -125,7 +143,9 @@ Set these in the Vercel project's **Production** environment. Use a separate con
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | The Cloudflare Turnstile widget site key for the canonical hostname | Public |
 | `SUPABASE_SERVICE_ROLE_KEY` | The Supabase service-role key for private jobs, lessons and quotas | Sensitive, server only |
 | `SARVAM_API_KEY` | The Sarvam subscription key | Sensitive, server only |
-| `ENABLE_LIVE_AI` | Keep `false` in production. Saved lessons, existing audio, Voice Notes, and the public demo remain available. | Server only |
+| `ENABLE_LIVE_AI` | `true` allows bounded paid requests. `false` pauses them, while saved lessons, existing audio, typed notes and the public demo remain available. | Server only |
+| `ENABLE_LIBRARY_SEMANTIC_SEARCH` (optional) | `true` shows library search by meaning. Needs live AI. Off by default. | Server only |
+| `ENABLE_PRISM_REVIEW` (optional) | `true` shows the recall review suggestion. Needs live AI. Off by default. | Server only |
 | `ENABLE_VOICE_COACH` (optional) | `true` shows Explain it back. Needs live AI, migration 018 and the four values below. Off by default. | Server only |
 | `SAMVAAD_API_KEY` | A Sarvam key with Voice Agents access | Sensitive, server only |
 | `SAMVAAD_ORG_ID`, `SAMVAAD_WORKSPACE_ID`, `SAMVAAD_APP_ID` | The Voice Agents organization, workspace and agent IDs | Server only |
@@ -137,10 +157,10 @@ The demo needs only `NEXT_PUBLIC_APP_URL`. Guest profiles additionally need the 
 ### First deployment
 
 1. Select a personal Hobby project, import the repository with the **Next.js** preset, and use the repository root and `main` as the production branch. The repository pins Node.js 24 and enables Fluid Compute. Choose a project region near the Supabase database. [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Fluid Compute](https://vercel.com/docs/fluid-compute)
-2. On an empty database, apply migrations 001–011 in order. For the existing production project, verify the schema and ledger entries 005–008, then apply [009 Chapter Blitz](supabase/migrations/202612250009_chapter_blitz.sql), [010 Elo rewards](supabase/migrations/202612250010_blitz_elo.sql) and [011 daily progress](supabase/migrations/202612250011_daily_progress.sql) in order before deploying Sprint D. Migrations 001–004 predate the production ledger. Configure Supabase Auth as described in [Sprint B configuration](#sprint-b-configuration).
+2. On an empty database, apply migrations 001–018 in order. For the existing production project, verify the schema and ledger entries 005–008, then apply [009 Chapter Blitz](supabase/migrations/202612250009_chapter_blitz.sql), [010 Elo rewards](supabase/migrations/202612250010_blitz_elo.sql) and [011 daily progress](supabase/migrations/202612250011_daily_progress.sql) in order before deploying Sprint D. Migrations 001–004 predate the production ledger. Configure Supabase Auth as described in [Sprint B configuration](#sprint-b-configuration).
 3. Create a [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/) widget for the canonical hostname. Enable **Turnstile** under Supabase **Authentication → Bot and Abuse Protection** and enter the widget's secret there. Enter its site key in Vercel. Set an appropriate anonymous signup IP limit in **Authentication → Rate Limits**. Supabase's default is 30 anonymous signups per hour per IP. Verify that a new guest can complete the challenge and that a direct signup without a CAPTCHA token is rejected before enabling paid requests. Share the same origin between the browser, the widget and the app configuration. [Supabase CAPTCHA setup](https://supabase.com/docs/guides/auth/auth-captcha) · [Supabase Auth rate limits](https://supabase.com/docs/guides/auth/rate-limits)
 4. Set the environment variables above, then deploy once the reviewed changes are on `main`. If a Preview URL also needs interactive demo grading, set `NEXT_PUBLIC_APP_URL` for that environment to the exact Preview alias you intend to open. The app rejects write requests from other aliases. Rebuild after changing public variables.
-5. Open `/demo` in a new browser session, switch languages, play a bundled recording, and answer a question. Keep production on `ENABLE_LIVE_AI=false`. Use an isolated environment with its own limits, service credentials, and CAPTCHA configuration for paid end-to-end testing.
+5. Open `/demo` in a new browser session, switch languages, play a bundled recording, and answer a question. Turn on `ENABLE_LIVE_AI` only after the sign-up challenge and the database quotas are confirmed. Use an isolated environment with its own limits, service credentials, and CAPTCHA configuration for paid end-to-end testing.
 
 ### Runtime and quota behavior
 
@@ -181,7 +201,7 @@ Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/gui
 
 - **Library.** Open **Library** for the most recent 100 PDF jobs and 100 completed lessons. The library shows extraction status, links to associated lessons, and reports reading completion and submitted quiz answers. New uploads save a private PDF copy when storage is available. Older jobs retain their extracted text and have no original download unless a copy was saved. Original downloads expire after two minutes.
 - **Learning modes.** Select **Read**, **Visual**, or **Listen** on the demo and saved lessons. Visual mode uses the same validated Sarvam 105B takeaways, explanation, and practical action as the written lesson. The concept map and expandable cards need no additional AI request. Voice Recall, Voice Notes, and quiz grading remain available below the lesson.
-- **Narration.** The demo bundles Bulbul v4 Flash audio for English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, and Odia, plus the original bilingual track. Changing language switches the available audio. Personal narration reuses the private cache scoped by owner, lesson, language, and source. Generating or translating new personal lessons, processing new PDFs, and generating narration remain paused in production.
+- **Narration.** The demo bundles Bulbul v4 Flash audio for English, Hindi, Bengali, Tamil, Telugu, Gujarati, Kannada, Malayalam, Marathi, Punjabi, and Odia, plus the original bilingual track. Changing language switches the available audio. Personal narration reuses the private cache scoped by owner, lesson, language, and source.
 - **Development generation.** Run `node --conditions=react-server --env-file-if-exists=.env --import tsx scripts/generate-localized-demo.ts --generate-demo [language ...]` in the authorized development environment. This makes live Bulbul requests only for missing tracks. Production serves bundled assets without API calls. [Supported Bulbul languages](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/how-to/set-the-language)
 - **Verification.** Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Run the seven permission suites on an isolated database, including the [personal library suite](supabase/tests/personal_library_permissions.sql).
 
@@ -190,15 +210,16 @@ Supabase documentation covers [anonymous sign-ins](https://supabase.com/docs/gui
 - Open an eligible saved lesson in **Library** and choose **Chapter Blitz** before checking any practice answer. Blitz uses the five original saved question prompts and options. Ordinary practice still supports the selected available translation and gives immediate feedback.
 - Start the 60-second timer when you are ready. Each saved choice is final. Refreshing or opening a second tab reloads the same attempt and deadline. Submit after saving all five. At timeout, only choices already received by the server count. The next sync finalizes the result if you left the page.
 - Each saved chapter source permits one attempt per player, including across generation versions. A revealed practice answer makes that source ineligible. Practice remains available before or after an attempt and temporarily withholds feedback for an active Blitz on that source.
-- The result shows correctness, explanations, base points, speed and perfect bonuses, streak multiplier, rank progress and theme unlocks. Speed uses whole seconds remaining at completion. The server saves the reward receipt and profile Elo together. Saved lessons are required for progression while generating new lessons is paused. Public demo activity does not advance profiles.
-- The daily goal is one first-time completion of all five practice answers for a chapter or a submitted Blitz finished before its deadline. A timeout can still award Elo for correct saved answers. Both qualifying paths share one credit per Asia/Kolkata calendar day. A Blitz that completes today's goal uses the updated streak. Practice awards no Elo.
+- The result shows correctness, explanations, base points, speed and perfect bonuses, streak multiplier, rank progress and theme unlocks. Speed uses whole seconds remaining at completion. The server saves the reward receipt and profile Elo together. Progression needs a saved lesson. Public demo activity does not advance profiles.
+- The daily goal is one first-time completion of all five practice answers for a chapter or a submitted Blitz finished before its deadline. A timeout can still award Elo for correct saved answers. Both qualifying paths share one credit per Asia/Kolkata calendar day. A Blitz that completes today's goal uses the updated streak. Completing all five practice questions awards the flat 25 Elo described under [Elo scoring](#elo-scoring).
 - Earn one streak shield every seven credited streak days, up to two stored shields. When you next qualify after a gap, a shield covers each missed day if you have enough for the whole gap. Missed days add no streak credit. If shields cannot cover the gap, the current streak starts at one and unused shields remain. Achievements recognize a first activity, a three-day streak, and a perfect on-time Blitz.
-- Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Run all ten SQL permission suites against the migrated test database, including [Chapter Blitz](supabase/tests/chapter_blitz_permissions.sql), [Elo](supabase/tests/blitz_elo_permissions.sql) and [daily progress](supabase/tests/daily_progress_permissions.sql). Production smoke tests use disposable owner-scoped fixtures. Keep `ENABLE_LIVE_AI=false`.
+- Run `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`. Run all ten SQL permission suites against the migrated test database, including [Chapter Blitz](supabase/tests/chapter_blitz_permissions.sql), [Elo](supabase/tests/blitz_elo_permissions.sql) and [daily progress](supabase/tests/daily_progress_permissions.sql). Production smoke tests use disposable owner-scoped fixtures.
+
 ## Sprint B configuration
 
-Sprint B verified hosted sign-in and email verification, profile creation, guest signup, owner isolation, and the responsive authentication layouts. The remaining hosted auth checks, including password recovery, fresh-account onboarding, guest conversion, and broader cross-device persistence, are deferred to Sprint F. Google sign-in and live AI are disabled. [Production app](https://scrollsensei.vercel.app)
+Sprint B verified hosted sign-in and email verification, profile creation, guest signup, owner isolation, and the responsive authentication layouts. The remaining hosted auth checks, including password recovery, fresh-account onboarding, guest conversion, and broader cross-device persistence, are deferred to Sprint F. Google sign-in is disabled. [Production app](https://scrollsensei.vercel.app)
 
-Keep `ENABLE_LIVE_AI=false`. Use an isolated Supabase environment for auth QA so test users and mail do not affect production.
+Use an isolated Supabase environment for auth QA so test users and mail do not affect production.
 
 1. In **Authentication → Sign In / Providers**, enable Email, **Confirm email**, and **Anonymous Sign-Ins**. Retain the existing Turnstile configuration. Add any isolated QA hostname to its widget and use the matching site key.
 2. Under **URL Configuration**, use the canonical HTTPS app origin as **Site URL**. Allow the exact `<origin>/auth/confirm` redirect. Add `<origin>/auth/callback` if using Google. For localhost, explicitly allow the matching local URL in the isolated project.
@@ -241,7 +262,7 @@ Run `npm run test:lessons` for local validation tests. Run `npm run check:learni
 
 Apply the [lesson audio migration](supabase/migrations/202612250004_lesson_audio.sql) after the lesson migration and run the [audio permission suite](supabase/tests/lesson_audio_permissions.sql) in the SQL Editor. The migration creates the service-only reservation table and the private `lesson-audio` Storage bucket. Private tracks play directly from Supabase using owner-checked URLs that expire after 30 minutes. The Vercel function sends only state, timings and the signed URL. Audio uploads to Supabase are capped at 12 MiB and remain within the 150-second function budget. If you clean up old Storage objects, use the Supabase Storage API or dashboard.
 
-The existing `ENABLE_LIVE_AI` gate also controls new narration jobs. Keep it paused for a public demo. No Vercel Firewall rule is configured. Paid routes rely on sign-in, Turnstile for new sessions and the database quotas; a Vercel rate limit that includes `POST /api/lessons/{id}/audio` is a recommended later addition. A player can have one active narration reservation and two new reservations per rolling 24 hours. The app allows four active reservations and 20 new reservations globally. Failed reservations count toward those limits. One explicit Sarvam rate-limit rejection can be retried within its reservation. Existing tracks and the bundled demo remain playable while generation is paused.
+The existing `ENABLE_LIVE_AI` gate also controls new narration jobs. No Vercel Firewall rule is configured. Paid routes rely on sign-in, Turnstile for new sessions and the database quotas; a Vercel rate limit that includes `POST /api/lessons/{id}/audio` is a recommended later addition. A player can have one active narration reservation and two new reservations per rolling 24 hours. The app allows four active reservations and 20 new reservations globally. Failed reservations count toward those limits. One explicit Sarvam rate-limit rejection can be retried within its reservation. Existing tracks and the bundled demo remain playable while generation is paused.
 
 English uses `aparna_en_edtech` and Hindi uses `roopa_hi_narration` on `bulbul:v4-flash`. The optional server-only `BULBUL_MODEL=bulbul:v3` uses `roopa` for both languages on new tracks. The selected model never changes mid-job. The player uses timing measured from PCM and the language mapping includes English and all ten supported Indian languages for future translations. [Sarvam voice catalog](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/voices)
 
