@@ -3,7 +3,7 @@ import "server-only";
 import { createServiceClient } from "../supabase/service";
 import { LessonStoreError } from "./store";
 
-type Operation = "translation" | "recall" | "feedback" | "dictate" | "prism_review";
+type Operation = "translation" | "recall" | "feedback" | "dictate" | "prism_review" | "voice_coach";
 type Reservation = { request_id: string | null; refusal: "lesson_unavailable" | "cached" | "active_job" | "daily_limit" | null };
 
 export function extendedLessonStore(ownerId: string, lessonId: string) {
@@ -30,6 +30,12 @@ export function extendedLessonStore(ownerId: string, lessonId: string) {
         .eq("owner_id", ownerId).eq("lesson_id", lessonId).eq("id", requestId).eq("status", "running")
         .gt("expires_at", new Date().toISOString()).select("id").maybeSingle();
       if (error || !data) throw new LessonStoreError();
+    },
+    /** The SDK never sees a request ID, and a player has at most one running session. */
+    async finishCoach() {
+      const { error } = await db.from("lesson_ai_requests").update({ status: "completed" })
+        .eq("owner_id", ownerId).eq("lesson_id", lessonId).eq("operation", "voice_coach").eq("status", "running");
+      if (error) throw new LessonStoreError();
     },
     async note() {
       const { data, error } = await db.from("lesson_voice_notes").select("text,updated_at")

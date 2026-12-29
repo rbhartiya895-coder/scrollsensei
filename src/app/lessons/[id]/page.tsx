@@ -4,9 +4,10 @@ import { LessonWorkspace } from "@/components/learning/lesson-workspace";
 import { DuelInvitation } from "@/components/learning/duel-invitation";
 import { MarkLessonRead } from "@/components/learning/mark-lesson-read";
 import { ButtonLink } from "@/components/ui/button";
-import { liveAiEnabled, recallReviewEnabled } from "@/lib/deployment";
+import { liveAiEnabled, recallReviewEnabled, voiceCoachEnabled } from "@/lib/deployment";
 import { extendedLessonStore } from "@/lib/lessons/extended-store";
 import { lessonStore, LessonStoreError } from "@/lib/lessons/store";
+import { voiceAgentConfigured } from "@/lib/sarvam/voice-agent";
 import { getLearningAccess } from "@/lib/supabase/profiles";
 
 export const metadata = { title: "Reading lesson | ScrollSensei" };
@@ -42,7 +43,7 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   return <main id="main-content" className="shell lesson-page" tabIndex={-1}>
     <ButtonLink href="/library" variant="quiet">Back to my library</ButtonLink>
     <ButtonLink href={`/lessons/${id}/blitz`} variant="raised">Chapter Blitz</ButtonLink>
-    <LessonWorkspace original={lesson} answers={answers} reward={reward} note={note} liveEnabled={liveAiEnabled()} reviewEnabled={recallReviewEnabled()}
+    <LessonWorkspace original={lesson} answers={answers} reward={reward} note={note} liveEnabled={liveAiEnabled()} reviewEnabled={recallReviewEnabled()} coachEnabled={voiceCoachEnabled() && voiceAgentConfigured()}
       originalAudio={{ endpoint: `/api/lessons/${id}/audio`, liveEnabled: liveAiEnabled() }} />
     {access.status === "authenticated" && !access.anonymous && <DuelInvitation lessonId={id} />}
     <MarkLessonRead lessonId={id} initiallyRead={opened.read} />

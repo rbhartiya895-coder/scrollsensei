@@ -125,6 +125,21 @@ const en = {
       limit: "No suggestions are left for now. You can still reread the takeaways.", unavailable: "Couldn’t choose an exercise. The rest of Voice Recall still works.",
     },
   },
+  voiceCoach: {
+    title: "Explain it back", intro: "Talk through this chapter with Sensei for up to 2 minutes 50 seconds. It doesn’t change your Elo, streak or completion.",
+    open: "Talk with Sensei", before: "Before you start",
+    terms: ["Sensei is an AI and can be wrong.", "The conversation is recorded and processed by Sarvam.", "Don’t share personal details.", "You can have one conversation a day."],
+    adult: "I am 18 or older", start: "Agree and start talking", cancel: "Not now",
+    phases: { connecting: "Connecting to Sensei…", listening: "I’m listening. Go ahead.", speaking: "Sensei is speaking", closing: "Finishing the last reply…" },
+    mutedLine: "Your microphone is muted.", mute: "Mute", unmute: "Unmute", end: "End", timeLeft: "Time left", captions: "Live captions", you: "You", sensei: "Sensei",
+    notSaved: "These captions stay on this page only. ScrollSensei doesn’t save them.",
+    ends: {
+      finished: "Conversation ended.", time: "Time’s up. Good work explaining it.", dropped: "The connection dropped, so the conversation ended.",
+      microphone: "ScrollSensei couldn’t use your microphone. Allow it in your browser settings, then try again.", paused: "Live practice is paused right now.",
+      busy: "Sensei is busy with another conversation. Try again in a few minutes.", limit: "You’ve used today’s conversation. Come back tomorrow.",
+      unavailable: "Couldn’t reach Sensei. Try again later.",
+    },
+  },
   promotion: {
     alert: "System alert", evolving: "Your fox is evolving…", evolved: (form: string) => `Your fox evolved into ${form}`, title: "Rank promoted", unlocked: "Theme unlocked:", flex: "Flex this card", equip: (theme: string) => `Equip ${theme}`,
     equipped: "Theme equipped", preview: "Previewing this theme. It saves once your new rank has synced.", close: "Continue",
@@ -285,6 +300,21 @@ const hi: InterfaceText = {
     errors: {
       paused: "सुझाव अभी रुके हुए हैं। बाकी वॉइस रिकॉल काम कर रहा है।", busy: "एक सुझाव पहले से आ रहा है। थोड़ी देर में फिर कोशिश करें।",
       limit: "अभी और सुझाव नहीं बचे। आप मुख्य बातें फिर पढ़ सकते हैं।", unavailable: "अभ्यास नहीं चुना जा सका। बाकी वॉइस रिकॉल काम कर रहा है।",
+    },
+  },
+  voiceCoach: {
+    title: "अपने शब्दों में समझाएँ", intro: "इस चैप्टर पर सेंसेई से 2 मिनट 50 सेकंड तक बात करें। इससे Elo, स्ट्रीक या चैप्टर पूरा होने पर असर नहीं पड़ता।",
+    open: "सेंसेई से बात करें", before: "शुरू करने से पहले",
+    terms: ["सेंसेई एक AI है और गलत हो सकता है।", "बातचीत रिकॉर्ड होती है और Sarvam उसे प्रोसेस करता है।", "अपनी निजी जानकारी न बताएँ।", "दिन में एक बातचीत कर सकते हैं।"],
+    adult: "मेरी उम्र 18 साल या उससे ज़्यादा है", start: "सहमत हूँ, बात शुरू करें", cancel: "अभी नहीं",
+    phases: { connecting: "सेंसेई से जुड़ रहे हैं…", listening: "मैं सुन रहा हूँ। बोलिए।", speaking: "सेंसेई बोल रहा है", closing: "आखिरी जवाब पूरा हो रहा है…" },
+    mutedLine: "आपका माइक बंद है।", mute: "माइक बंद करें", unmute: "माइक चालू करें", end: "खत्म करें", timeLeft: "बचा समय", captions: "लाइव कैप्शन", you: "आप", sensei: "सेंसेई",
+    notSaved: "ये कैप्शन सिर्फ़ इस पेज पर रहते हैं। ScrollSensei इन्हें सेव नहीं करता।",
+    ends: {
+      finished: "बातचीत खत्म हुई।", time: "समय पूरा हुआ। आपने अच्छा समझाया।", dropped: "कनेक्शन टूट गया, इसलिए बातचीत खत्म हो गई।",
+      microphone: "माइक इस्तेमाल नहीं हो सका। ब्राउज़र सेटिंग में अनुमति दें और फिर कोशिश करें।", paused: "लाइव अभ्यास अभी रुका हुआ है।",
+      busy: "सेंसेई अभी दूसरी बातचीत में है। कुछ मिनट बाद कोशिश करें।", limit: "आज की बातचीत हो चुकी है। कल फिर आएँ।",
+      unavailable: "सेंसेई से संपर्क नहीं हो सका। बाद में कोशिश करें।",
     },
   },
   promotion: {

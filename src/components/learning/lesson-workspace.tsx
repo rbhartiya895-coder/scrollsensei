@@ -10,6 +10,7 @@ import type { AnswerFeedback, ChapterReward, LessonView } from "@/lib/lessons/co
 import { lessonLanguages, writtenLanguage, type LessonLanguage } from "@/lib/lessons/languages";
 import type { SavedVoiceNote } from "@/lib/lessons/voice-contracts";
 import type { LessonAudioSource } from "./lesson-audio";
+import { VoiceCoach } from "./voice-coach";
 import { DemoVoicePractice, VoicePractice, type VoiceExample } from "./voice-practice";
 import { LessonQuiz } from "./lesson-quiz";
 import { LessonReading, type LearningMode } from "./lesson-reading";
@@ -19,11 +20,12 @@ const learningModes = { Read: BookOpen, Visual: Shapes, Listen: Headphones } sat
 type Language = LessonLanguage | "original";
 type TranslationResult = { language: LessonLanguage; lesson: LessonView | null; error?: string };
 
-export function LessonWorkspace({ original, originalAudio, liveEnabled = false, reviewEnabled = false, answers, reward, demo, note }: {
+export function LessonWorkspace({ original, originalAudio, liveEnabled = false, reviewEnabled = false, coachEnabled = false, answers, reward, demo, note }: {
   original: LessonView;
   originalAudio: LessonAudioSource;
   liveEnabled?: boolean;
   reviewEnabled?: boolean;
+  coachEnabled?: boolean;
   answers: Record<string, AnswerFeedback>;
   reward?: ChapterReward | null;
   demo?: { lessons: Record<LessonLanguage, LessonView>; audio: Record<LessonLanguage, AudioTrack>; voice: VoiceExample };
@@ -156,6 +158,7 @@ export function LessonWorkspace({ original, originalAudio, liveEnabled = false, 
     {demo ? <DemoVoicePractice example={demo.voice} /> : note && <VoicePractice lessonId={original.id}
       language={textLanguage ?? "en"} liveEnabled={liveEnabled} {...note}
       review={reviewEnabled ? { takeaways: lesson.takeaways, lessonLanguage: textLanguage } : undefined} />}
+    {coachEnabled && !demo && <VoiceCoach lessonId={original.id} lesson={lesson} language={shownLanguage ?? written} />}
     <LessonQuiz lesson={lesson} answers={answers} reward={reward} language={textLanguage} answerUrl={demo ? "/api/demo/answer" : undefined} />
   </>;
 }

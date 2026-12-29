@@ -3,15 +3,15 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { readPcm, sampleRate, writeWav } from "../src/lib/audio/wav";
+import { SarvamError } from "../src/lib/sarvam/client";
+import { requestVoiceAgentUrl } from "../src/lib/sarvam/voice-agent";
 
-const runtime = "https://apps.sarvam.ai/api/app-runtime";
 const frameBytes = 960; // 30 ms of 16 kHz mono PCM16.
 const frameMs = 30;
 const maxCallMs = 27_000;
 const greetingQuietMs = 900;
 const playbackMarginMs = 200;
 const maxOutputBytes = sampleRate * 2 * 18;
-const settingId = z.string().regex(/^[a-zA-Z0-9_-]{1,100}$/);
 const frameSchema = z.object({
   type: z.string(),
   event_id: z.string().max(256).optional(),
@@ -22,10 +22,6 @@ const frameSchema = z.object({
   status: z.enum(["pending", "completed", "failed"]).optional(),
 });
 
-class RuntimeStatusError extends Error {
-  constructor(readonly status: number) { super("Voice Agents runtime returned HTTP " + status + "."); }
-}
-
 export function validateCoachAudio(wav: Buffer) {
   const pcm = readPcm(wav);
   if (pcm.length < sampleRate || pcm.length > sampleRate * 2 * 8 || !pcm.some((sample) => sample !== 0)) {
@@ -35,30 +31,13 @@ export function validateCoachAudio(wav: Buffer) {
 }
 
 async function resolveSocket(signal?: AbortSignal) {
-  const { SAMVAAD_API_KEY, SAMVAAD_ORG_ID, SAMVAAD_WORKSPACE_ID, SAMVAAD_APP_ID } = process.env;
-  const ids = z.tuple([settingId, settingId, settingId]).safeParse([SAMVAAD_ORG_ID, SAMVAAD_WORKSPACE_ID, SAMVAAD_APP_ID]);
-  if (!ids.success || !SAMVAAD_API_KEY?.trim()) throw new Error("Voice Agents is not configured.");
-  const [org, workspace, app] = ids.data;
-  const response = await fetch(runtime + "/orgs/" + org + "/workspaces/" + workspace + "/apps/" + app + "/url?interaction_type=call", {
-    headers: { "X-API-Key": SAMVAAD_API_KEY.trim() },
-    cache: "no-store", redirect: "error",
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(6_000)]) : AbortSignal.timeout(6_000),
-  });
-  if (!response.ok) {
-    await response.body?.cancel().catch(() => {});
-    throw new RuntimeStatusError(response.status);
-  }
-  const data = z.object({ url: z.url().max(8192), reference_id: z.string().min(1) }).parse(await response.json());
-  const url = new URL(data.url);
-  if (url.protocol !== "wss:" || !url.hostname.endsWith(".sarvam.ai") || url.port || url.username || url.password || url.hash) {
-    throw new Error("Voice Agents returned an unexpected connection URL.");
-  }
+  const { url } = await requestVoiceAgentUrl(signal);
   const params = new URLSearchParams({
     user_identifier: randomUUID(), user_identifier_type: "custom",
     input_sample_rate: String(sampleRate), output_sample_rate: String(sampleRate), interaction_type: "call",
   });
   // Preserve the signed query as issued by the provider.
-  return url.href + (url.search ? "&" : "?") + params;
+  return url + (url.includes("?") ? "&" : "?") + params;
 }
 
 export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
@@ -67,7 +46,7 @@ export async function requestVoiceCoach(wav: Buffer, signal?: AbortSignal) {
   try {
     url = await resolveSocket(signal);
   } catch (error) {
-    const status = error instanceof RuntimeStatusError ? " (HTTP " + error.status + ")" : "";
+    const status = error instanceof SarvamError && error.status ? " (HTTP " + error.status + ")" : "";
     throw new Error("Voice Agents could not authorize a connection" + status + ".");
   }
   signal?.throwIfAborted();
